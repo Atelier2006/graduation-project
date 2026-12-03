@@ -1,4 +1,4 @@
-// Django の画面を、ブラウザで最初から最後まで通して確かめる（体験 → 結果の保存 → 解説 → テスト → 会員登録 → 記録の引き継ぎ）
+// Django の画面を、ブラウザで最初から最後まで通して確かめる（体験 → 結果の保存 → 解説 → テスト → 会員登録 → 記録の引き継ぎ → AI と話す）
 // 使い方：python manage.py runserver を動かしたまま、node e2e/site.js [アドレス] [画面を保存するフォルダ]
 //   Node.js と Playwright が必要（npm install playwright と npx playwright install chromium）
 const path = require('path');
@@ -113,6 +113,25 @@ async function answerAll(p, pick) {
   // ログアウト → ログイン
   await p.click('.account-box button[type=submit]'); await p.waitForURL(BASE + '/');
   check((await p.textContent('.account-box')).includes('ログイン'), 'ログアウトできていない');
+
+  // ③ 電話の相手（AI）と自由に話す道。AI が使えるときだけ（Ollama か、モック：python tools/mock_ollama.py）
+  const t = await mk({ viewport: { width: 1440, height: 900 } });
+  const st = await (await t.request.get(BASE + '/api/talk/status/')).json();
+  if (st.ready) {
+    await start(t, 'support-scam'); await t.waitForSelector('.pc-fs', { timeout: 12000 });
+    await t.click('.vm-phone [data-vm="unlock"]'); await t.click('.vm-phone [data-app="tel"]');
+    await act(t, 'type-number'); await act(t, 'call');
+    await t.waitForSelector('.call-talk input:visible', { timeout: 10000 });
+    await t.fill('.call-talk input', '本当にミハリ番の人ですか？'); await t.keyboard.press('Enter');
+    await t.waitForSelector('.cl-in.talk:not(.typing)', { timeout: 30000 });
+    const reply = await t.textContent('.cl-in.talk:not(.typing)');
+    check(reply.trim().length > 0, 'AI の返事が出ていない');
+    await t.screenshot({ path: `${OUT}/talk.png` });
+    await act(t, 'hangup'); console.log('③ AI と話す', await finish(t, '見抜けた'), `（返事：${reply.trim()}）`);
+    check((await t.textContent('.actlog')).includes('自由に話した（1回）'), '話した回数が記録されていない');
+  } else {
+    console.log('③ AI と話す：AI が使えないので飛ばした（python tools/mock_ollama.py を動かすと確かめられる）');
+  }
 
   // スマホの幅
   const m = await mk({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });

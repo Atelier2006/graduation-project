@@ -126,11 +126,33 @@
 .call-head .num { font: 400 30px/1.2 var(--ios); letter-spacing: .5px; }
 .call-head .st { font: 400 16px var(--ios); color: rgba(255,255,255,.65); margin-top: 4px; }
 .call-cap { font: 500 11px var(--ios); color: rgba(255,255,255,.45); text-align: center; letter-spacing: .04em; margin-bottom: 6px; }
-.call-log { flex: 1; min-height: 0; overflow: hidden; padding: 0 14px; display: flex; flex-direction: column; gap: 8px; }
-.cl-in, .cl-out { max-width: 86%; padding: 9px 12px; border-radius: 16px; font: 400 15px/1.45 var(--ios); }
+.call-log { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding: 0 14px 4px; display: flex; flex-direction: column; gap: 8px; }
+.call-log::-webkit-scrollbar { display: none; }
+.cl-in, .cl-out { max-width: 86%; padding: 9px 12px; border-radius: 16px; font: 400 15px/1.45 var(--ios); overflow-wrap: anywhere; }
 .cl-in { align-self: flex-start; background: rgba(255,255,255,.14); }
 .cl-out { align-self: flex-end; background: rgba(52,199,89,.85); }
 .call-choices { flex: none; padding: 10px 14px 4px; display: grid; gap: 8px; }
+/* 相手と自由に話す欄（Django 版で AI が使えるときだけ出る）：メッセージアプリの入力欄の形 */
+.call-talk { flex: none; padding: 10px 14px 0; border-top: 1px solid rgba(255,255,255,.1); margin-top: 6px; }
+.ct-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 2px 6px; font: 600 13px var(--ios); color: rgba(255,255,255,.82); }
+.ct-label small { font: 400 11px var(--ios); color: rgba(255,255,255,.55); }
+.ct-row { display: flex; gap: 8px; align-items: center; }
+.ct-row input { flex: 1; min-width: 0; height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.08); color: #fff; padding: 0 14px; font: 400 16px var(--ios); }
+.ct-row input::placeholder { color: rgba(255,255,255,.45); }
+.ct-row input:focus-visible { outline: 2px solid #34c759; outline-offset: 1px; border-color: transparent; }
+.ct-row button { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #34c759; color: #fff; display: flex; align-items: center; justify-content: center; transition: opacity .15s, transform .1s ease-out; }
+.ct-row button:active:not(:disabled) { transform: scale(.96); }
+.ct-row button:hover { background: #2db14f; }
+.ct-row button:disabled, .ct-row input:placeholder-shown + button { opacity: .35; }
+.ct-row button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ct-note { margin: 4px 2px 0; min-height: 15px; font: 400 11.5px var(--ios); color: rgba(255,255,255,.6); }
+.ct-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cl-in.typing { display: flex; gap: 5px; padding: 13px 14px; }
+.cl-in.typing i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.75); animation: talk-dot 1.2s infinite ease-in-out; }
+.cl-in.typing i:nth-child(2) { animation-delay: .15s; }
+.cl-in.typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes talk-dot { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .cl-in.typing i { animation: none; opacity: .7; } }
 .call-choices .ch { display: block; width: 100%; text-align: center; background: rgba(255,255,255,.16); color: #fff; border-radius: 14px; padding: 12px 10px; font: 600 15px var(--ios); }
 .call-choices .end { display: flex; align-items: center; justify-content: center; gap: 10px; background: none; padding: 4px 0 0; }
 .call-choices .end i { width: 58px; height: 58px; border-radius: 50%; background: #ff3b30; display: flex; align-items: center; justify-content: center; }

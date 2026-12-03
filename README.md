@@ -31,6 +31,7 @@
 | データベース | SQLite（そのまま動く）または MySQL 8／MariaDB（`.env` で切り替え）。テーブルは教材用に10個 | テーブル3つ以上 |
 | CSSフレームワーク | Bootstrap 5.3（`sim/static/sim/vendor/` に同梱）＋ Template Party のデザイン | Bootstrap / Tailwind CSS のどちらか |
 | 仮想環境 | HTML・CSS・JavaScript（外部のライブラリなし） | |
+| AI | **Ollama ＋ gemma4:12b**（③の電話で詐欺師の役のセリフを作る）。会場のPCの中で動くので、インターネットの API もAPIキーも使わない | 「AI・生成AI」（第2階層） |
 | 外部API | 使わない（ネットにつながらない展示会場でも動かすため） | 使う場合は1つに絞る |
 
 ## 必須機能
@@ -42,6 +43,8 @@
 | **分析** | 「調べる」操作をした人・しなかった人の見抜けた割合、体験の前後のテストの正答率、アンケートの平均 | みんなの結果 |
 | ログイン認証 | Django の認証。パスワードはソルト付きの PBKDF2 でハッシュ化して保存。本名・メールアドレスは聞かない | 会員登録、ログイン |
 | レスポンシブ | パソコンでは2台を並べ、スマホの幅では1台ずつ切り替える | すべて |
+
+**AI との会話**：③サポート詐欺で警告の番号に電話すると、相手（詐欺師の役）と文字で自由に話せます。セリフは AI（gemma4:12b）が作り、本物の番号や会社名が入っていないかをサーバーで調べてから出します。結末は今までどおりボタンで決まります。AI が動いていないときは、ボタンだけで進みます。くわしくは [docs/design/07-ai-talk.md](docs/design/07-ai-talk.md)。
 
 ログインしなくても、すべてのシナリオとテストを体験できます。ログインすると、それまでにそのブラウザでした記録もマイページに引き継ぎます。
 
@@ -59,7 +62,7 @@
 ## ドキュメント
 
 - [docs/overview.md](docs/overview.md)：卒業制作Ⅱ 概要説明（目的・テーマ・条件・評価）
-- [docs/design/](docs/design/README.md)：制作開始前の検討資料（内容のすり合わせ・画面遷移・テンプレート・仮想環境・シナリオ別の画面デザイン）
+- [docs/design/](docs/design/README.md)：制作開始前の検討資料（内容のすり合わせ・画面遷移・テンプレート・仮想環境・シナリオ別の画面デザイン・見本・AI との会話）
 - [docs/checklist.md](docs/checklist.md)：品質・セキュリティ・展示会のチェックリスト
 - [docs/requirements.md](docs/requirements.md)：要件定義書（ネット詐欺見抜きトレーニング）
 - [docs/project-plan/](docs/project-plan/README.md)：プロジェクト計画書（1項目1ファイル。ゴール・成果物・WBS/PERT・スケジュール・ステークホルダー・コミュニケーション・品質・リスク・ルール）
@@ -73,7 +76,7 @@
 | フォルダ | 中身 |
 | --- | --- |
 | `config/` | Django の設定（`settings.py`）と URL |
-| `sim/` | 体験：シナリオ・結末・体験の記録の表、ホーム・体験を選ぶ・開始・仮想環境・結果・解説・みんなの結果・相談先の画面、記録を受け取る API（`/api/plays/`） |
+| `sim/` | 体験：シナリオ・結末・体験の記録の表、ホーム・体験を選ぶ・開始・仮想環境・結果・解説・みんなの結果・相談先の画面、記録を受け取る API（`/api/plays/`）、AI の相手役（`ai.py`、`/api/talk/`、確かめるコマンド `ai_check`） |
 | `sim/static/sim/` | 仮想環境のエンジン（`js/engine.js`）、シナリオ（`js/scenarios/*.js`）、画面の CSS、写真 |
 | `accounts/` | 会員：会員登録・ログイン・マイページ・会員の情報。ログインしたときに記録を引き継ぐ処理（`signals.py`） |
 | `quiz/` | 力だめしテスト（体験の前と後）とアンケート |
@@ -81,6 +84,7 @@
 | `html/` | **HTML版**：サーバーなしで `html/index.html` をダブルクリックして使える版（記録はそのブラウザの中だけ。会員登録とランキングはなし）。くわしくは [html/README.md](html/README.md) |
 | `prototype/` | 試作品（サーバーなしで開ける）。ここで直したものは `python tools/sync_prototype.py` で `sim/static/sim/` にうつす |
 | `e2e/` | ブラウザで最初から最後まで通して確かめるテスト（Playwright） |
+| `tools/` | プロトタイプ → static のうつし（`sync_prototype.py`）、HTML版の作り直し（`build_html.py`）、Ollama のモック（`mock_ollama.py`） |
 | `docs/` | 概要説明・要件定義・計画書・検討資料 |
 
 ## HTML版（サーバーなしで動かす）
@@ -121,6 +125,18 @@ GRANT ALL PRIVILEGES ON test_sagisim.* TO 'sagisim'@'localhost';  -- テスト�
 
 `.env` の `DB_ENGINE=mysql` から下の行の `#` を外し、`DB_PASSWORD` を書いてから `python manage.py migrate` をします。MySQL への接続には PyMySQL を使うので、ビルドの道具は要りません。
 
+### AI（Ollama）を使うとき
+
+③の電話で AI と話すには、Django を動かすPCに Ollama を入れます。入れなくても、ほかはすべて動きます（電話はボタンだけで進む）。
+
+1. <https://ollama.com/download> から Ollama を入れる（管理者の権限は要らない）。
+2. PowerShell で `ollama pull gemma4:12b` を実行する（約8GB。ネットにつながる場所で）。
+3. Windows の環境変数に `OLLAMA_KEEP_ALIVE=-1` を入れ、Ollama を起動し直す（モデルを読み込んだままにする）。
+4. `python manage.py ai_check --repeat 3` で、決まりを守るか・返事の速さを確かめる（結果は `check_gemma4_12b.txt`）。
+5. `python manage.py runserver` で起動し、③の開始の画面に「電話の相手と、自由に話せます」が出れば使える。
+
+返事がよくなければ、`ollama pull gemma4:26b` をして `.env` に `OLLAMA_MODEL=gemma4:26b` と書きます（メモリ32GB のPCが要る）。設定できる値は `.env.example` にあります。エラーと警告は `logs/sagisim.log` に残ります（入力された文は書きません）。
+
 ### 展示会などで公開するとき
 
 `.env` を `DEBUG=False` にし、`SECRET_KEY` に長いランダムな文字列を書きます（`python -c "import secrets; print(secrets.token_urlsafe(50))"` で作れる）。`python manage.py collectstatic` で CSS・JS・写真を `staticfiles/` に集め、Web サーバーから配ります（会場のパソコン1台で動かすだけなら、`python manage.py runserver --insecure` でも配れます）。HTTPS を使わない会場では `SECURE_COOKIES=False` も書きます。
@@ -130,7 +146,7 @@ APIキーやパスワードなどの秘密の値は `.env` に書き、Git に�
 ## テスト
 
 ```powershell
-python manage.py test                    # Django のテスト（記録の保存・他の人の結果が見えないこと・採点・ログインでの引き継ぎ・集計など）
+python manage.py test                    # Django のテスト（記録の保存・他の人の結果が見えないこと・採点・ログインでの引き継ぎ・集計・AI の返事の検査など）
 python tools/sync_prototype.py --check   # プロトタイプと static が同じか
 ```
 
@@ -138,10 +154,12 @@ python tools/sync_prototype.py --check   # プロトタイプと static が同�
 
 ```powershell
 python manage.py runserver               # 別のターミナルで動かしたまま
-node e2e/site.js                         # 3本の体験 → 結果の保存 → 解説 → テスト → 会員登録 → 記録の引き継ぎ → みんなの結果
+node e2e/site.js                         # 3本の体験 → 結果の保存 → 解説 → テスト → 会員登録 → 記録の引き継ぎ → みんなの結果 → AI と話す
 node e2e/html.js                         # HTML版（サーバーは要らない）
 node prototype/tests/playthrough.js      # プロトタイプの3本の主な道
 ```
+
+AI と話す道は、AI が使えるときだけ確かめます。Ollama がなくても、モック（`python tools/mock_ollama.py`）を動かしてから `runserver` すれば確かめられます。
 
 ## テンプレートについて
 

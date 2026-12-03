@@ -8,10 +8,14 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from django.core.cache import cache
+from django.views.decorators.http import require_GET
+
 from quiz.models import SurveyResponse, TestAttempt
 
+from . import ai
 from .models import Ending, Play, PlayStep, Scenario
-from .owner import is_owner, owner_fields, owner_filter
+from .owner import anon_token, is_owner, owner_fields, owner_filter
 
 # 相談先（本物の窓口。2026年11月19日に公式の情報で確かめた）
 CONTACTS = [
@@ -43,12 +47,13 @@ def mode(request):
 
 def start(request, slug):
     sc = get_object_or_404(published(), slug=slug)
-    return render(request, "sim/start.html", {"sc": sc})
+    talk = ai.status() if ai.has_talk(sc.slug) else None
+    return render(request, "sim/start.html", {"sc": sc, "talk": talk})
 
 
 def play(request, slug):
     sc = get_object_or_404(published(), slug=slug)
-    return render(request, "sim/play.html", {"sc": sc})
+    return render(request, "sim/play.html", {"sc": sc, "talk": settings.AI_ENABLED and ai.has_talk(sc.slug)})
 
 
 @require_POST
@@ -66,24 +71,85 @@ def api_play(request):
     if not ending:
         return JsonResponse({"error": "シナリオか結末が見つかりません。"}, status=400)
 
-    steps = []
+    steps, talks = [], 0
     for item in log[: settings.SIM_MAX_STEPS]:
         if not isinstance(item, dict):
             continue
         kind = item.get("kind")
-        if kind not in (PlayStep.CHECK, PlayStep.DECIDE, PlayStep.HINT):
+        if kind not in (PlayStep.CHECK, PlayStep.DECIDE, PlayStep.HINT, PlayStep.TALK):
             continue
         dev = item.get("dev") if item.get("dev") in ("phone", "pc") else ""
+        if kind == PlayStep.TALK:
+            # 話した中身は受け取らない。回数だけを、決まった文で残す
+            n = item.get("n")
+            n = n if type(n) is int and 0 < n <= ai.MAX_TURNS else 1  # True/False は回数にしない
+            talks += n
+            steps.append(PlayStep(order=len(steps) + 1, kind=kind, label=f"電話の相手と自由に話した（{n}回）", device="phone"))
+            continue
         steps.append(PlayStep(order=len(steps) + 1, kind=kind, label=str(item.get("label", ""))[:120], device=dev))
     counts = Counter(s.kind for s in steps)
     p = Play.objects.create(
         scenario=sc, ending=ending, check_count=counts[PlayStep.CHECK], decide_count=counts[PlayStep.DECIDE],
-        hint_count=counts[PlayStep.HINT], **owner_fields(request),
+        hint_count=counts[PlayStep.HINT], talk_count=min(talks, 255), **owner_fields(request),
     )
     for s in steps:
         s.play = p
     PlayStep.objects.bulk_create(steps)
     return JsonResponse({"id": p.id, "result_url": reverse("sim:result", args=[p.id])}, status=201)
+
+
+@require_GET
+def api_talk_status(request):
+    """電話の場面で、AI と自由に話せるか（Ollama が動いていて、モデルが入っているか）。"""
+    return JsonResponse(ai.status())
+
+
+def _too_many(request):
+    """1人が10分間に送れる回数を超えたか（展示会で1人が AI を使い続けないように）。"""
+    who = f"u{request.user.pk}" if request.user.is_authenticated else "a" + anon_token(request)
+    key = f"ai:rate:{who}"
+    cache.add(key, 0, 600)
+    try:
+        return cache.incr(key) > settings.AI_RATE_LIMIT
+    except ValueError:  # ちょうど期限が切れたとき
+        cache.set(key, 1, 600)
+        return False
+
+
+@require_POST
+def api_talk(request):
+    """電話の相手（詐欺師の役）のセリフを返す。入力された文字は保存しない。"""
+    if not settings.AI_ENABLED:
+        return JsonResponse({"error": "AI との会話は使えない設定です。"}, status=503)
+    try:
+        data = json.loads(request.body.decode("utf-8"))
+        slug = str(data["scenario"])
+        sc = ai.scene(slug, str(data["scene"])) if published().filter(slug=slug).exists() else None
+        raw = data["history"]
+        if sc is None or not isinstance(raw, list) or not raw:
+            raise ValueError
+        history = []
+        for m in raw[: ai.MAX_TURNS * 2]:
+            role, text = m["role"], str(m["text"])
+            if role not in ("user", "assistant"):
+                raise ValueError
+            if role == "user":
+                if len(text) > ai.MAX_INPUT:
+                    raise ValueError
+                text = ai.clean_input(text)
+            else:
+                text = ai.check_reply(text)[0]
+            if not text:
+                raise ValueError
+            history.append({"role": role, "text": text})
+        if len(raw) > ai.MAX_TURNS * 2 or history[-1]["role"] != "user" or sum(m["role"] == "user" for m in history) > ai.MAX_TURNS:
+            raise ValueError
+    except (ValueError, KeyError, TypeError, UnicodeDecodeError):
+        return JsonResponse({"error": "送られてきた会話の形が正しくありません。"}, status=400)
+    if _too_many(request):
+        return JsonResponse({"error": "少し時間をおいてから、もう一度話してください。"}, status=429)
+    text, source = ai.reply(sc, history)
+    return JsonResponse({"reply": text, "source": source})
 
 
 def result(request, play_id):
@@ -126,6 +192,10 @@ def stats(request):
             "unchecked_ok": pct(unchecked.filter(ending__kind=Ending.OK).count(), unchecked.count()), "unchecked_n": unchecked.count(),
             "traps": Counter(traps.values()).most_common(3),
         })
+        if ai.has_talk(sc.slug):
+            # 電話の相手（AI）と話した人の見抜けた割合。話すほど、言いくるめられやすいかを見る
+            talked = plays.filter(talk_count__gt=0)
+            rows[-1].update(talk=True, talked_n=talked.count(), talked_ok=pct(talked.filter(ending__kind=Ending.OK).count(), talked.count()))
 
     tests = {}
     for phase, _ in TestAttempt.PHASE_CHOICES:

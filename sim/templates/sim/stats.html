@@ -14,6 +14,8 @@
       <h4 class="stat-h">「調べる」操作をした人・しなかった人の、見抜けた割合</h4>
       <div class="pair"><span>調べた（{{ r.checked_n }}回）</span><div class="bar thin"><i class="ok" style="width:{{ r.checked_ok }}%"></i></div><b>{{ r.checked_ok }}%</b></div>
       <div class="pair"><span>調べなかった（{{ r.unchecked_n }}回）</span><div class="bar thin"><i class="ok" style="width:{{ r.unchecked_ok }}%"></i></div><b>{{ r.unchecked_ok }}%</b></div>
+      {% if r.talk %}<h4 class="stat-h">電話の相手（AI）と自由に話した人の、見抜けた割合</h4>
+      <div class="pair"><span>話した（{{ r.talked_n }}回）</span><div class="bar thin"><i class="ok" style="width:{{ r.talked_ok }}%"></i></div><b>{{ r.talked_ok }}%</b></div>{% endif %}
       {% if r.traps %}<h4 class="stat-h">だまされた人が、最後に選んだこと</h4><ol class="traps">{% for label, n in r.traps %}<li>{{ label }}<small>{{ n }}人</small></li>{% endfor %}</ol>{% endif %}
       {% else %}<p class="text-secondary mb-0">まだ体験した人がいません。</p>{% endif %}
     </section>{% endfor %}

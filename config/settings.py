@@ -4,6 +4,7 @@
 データベースは DB_ENGINE=mysql のとき MySQL、それ以外（何も書かないとき）は SQLite を使う。
 """
 import os
+import sys
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -139,3 +140,34 @@ if not DEBUG:
 
 # 体験の記録として受け付ける行動の数の上限（送られてくる記録が大きすぎないようにする）
 SIM_MAX_STEPS = 200
+
+# ---------- AI（③サポート詐欺の電話の場面で、詐欺師の役のセリフを作る） ----------
+# Ollama（https://ollama.com/）で gemma4:12b を動かす。インターネットの API ではなく、会場のPCの中で動く。
+# Ollama が動いていないときは、自由に話す欄を出さず、今までどおりボタンで進める。
+AI_ENABLED = env_bool("AI_ENABLED", True)
+OLLAMA_URL = env("OLLAMA_URL", "http://127.0.0.1:11434")
+OLLAMA_MODEL = env("OLLAMA_MODEL", "gemma4:12b")  # 返事がよくなければ gemma4:26b に替える（メモリ32GBのPCが要る）
+AI_TIMEOUT = float(env("AI_TIMEOUT", "20"))  # これより遅いときは、決まったセリフを返す（秒）
+AI_KEEP_ALIVE = env("AI_KEEP_ALIVE", "-1")  # モデルを読み込んだままにする時間。-1 はずっと
+AI_MAX_WAITING = int(env("AI_MAX_WAITING", "3"))  # 同時に AI を待てる人数。超えた人には決まったセリフを返す
+AI_RATE_LIMIT = int(env("AI_RATE_LIMIT", "60"))  # 1人が10分間に送れる回数
+
+# ---------- ログ（エラーと警告をファイルに残す。入力された文字は書かない） ----------
+LOG_DIR = BASE_DIR / "logs"
+LOG_DIR.mkdir(exist_ok=True)
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"plain": {"format": "{asctime} {levelname} {name} {message}", "style": "{"}},
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "plain"},
+        "file": {"class": "logging.handlers.RotatingFileHandler", "filename": LOG_DIR / "sagisim.log",
+                 "maxBytes": 1_000_000, "backupCount": 3, "encoding": "utf-8", "formatter": "plain"},
+    },
+    "loggers": {
+        "sim": {"handlers": ["console", "file"], "level": "INFO"},
+        "django": {"handlers": ["console", "file"], "level": "WARNING"},
+    },
+}
+if sys.argv[1:2] == ["test"]:  # テストでは、わざと起こすエラーをログに書かない
+    LOGGING["loggers"] = {name: {"handlers": [], "level": "CRITICAL", "propagate": False} for name in ("sim", "django")}

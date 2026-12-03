@@ -73,4 +73,4 @@
 
 ---
 
-[← 5. シナリオ別の画面デザイン](05-screen-design.md) ｜ [表紙・目次](README.md)
+[← 5. シナリオ別の画面デザイン](05-screen-design.md) ｜ [表紙・目次](README.md) ｜ [7. AI との会話 →](07-ai-talk.md)

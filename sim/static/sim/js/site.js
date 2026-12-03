@@ -2,7 +2,7 @@
  * 詐欺シミュ：Django の画面で使う JS
  *  - 文字の大きさ（標準／大）
  *  - 開始画面の「音」と「はじめる」
- *  - 体験の画面：仮想環境を動かし、終わったら記録をサーバーに送る
+ *  - 体験の画面：仮想環境を動かし、終わったら記録をサーバーに送る。電話の場面では、AI の相手と話せる
  *  - 解説の画面：体験した画面に、見抜くポイントの印を重ねて描く
  */
 (function () {
@@ -40,18 +40,42 @@
   };
 
   /* ===== 体験の画面 ===== */
-  S.page.play = function ({ id, api, fallback }) {
+  const postJSON = (url, body, ms) => {
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), ms || 15000);
+    return fetch(url, {
+      method: 'POST', credentials: 'same-origin', signal: ctl.signal,
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf() }, body: JSON.stringify(body),
+    }).then((res) => (res.ok ? res.json() : res.json().catch(() => ({})).then((j) => Promise.reject(j))))
+      .finally(() => clearTimeout(timer));
+  };
+
+  /* 電話の相手（AI）と話す。サーバーが Ollama に聞いて、相手のセリフを返す。
+     send は { reply } か { error }（サーバーからの、次にすることを書いた文）を返す */
+  function talkClient(urls) {
+    if (!urls) return null;
+    const t = {
+      ready: false,
+      check: () => fetch(urls.status, { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null))
+        .then((j) => (t.ready = !!(j && j.ready))).catch(() => (t.ready = false)),
+      send: ({ scenario, scene, history }) => postJSON(urls.api, { scenario, scene, history }, 40000)
+        .then((j) => (j.reply ? { reply: j.reply } : {}), (j) => ({ error: (j && j.error) || '' })),
+    };
+    t.check();
+    return t;
+  }
+
+  S.page.play = function ({ id, api, fallback, talk }) {
     const sc = S.scenarios[id];
     const root = document.getElementById('vm-root');
     document.body.classList.add('playing');
     let saved = null, saving = null, wantResult = false;
     const go = () => { location.href = saved ? saved.result_url : fallback; };
-    const save = (r) => fetch(api, {
-      method: 'POST', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf() },
-      body: JSON.stringify({ scenario: id, ending: r.ending, log: r.log.map((l) => ({ kind: l.kind, label: l.label, dev: l.dev || '' })) }),
-    }).then((res) => (res.ok ? res.json() : Promise.reject(res.status)));
+    const save = (r) => postJSON(api, {
+      scenario: id, ending: r.ending,
+      log: r.log.map((l) => (l.kind === 'talk' ? { kind: 'talk', n: l.n, dev: 'phone' } : { kind: l.kind, label: l.label, dev: l.dev || '' })),
+    }, 60000);
     new S.VM(root, sc, {
+      talk: talkClient(talk),
       sound: pref.get('sound', 'off') === 'on',
       onEnd: (r) => {
         saving = save(r).then((j) => { saved = j; }).catch(() => { saved = null; })

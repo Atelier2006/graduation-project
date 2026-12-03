@@ -13,4 +13,6 @@ urlpatterns = [
     path("stats/", views.stats, name="stats"),
     path("help/", views.help_page, name="help"),
     path("api/plays/", views.api_play, name="api_play"),
+    path("api/talk/", views.api_talk, name="api_talk"),
+    path("api/talk/status/", views.api_talk_status, name="api_talk_status"),
 ]

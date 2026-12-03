@@ -32,10 +32,10 @@ class PlayStepInline(admin.TabularInline):
 
 @admin.register(Play)
 class PlayAdmin(admin.ModelAdmin):
-    list_display = ("created_at", "scenario", "ending", "user", "check_count", "decide_count", "hint_count")
+    list_display = ("created_at", "scenario", "ending", "user", "check_count", "decide_count", "hint_count", "talk_count")
     list_filter = ("scenario", "ending__kind")
     date_hierarchy = "created_at"
-    readonly_fields = ("scenario", "ending", "user", "session_key", "check_count", "decide_count", "hint_count", "created_at")
+    readonly_fields = ("scenario", "ending", "user", "session_key", "check_count", "decide_count", "hint_count", "talk_count", "created_at")
     inlines = [PlayStepInline]
 
     def has_add_permission(self, request):

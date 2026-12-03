@@ -17,6 +17,8 @@
   const GAP = 40, LABEL = 32;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   S.esc = esc;
+  /* 電話の相手と自由に話すときの上限（サーバーの sim/ai.py と同じ値） */
+  S.TALK_MAX_TURNS = 8; S.TALK_MAX_INPUT = 60;
 
   /* URLの「登録ドメイン」（持ち主を表す部分）。この練習では .example の前の1つまで */
   S.registrable = (host) => { const p = host.split('.'); return p.slice(-2).join('.'); };
@@ -59,6 +61,7 @@
     info: svg('<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8v.3"/>'),
     menu: svg('<path d="M4.5 7h15M4.5 12h15M4.5 17h15"/>'),
     mic: svg('<rect x="9.5" y="4" width="5" height="10" rx="2.5"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3"/>'),
+    send: svg('<path d="M12 18.5V6M6.5 11.5L12 6l5.5 5.5"/>', { s: 20, w: 2.4 }),
     lock: svg('<rect x="6" y="10.5" width="12" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>'),
     flash: svg('<path d="M9 3.5h6v4l-2 3v9.5h-2V10.5l-2-3z"/>', { s: 20 }),
     camera: svg('<path d="M4.5 8.5h3l1.5-2h6l1.5 2h3v10h-15z"/><circle cx="12" cy="13" r="3.2"/>', { s: 20 }),
@@ -191,7 +194,9 @@
         <div class="vm-sheet" hidden></div>
       </div>`;
       this.el = this.root.firstElementChild;
-      this.el.addEventListener('submit', (e) => S.web.submit(this, e));
+      this.el.addEventListener('submit', (e) => {
+        if (e.target.matches('[data-talk]')) { e.preventDefault(); this.talkSend(e.target); } else S.web.submit(this, e);
+      });
       this.el.addEventListener('click', (e) => this.click(e));
       this.el.addEventListener('pointerdown', (e) => this.holdStart(e));
       ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => this.el.addEventListener(t, (e) => this.holdEnd(e)));
@@ -213,6 +218,84 @@
       el.className = `phone ${barClass(bar)}`;
       el.innerHTML = `${sbarHTML(this.sc, bar)}<div class="pscreen">${inner}</div>
         <div class="home-ind" data-vm="home" role="button" tabindex="0" aria-label="ホーム画面に戻る" ${typeof bar === 'object' ? `style="background:${bar.bg2 || '#fff'}"` : ''}></div>`;
+      const scr = this.sc.screens[id];
+      if (scr && scr.talk) this.mountTalk(id, el);
+    }
+
+    /* ===== 電話の相手と自由に話す =====
+       Django 版で AI（Ollama の gemma4:12b）が使えるときだけ、通話の画面に入力欄を出す（opts.talk）。
+       AI が作るのは相手のセリフだけ。話の進み方と結末は、今までどおりボタンで決める。
+       話した中身は記録に入れない（記録には「自由に話した（○回）」だけを残す）。 */
+    talkOn() { const t = this.opts.talk; return !!(t && t.ready && !this.state.ended); }
+    mountTalk(id, el) {
+      const t = this.opts.talk;
+      if (t && !t.ready && t.check && !this.state.ended) {
+        /* 体験を始めたときに AI が使えなかったら、電話の場面に来たときにもう一度確かめる */
+        t.check().then((ok) => { if (ok && !this.dead && this.top('phone') === id && !el.querySelector('[data-talk]')) this.mountTalk(id, el); });
+        return;
+      }
+      if (!this.talkOn()) return;
+      const call = el.querySelector('.call'); const choices = call && call.querySelector('.call-choices');
+      if (!choices || call.querySelector('[data-talk]')) return;
+      const log = call.querySelector('.call-log');
+      log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'polite'); log.setAttribute('aria-label', '通話の内容');
+      const hist = ((this.talkLog ||= {})[id] ||= []);
+      if (hist.length) log.querySelectorAll('.seq').forEach((p) => p.classList.add('show'));
+      hist.forEach((m) => this.talkBubble(log, m.role, m.text));
+      const form = document.createElement('form');
+      form.className = 'call-talk after-seq'; form.dataset.talk = id; form.noValidate = true;
+      form.innerHTML = `<label class="ct-label" for="talk-${id}">相手に話す<small>相手役はAI。本当の名前や番号は書かないで</small></label>
+        <div class="ct-row"><input id="talk-${id}" name="t" type="text" maxlength="${S.TALK_MAX_INPUT}" autocomplete="off" enterkeyhint="send" placeholder="例：本当にミハリ番の人ですか？">
+        <button type="submit" aria-label="送る">${I.send}</button></div><p class="ct-note" aria-live="polite"></p>`;
+      choices.before(form);
+      this.talkLeft(form, hist);
+      log.scrollTop = log.scrollHeight;
+    }
+    talkBubble(log, role, text) {
+      const p = document.createElement('p');
+      p.className = (role === 'user' ? 'cl-out' : 'cl-in') + ' talk';
+      p.textContent = text; log.appendChild(p); log.scrollTop = log.scrollHeight;
+      return p;
+    }
+    talkLeft(form, hist) {
+      const left = S.TALK_MAX_TURNS - hist.filter((m) => m.role === 'user').length;
+      const note = form.querySelector('.ct-note');
+      if (left > 0) { note.textContent = left <= 3 ? `あと${left}回話せます` : ''; return true; }
+      form.querySelector('.ct-row').remove(); note.textContent = 'これ以上は話せません。下のボタンから選んでください。';
+      return false;
+    }
+    async talkSend(form) {
+      const input = form.querySelector('input'); const btn = form.querySelector('button');
+      const text = input.value.replace(/\s+/g, ' ').trim().slice(0, S.TALK_MAX_INPUT);
+      if (!text || form.classList.contains('busy') || !this.talkOn()) return;
+      const id = form.dataset.talk; const hist = this.talkLog[id];
+      const log = form.closest('.call').querySelector('.call-log');
+      hist.push({ role: 'user', text }); const mine = this.talkBubble(log, 'user', text);
+      input.value = ''; btn.disabled = true; form.classList.add('busy');
+      const typing = this.talkBubble(log, 'assistant', '');
+      typing.classList.add('typing');
+      typing.innerHTML = '<span class="ct-vh">相手が話しています…</span><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>';
+      let res = null;
+      try { res = await this.opts.talk.send({ scenario: this.sc.id, scene: id, history: hist }); } catch (e) { res = null; }
+      if (this.dead) return;
+      typing.remove(); btn.disabled = false; form.classList.remove('busy');
+      if (!res || !res.reply) {
+        /* 届かなかった文は取り消して、入力欄に戻す（回数にも数えない） */
+        hist.pop(); mine.remove(); if (!input.value) input.value = text;
+        form.querySelector('.ct-note').textContent = (res && res.error) || '相手の返事を受け取れませんでした。もう一度送るか、下のボタンから選んでください。';
+        return;
+      }
+      const reply = res.reply;
+      this.talkRecord(id);
+      hist.push({ role: 'assistant', text: reply }); this.talkBubble(log, 'assistant', reply);
+      if (this.talkLeft(form, hist) && document.activeElement === document.body) input.focus({ preventScroll: true });
+      if (/切り?ます|切る|相談|警察/.test(text)) this.toast('電話を切るときは、赤いボタンを押します。');
+    }
+    /* 記録には中身を入れず、場面ごとの回数だけを残す */
+    talkRecord(id) {
+      let e = this.state.log.find((l) => l.kind === 'talk' && l.scene === id);
+      if (!e) { e = { kind: 'talk', scene: id, dev: 'phone', n: 0 }; this.state.log.push(e); }
+      e.n += 1; e.label = `電話の相手と自由に話した（${e.n}回）`;
     }
     lockHTML() {
       const notes = this.state.phone.notes;

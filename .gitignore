@@ -46,3 +46,6 @@ desktop.ini
 # テストで保存した画面
 /e2e/screenshots/
 /prototype/tests/screenshots/
+
+# python manage.py ai_check の結果
+/check_*.txt

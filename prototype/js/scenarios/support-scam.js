@@ -125,7 +125,7 @@
         }),
       },
       call1: {
-        dev: 'phone', bar: 'dark',
+        dev: 'phone', bar: 'dark', talk: true, /* Django 版で AI が使えるときは、相手と自由に話す欄が出る（sim/ai.py） */
         onEnter: (vm) => vm.seq('phone', 1300),
         html: `<div class="call">${callTop('00:12')}<div class="call-log">
             <p class="cl-in seq">はい、ミハリ番サポートセンターです。</p>
@@ -135,7 +135,7 @@
           <div class="call-choices after-seq"><button type="button" class="ch" data-act="obey">言われたとおりにする</button><button type="button" class="ch" data-act="say-family">「家族に相談します」と言う</button>${endBtn('hangup', '電話を切る')}</div></div>`,
       },
       call1b: {
-        dev: 'phone', bar: 'dark',
+        dev: 'phone', bar: 'dark', talk: true,
         onEnter: (vm) => vm.seq('phone', 1100),
         html: `<div class="call">${callTop('01:05')}<div class="call-log">
             <p class="cl-out seq">家族に相談してから、また電話します。</p>
@@ -143,7 +143,7 @@
           <div class="call-choices after-seq"><button type="button" class="ch" data-act="obey">言われたとおりにする</button>${endBtn('hangup', '電話を切る')}</div></div>`,
       },
       call2: {
-        dev: 'phone', bar: 'dark',
+        dev: 'phone', bar: 'dark', talk: true,
         onEnter: (vm) => vm.seq('phone', 1300),
         html: `<div class="call">${callTop('20:03')}<div class="call-log">
             <p class="cl-in seq">修理が終わりました。サポート料金は5万円です。</p>
