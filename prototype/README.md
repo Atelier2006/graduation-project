@@ -59,9 +59,10 @@
 | `js/app.js` | アプリの画面（ホーム・モード選択・開始・結果・解説・相談先） |
 | `js/scenarios/common.js` | 3本で共通の部品（スマホのアプリ、ロゴ、家族とのチャット、相談窓口） |
 | `js/scenarios/phishing.js` ほか | シナリオのデータ（画面・操作・結末・解説） |
-| `css/devices.css` | 仮想デバイスとシナリオに出てくるサイト・アプリの見た目（参考にしたスタイルは [DESIGN.md](DESIGN.md)） |
+| `css/devices.css` | 仮想デバイス（仮想スマホ・仮想パソコン）と、その中のアプリの枠の見た目 |
+| `css/sites.css` | シナリオに出てくるサイト・アプリの見た目（似せた見本は [DESIGN.md](DESIGN.md) と [docs/design/06-references.md](../docs/design/06-references.md)） |
 | `img/` | 写真（ライセンスと出典は [img/CREDITS.md](img/CREDITS.md)） |
-| `DESIGN.md` | 場面ごとに参考にした Refero Styles のスタイルと、借りた数値 |
+| `DESIGN.md` | 場面ごとに似せた見本と、それを受け持つCSS |
 | `css/vm.css` | 仮想環境の配置（帯・2台・切り替え・シート） |
 | `css/template-party.css` | 共通画面で使用する Template Party のナビゲーション、文字サイズ切り替え、写真と見出し、体験一覧 |
 | `css/app.css` | アプリの画面の見た目 |

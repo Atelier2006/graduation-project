@@ -121,6 +121,14 @@
       const s = Math.min(max, avail / w);
       m.style.width = w * s + 'px'; m.style.height = h * s + 'px';
       m.firstElementChild.style.transform = `scale(${s})`;
+      /* 長いページは、いちばん下の印が見えるところまで送る（実在のサイトに合わせると縦に長くなるため） */
+      m.querySelectorAll('.mb-page, .b-body').forEach((box) => {
+        const clues = box.querySelectorAll('.clue');
+        if (!clues.length || box.scrollHeight <= box.clientHeight) return;
+        const top = box.getBoundingClientRect().top;
+        const low = Math.max(...[...clues].map((c) => (c.getBoundingClientRect().bottom - top) / s + box.scrollTop));
+        box.scrollTop = Math.max(0, low + 24 - box.clientHeight);
+      });
     });
   };
 

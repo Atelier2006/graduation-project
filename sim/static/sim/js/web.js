@@ -56,6 +56,12 @@
     ${S.ico.search}<input type="search" name="q" maxlength="120" aria-label="${esc(sites[site][0])}の検索語" placeholder="${site === 'search' ? '教材内のウェブを検索' : 'サイト内を検索'}" value="${esc(q)}">
     <button type="submit">検索</button></form>`;
   const logo = () => '<span class="vw-logo" aria-label="サガシモ"><i>サ</i><i>ガ</i><i>シ</i><i>モ</i></span>';
+  /* 検索結果の1件の上の行（ファビコン・サイト名・URL）。見本は国内の大手検索サイトの検索結果 */
+  const fvColor = {search:'#4285f4', ship:'#0a7d4f', shop:'#f08300', cook:'#715b38', market:'#111', bank:'#1b6fa3', city:'#2f6f4f', police:'#1d3f8f', security:'#c62828', review:'#a5650a', forum:'#3b7d3b'};
+  const src = (name, url, color = '#5f6368') => `<div class="vw-src"><span class="fv" style="background:${color}">${esc(name.charAt(0))}</span><span><b>${esc(name)}</b><small>${esc(url)}</small></span></div>`;
+  const serpTop = (q, site = 'search', tab = 'all') => `<div class="vw-top">${site==='search' ? '<button type="button" data-web="web/home/search/" aria-label="検索ホーム">'+logo()+'</button>' : '<b>'+esc(sites[site][0])+'</b>'}${form(q,site)}</div>`
+    + (site === 'search' ? `<nav class="vw-tabs" aria-label="検索の種類">${['all','images'].map(t=>btn(t==='all'?'ウェブ':'画像',`data-web="${esc(route(t==='all'?'results':'images',site,q))}" aria-pressed="${t===tab}"`)).join('')}<span>動画</span><span>ニュース</span><span>地図</span><span>ショッピング</span><span>一覧</span></nav>` : '');
+  const serpFoot = '<footer class="vw-foot"><nav><span>プライバシーポリシー</span><span>利用規約</span><span>ヘルプ・お問い合わせ</span><span>検索結果への広告掲載</span><span>免責事項</span></nav><small>© SAGASHIMO</small></footer>';
   const norm = text => text.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c => String.fromCharCode(c.charCodeAt(0)-96));
   function find(q, site) {
     const words = norm(q).trim().split(/\s+/).filter(Boolean);
@@ -72,14 +78,13 @@
       return `<div class="vw-home">${logo()}${form()}<div class="vw-shortcuts">${['ship','shop','cook','bank'].map(k=>docBtn(homeDoc[k],sites[k][0])).join('')}</div><div class="vw-suggest">検索の例　${vm.sc.id==='fake-shop' && vm.flags.shopSeen && site==='search' ? (dev==='pc'?btn(suggested,'data-act="search-review"'):goBtn(suggested,'results','search',suggested)) : goBtn(suggested,'results','search',suggested)}</div></div>`;
     }
     const hits = find(q,site).filter(d => tab !== 'images' || d.photo);
-    const tabs = site === 'search' ? `<nav class="vw-tabs" aria-label="検索の種類">${['all','images'].map(t=>btn(t==='all'?'すべて':'画像',`data-web="${esc(route(t==='all'?'results':'images',site,q))}" aria-pressed="${t===tab}"`)).join('')}</nav>` : '';
     const terms = norm(q).trim().split(/\s+/).filter(Boolean);
     const storeWords = norm('KUTSU-YASU MARKET クツヤス 人気スニーカー 激安 靴 スニーカー 商品 セール メンズ レディース 通販');
     const offer = vm.sc.id === 'fake-shop' && dev === 'pc' && site === 'search' && tab === 'all'
       && terms.length > 0 && terms.every(term => storeWords.includes(term));
-    const exerciseResult = offer ? '<article class="vw-hit"><small>KUTSU-YASU MARKET　·　kutsuyasu-market.example</small><h3><button data-act="open-shop">KUTSU-YASU MARKET｜スニーカー</button></h3><p>スニーカーの商品ページ。</p></article>' : '';
-    const results = exerciseResult + hits.map(d => `<article class="vw-hit">${tab==='images' ? `<img src="${S.IMG}${d.photo}" alt="">` : ''}<small>${esc(sites[d.site][0])}　·　${esc(sites[d.site][1])}</small><h3>${docBtn(d.id)}</h3><p>${esc(d.body)}</p></article>`).join('');
-    return `<div class="vw-results"><div class="vw-top">${site==='search' ? '<button type="button" data-web="web/home/search/" aria-label="検索ホーム">'+logo()+'</button>' : '<b>'+esc(sites[site][0])+'</b>'}${form(q,site)}</div>${tabs}<section class="vw-hits"><p class="vw-count" role="status">${q ? '「'+esc(q)+'」の検索結果' : '掲載ページ'}　${hits.length + Number(offer)}件</p>${results || '<p>該当するページがありません。短い言葉で検索してみてください。</p>'}</section></div>`;
+    const exerciseResult = offer ? `<article class="vw-hit">${src('KUTSU-YASU MARKET','https://kutsuyasu-market.example › sale',fvColor.market)}<h3><button data-act="open-shop">KUTSU-YASU MARKET｜スニーカー</button></h3><p>スニーカーの商品ページ。</p></article>` : '';
+    const results = exerciseResult + hits.map(d => `<article class="vw-hit">${tab==='images' ? `<img src="${S.IMG}${d.photo}" alt="">` : ''}${src(sites[d.site][0],'https://'+sites[d.site][1]+' › '+d.id,fvColor[d.site])}<h3>${docBtn(d.id)}</h3><p>${esc(d.body)}</p></article>`).join('');
+    return `<div class="vw-results">${serpTop(q,site,tab)}<section class="vw-hits"><p class="vw-count" role="status">${q ? '' : '掲載ページ　'}約${hits.length + Number(offer)}件　1ページ目</p>${results || '<p>該当するページがありません。短い言葉で検索してみてください。</p>'}</section>${site==='search' ? serpFoot : ''}</div>`;
   }
   function siteHeader(site) {
     return `<header class="vw-sitehead"><strong>${esc(sites[site][0])}</strong><nav>${goBtn('サイト内検索','results',site,'')}${accounts.has(site)?accountBtn(site):''}</nav></header>`;
@@ -215,5 +220,5 @@
     show();input.focus();
   }
 
-  S.web={findInPage,view,submit,click,openDoc,form,goBtn,docBtn,accountBtn,searchPage,logo};
+  S.web={findInPage,view,submit,click,openDoc,form,goBtn,docBtn,accountBtn,searchPage,logo,src,serpTop,serpFoot,fvColor};
 })();
