@@ -139,7 +139,7 @@ AI の返事は、画面に出す前にサーバーで調べる（`check_reply`�
 **サーバーPC**
 
 1. MySQL を入れ、体験に使うPCからつなげるようにする（README の「MySQL を使うとき」）。`python manage.py migrate` は、ここで1回だけする。
-2. `python manage.py runserver 0.0.0.0:8000` で起動する。タブレットと大画面は、ここ（例 `http://192.168.0.10:8000/`）を開く。
+2. `.env` の `ALLOWED_HOSTS` にサーバーPCのアドレスを足し、`python manage.py runserver 0.0.0.0:8000 --insecure` で起動する。タブレットと大画面は、ここ（例 `http://192.168.0.10:8000/`）を開く。
 
 **体験に使うPC（1台ずつ）**
 
@@ -148,7 +148,7 @@ AI の返事は、画面に出す前にサーバーで調べる（`check_reply`�
 3. Ollama を入れる（<https://ollama.com/download>。管理者の権限は要らない）。ネットにつながる場所で `ollama pull gemma4:12b` をする（約8GB）。会場ではネットを使わない。
 4. Windows の環境変数に `OLLAMA_KEEP_ALIVE=-1` を入れる（モデルを読み込んだままにする。Django からも毎回 -1 を送る）。
 5. `python manage.py ai_check --repeat 3` で確かめる（7.7節）。PCによって速さが違うので、**全部のPCで**する。
-6. 当日は Ollama → `python manage.py runserver 127.0.0.1:8000` の順に起動し、そのPCのブラウザで `http://127.0.0.1:8000/` を開く。③の開始の画面に「電話の相手と、自由に話せます」が出ることを確かめる。
+6. 当日は Ollama → `python manage.py runserver 127.0.0.1:8000 --insecure`（`DEBUG=False` のとき CSS などを配るため）の順に起動し、そのPCのブラウザで `http://127.0.0.1:8000/` を開く。③の開始の画面に「電話の相手と、自由に話せます」が出ることを確かめる。
 
 体験に使うPCのメモリは、12b なら **16GB 以上**、26b なら **32GB** が目安。予備のPCにも、同じものを入れておく。
 

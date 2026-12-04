@@ -143,7 +143,7 @@ GRANT ALL PRIVILEGES ON sagisim.* TO 'sagisim'@'192.168.0.%';
 3. PowerShell で `ollama pull gemma4:12b` を実行する（約8GB。ネットにつながる場所で）。
 4. Windows の環境変数に `OLLAMA_KEEP_ALIVE=-1` を入れ、Ollama を起動し直す（モデルを読み込んだままにする）。
 5. `python manage.py ai_check --repeat 3` で、決まりを守るか・返事の速さを確かめる（結果は `check_gemma4_12b.txt`）。PCによって速さが違うので、全部のPCでする。
-6. `python manage.py runserver 127.0.0.1:8000` で起動し、そのPCのブラウザで <http://127.0.0.1:8000/> を開く。③の開始の画面に「電話の相手と、自由に話せます」が出れば使える。
+6. `python manage.py runserver 127.0.0.1:8000` で起動し（`.env` が `DEBUG=False` のときは、後ろに `--insecure` を付ける）、そのPCのブラウザで <http://127.0.0.1:8000/> を開く。③の開始の画面に「電話の相手と、自由に話せます」が出れば使える。うまくいかないときは <http://127.0.0.1:8000/api/talk/status/> を開き、`"ready": true` になっているかを見る。
 
 返事がよくなければ、`ollama pull gemma4:26b` をして `.env` に `OLLAMA_MODEL=gemma4:26b` と書きます（体験に使うPCが全部メモリ32GB でないと使えない）。設定できる値は `.env.example` にあります。エラーと警告は `logs/sagisim.log` に残ります（入力された文は書きません）。
 
