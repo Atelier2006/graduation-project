@@ -18,7 +18,8 @@ class PagesTests(TestCase):
     def test_pages_open(self):
         for name, args in [("sim:home", []), ("sim:mode", []), ("sim:stats", []), ("sim:help", []),
                            ("sim:start", ["phishing"]), ("sim:play", ["fake-shop"]), ("sim:explain", ["support-scam"]),
-                           ("sim:start", ["one-click"]), ("sim:play", ["zero-click"]), ("sim:explain", ["invest"])]:
+                           ("sim:start", ["one-click"]), ("sim:play", ["zero-click"]), ("sim:explain", ["invest"]),
+                           ("sim:about", []), ("sim:terms", []), ("sim:privacy", [])]:
             with self.subTest(name=name):
                 self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 200)
 
@@ -37,7 +38,60 @@ class PagesTests(TestCase):
         html = self.client.get(reverse("sim:play", args=["phishing"])).content.decode()
         self.assertIn("sim/js/engine.js", html)
         self.assertIn("sim/js/scenarios/phishing.js", html)
+        self.assertIn("sim/js/scenarios/apps.js", html)  # 電話・設定などのスマホのアプリ
         self.assertIn("window.SagiSim.IMG", html)
+
+    def test_footer_links_to_site_pages(self):
+        html = self.client.get(reverse("sim:home")).content.decode()
+        for name in ("sim:about", "sim:terms", "sim:privacy", "sim:help"):
+            self.assertIn(f'href="{reverse(name)}"', html)
+
+    def test_missing_page_uses_site_404(self):
+        res = self.client.get("/no-such-page/")
+        self.assertEqual(res.status_code, 404)
+        self.assertContains(res, "ページが見つかりません", status_code=404)
+        self.assertContains(res, reverse("sim:mode"), status_code=404)
+
+    def test_help_links_to_official_pages(self):
+        html = self.client.get(reverse("sim:help")).content.decode()
+        for host in ("www.npa.go.jp", "www.caa.go.jp", "www.ipa.go.jp", "www.fsa.go.jp"):
+            self.assertIn(f"https://{host}/", html)
+        self.assertIn('rel="noopener"', html)
+
+
+class JourneyTests(TestCase):
+    """はじめての方への手順・進み具合・次のおすすめ。"""
+
+    def test_first_visit_suggests_first_scenario(self):
+        res = self.client.get(reverse("sim:home"))
+        self.assertContains(res, "はじめての方へ")
+        self.assertEqual(res.context["journey"]["played"], 0)
+        self.assertEqual(res.context["journey"]["next"].slug, "phishing")
+
+    def test_progress_and_next_after_playing(self):
+        post_play(self.client, ending="ok")
+        res = self.client.get(reverse("sim:mode"))
+        j = res.context["journey"]
+        self.assertEqual((j["played"], j["ok"], j["total"]), (1, 1, 6))
+        self.assertEqual(j["next"].slug, "fake-shop")
+        self.assertContains(res, "次のおすすめ")
+
+    def test_result_shows_same_ending_rate_and_next(self):
+        other = self.client_class()
+        post_play(other, ending="ng1")
+        post_play(other, ending="ok")
+        res = post_play(self.client, ending="ng1")
+        page = self.client.get(res.json()["result_url"])
+        self.assertEqual(page.context["same"], {"n": 3, "pct": 67})
+        self.assertEqual(page.context["next"].slug, "fake-shop")  # 今のシナリオ以外で、まだ体験していないもの
+        self.assertContains(page, "この結末になった人")
+
+    def test_next_is_unsolved_when_all_played(self):
+        for slug in ("phishing", "fake-shop", "support-scam", "one-click", "zero-click", "invest"):
+            post_play(self.client, scenario=slug, ending="quit" if slug == "zero-click" else "ok-block" if slug == "invest" else "ok")
+        j = self.client.get(reverse("sim:home")).context["journey"]
+        self.assertEqual(j["played"], 6)
+        self.assertEqual(j["next"].slug, "zero-click")
 
 
 class ApiPlayTests(TestCase):

@@ -155,14 +155,16 @@
       },
       remote: {
         dev: 'pc', url: 'https://rimotte.com/download', title: 'リモッテ｜遠隔サポートツール', favColor: '#1d4ed8',
-        html: `<div class="rm">${rmNav}${rmHero('リモッテ をダウンロード', 'Windows 版　バージョン 15.4.2<br>担当者があなたのパソコンを遠隔で操作し、設定やトラブルを解決します。インストールは1分で終わります。')}
+        html: (vm) => `<div class="rm">${rmNav}${rmHero('リモッテ をダウンロード', 'Windows 版　バージョン 15.4.2<br>担当者があなたのパソコンを遠隔で操作し、設定やトラブルを解決します。インストールは1分で終わります。')}
             <div class="rm-dlrow"><span class="rm-p blu big">ダウンロード</span><span class="sub">ほかの OS 向けのダウンロード ›</span></div>
             <div class="rm-qs clue" data-n="2" data-tip="この番号を伝えると、どうなるかな？"><div class="tb">${rmLogo}<span>クイックサポート</span></div><div class="in"><small>あなたのID</small><div class="id">482 913 557</div><small>パスワード</small><div class="pw">7k2m</div><p>担当者にこの番号を伝えてください</p></div></div>
           <div class="rm-dl"><b>最近のダウンロード</b><span>${S.svg('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>', { s: 16 })}<span>rimotte_setup.exe<small>24.8 MB・完了</small></span></span></div>
           <div class="rm-dim"></div>
           <div class="rm-uac" role="dialog"><div class="tb">ユーザー アカウント制御</div>
             <div class="in"><b class="q">このアプリがデバイスに変更を加えることを許可しますか？</b><div class="app"><i>${S.svg('<path d="M4 12h16M14 7l5 5-5 5M10 7L5 12l5 5"/>', { s: 22, w: 2.4 })}</i><b>リモッテ クイックサポート</b></div>
-              <p><span class="clue" data-n="1" data-tip="どこの会社のアプリか、分かるかな？">確認済みの発行元：不明</span><br>ファイルの入手先：このコンピューター上のハード ドライブ</p><u>詳細を表示</u></div>
+              <p><span class="clue" data-n="1" data-tip="どこの会社のアプリか、分かるかな？">確認済みの発行元：不明</span><br>ファイルの入手先：このコンピューター上のハード ドライブ</p>
+              ${vm.flags.uacDetail ? `<div class="rm-uac-d"><p>プログラムの場所：<br>"C:\\Users\\keiko\\Downloads\\rimotte_setup.exe"</p><p>発行元の証明書：<b>ありません</b></p><p>このアプリは、パソコンの設定の変更と、画面の操作をしようとしています。</p></div>` : ''}
+              <button type="button" class="rm-uac-more" data-vm="toggle" data-flag="uacDetail" aria-expanded="${!!vm.flags.uacDetail}">${vm.flags.uacDetail ? '詳細を非表示' : '詳細を表示'}</button></div>
             <div class="bt"><button type="button" class="p" data-act="allow">はい</button><button type="button" data-act="deny">いいえ</button></div></div></div>`,
       },
       'remote-on': {
@@ -176,7 +178,7 @@
           <div class="dial-help">${vm.flags.typed ? '<span>番号を追加</span>' : ''}</div>
           <div class="dial-pad">${keys.map(([d, l]) => `<button type="button" data-act="key-${KEY_ID[d] || d}" aria-label="${d}"><b>${d}</b><small>${l}</small></button>`).join('')}</div>
           <div class="dial-row"><span></span><button type="button" class="dial-call" data-act="call" aria-label="発信">${handset}</button>${vm.flags.typed ? `<button type="button" class="dial-del" data-act="key-del" aria-label="1文字消す">${S.svg('<path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/>', { s: 26, w: 1.6 })}</button>` : '<span></span>'}</div>
-          <div class="dial-tabs"><span>よく使う項目</span><span>履歴</span><span>連絡先</span><span class="on">キーパッド</span><span>留守番電話</span></div></div>`,
+          </div>${S.telTabs(vm, 'keypad')}`,
       },
       'm-search-home': {
         dev: 'phone', url: 'https://www.sagashimo.co.jp/',
@@ -187,7 +189,7 @@
         dev: 'phone', url: 'https://www.sagashimo.co.jp/search?q=ウイルスを検出しました+電話番号+050',
         html: S.mBrowser({
           host: 'www.sagashimo.co.jp',
-          body: `<div class="vw-results">${S.web.serpTop('ウイルスを検出しました 電話番号 050')}<div class="vw-rel"><span>ウイルスを検出しました <b>嘘</b></span><span>警告画面 <b>消し方</b></span><span>サポート詐欺 <b>電話してしまった</b></span></div>
+          body: `<div class="vw-results">${S.web.serpTop('ウイルスを検出しました 電話番号 050')}<div class="vw-rel">${[['ウイルスを検出しました', '嘘'], ['警告画面', '消し方'], ['サポート詐欺', '電話してしまった']].map(([a, b]) => `<button type="button" data-web="web/results/search/${encodeURIComponent(a + ' ' + b)}">${a} <b>${b}</b></button>`).join('')}</div>
             <section class="vw-hits"><article class="vw-hit clue good" data-n="1">${S.web.src('そよかぜ警察署', 'www.police.soyokaze.lg.jp › bohan', S.web.fvColor.police)}<h3><button type="button" data-doc="alert">偽のセキュリティ警告に注意（サポート詐欺）</button></h3><p>画面に出た番号に電話しないでください。Escキーを長押しして全画面を終わらせ、ブラウザを閉じましょう…</p></article>
             <article class="vw-hit clue good" data-n="2">${S.web.src('ミハリ番セキュリティ', 'mihariban-sec.co.jp › faq', S.web.fvColor.security)}<h3><button type="button" data-doc="maker">当社の名前をかたる警告画面について</button></h3><p>当社が、ブラウザの警告画面で電話番号を表示し、お電話をお願いすることはありません…</p></article>
             <article class="vw-hit">${S.web.src('しつもん広場', 'qa-hiroba.jp › question', S.web.fvColor.forum)}<h3><button type="button" data-doc="sound">パソコンに「ウイルス感染」と出て音が鳴りやみません</button></h3><p>ベストアンサー：それはサポート詐欺です。電話してはいけません…</p></article></section></div>`,
@@ -244,7 +246,7 @@
       call: { run: (vm) => {
         const t = vm.flags.typed || '';
         if (!t) return;
-        if (t !== TEL_DIGITS) { vm.info('phone', fmtTel(t), 'おかけになった電話番号は、現在使われておりません。'); return; }
+        if (t !== TEL_DIGITS) { S.dial(vm, t); return; } /* 相談窓口・家族など、ほかの番号（apps.js） */
         vm.flags.dialed = true;
         vm.log('decide', '警告画面の番号に電話した', 'phone'); vm.alarm(false); vm.go('phone', 'call1');
       } },

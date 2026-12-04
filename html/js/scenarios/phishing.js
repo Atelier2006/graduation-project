@@ -10,7 +10,8 @@
   /* 偽のサイトの見た目は、フィッシング対策協議会が公開している「宅配業者をかたる偽サイト」の画面例に合わせた：
      白いヘッダーにロゴ、灰色の地に白いカード、ピンクの注意書き、黄色のボタン、2列のリンク、ブランド色のフッター */
   const fkHead = `<div class="fk-head"><span class="fk-logo">${L.hashire('#0a7d4f', '#fff', 22)}<b>ハシレ運輸</b><small>お荷物お問い合わせ</small></span><button type="button" data-act="training-menu" aria-label="メニュー">${I.menu}</button></div>`;
-  const fkFoot = (clue) => `<div class="fk-links">${['ご利用ガイド', 'よくあるご質問', 'お問い合わせ', '利用規約', 'サイト運営会社について', '特定商取引法に基づく表記', 'プライバシーポリシー', '個人情報の取り扱い'].map((t) => `<span>${t}</span>`).join('')}</div>
+  /* 偽のサイトの下のリンクは、本物のサイトのページにつながっている（偽のサイトによくある作り。押すとアドレスが本物に変わる） */
+  const fkFoot = (clue) => `<div class="fk-links">${[['ご利用ガイド', 'ship-guide'], ['よくあるご質問', 'faq'], ['お問い合わせ', 'faq'], ['利用規約', 'ship-terms'], ['サイト運営会社について', 'ship-company'], ['特定商取引法に基づく表記', 'ship-company'], ['プライバシーポリシー', 'ship-privacy'], ['個人情報の取り扱い', 'ship-privacy']].map(([t, d]) => `<button type="button" data-doc="${d}">${t}</button>`).join('')}</div>
     <div class="fk-foot"><span class="fk-flogo">${L.hashire('#fff', '#0a7d4f', 18)}ハシレ運輸グループ</span>
       <small ${clue ? 'class="clue" data-n="2" data-tip="ページのいちばん下の会社名を、よく読んでみよう"' : ''}>Copyright (C) 2019 ハシレ運輸株式会杜 All Rights Reserved.</small></div>`;
   const req = '<em>必須</em>';
@@ -32,6 +33,48 @@
     pack: g('<path d="M4 8l8-4 8 4v8.5l-8 4-8-4z"/><path d="M4 8l8 4 8-4"/>', 20),
     pc: g('<rect x="4" y="5" width="16" height="11" rx="1"/><path d="M2.5 19h19"/>', 20),
     clock: g('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', 20),
+  };
+
+  /* ===== 公式サイト（パソコン）：上の帯・メニュー・下のリンクは、どのページでも同じ ===== */
+  const hy = (key, label, cls = '') => `<button type="button" class="${cls}" data-go="pc:${key === 'top' ? 'hs-site' : 'hs-' + key}">${label}</button>`;
+  const hyHead = `<div class="hy-util">${hy('top', '個人のお客さま', 'on')}<button type="button" data-doc="business">法人のお客さま</button><button type="button" data-doc="ship-company">企業情報</button>${hy('sitemap', 'サイトマップ', 'r')}</div>
+    <header class="hy-head"><button type="button" class="hy-logo" data-go="pc:hs-site" aria-label="ハシレ運輸 トップ">${L.hashire('#0a7d4f', '#fff', 46)}<b>ハシレ運輸</b></button><span class="hy-catch">その荷物を、まっすぐ届ける。</span>
+      <nav>${hy('send', '送る')}<button type="button" data-doc="delivery">受け取る</button><button type="button" data-web="web/results/ship/">サービス</button><button type="button" data-doc="faq">よくあるご質問</button>${hy('contact', 'お問い合わせ')}</nav>
+      <button type="button" class="hy-mem" data-web="web/account/ship/">会員ページ・ログイン</button><button type="button" class="hy-srch" data-web="web/results/ship/" aria-label="サイト内を検索">${I.search}</button></header>`;
+  const hyFoot = `<footer class="hy-foot"><div class="cols"><div><b>送る</b>${hy('fee', '料金・お届け日数')}${hy('pickup', '集荷のお申し込み')}${hy('send-app', '送り状の発行')}</div><div><b>受け取る</b><button type="button" data-web="web/account/ship/">再配達のお申し込み</button><button type="button" data-doc="delivery">荷物の受け取り・配送状況</button>${hy('place', '受け取り場所の指定')}</div><div><b>サポート</b><button type="button" data-doc="faq">よくあるご質問</button><button type="button" data-doc="notice">SMS・メールについて</button>${hy('contact', 'お問い合わせ')}</div></div>
+      <p><button type="button" data-doc="ship-privacy">個人情報の取り扱い</button>　<button type="button" data-doc="ship-terms">宅配便のご利用規約</button>　© 2026 ハシレ運輸株式会社</p></footer>`;
+  const hyTbl = (head, rows) => `<table class="hy-tbl"><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${c}</td>` : `<th>${c}</th>`)).join('')}</tr>`).join('')}</tbody></table>`;
+  const STORES = [['ハシレ運輸 そよかぜ営業所', 'そよかぜ市 本町2-14-3', '8:00〜21:00（年中無休）', '持ち込み・受け取り・梱包材の販売'], ['取扱店 そよかぜ駅前のコンビニ', 'そよかぜ市 駅前1-2-8', '24時間', '持ち込み・受け取り'], ['ハシレ運輸 みなみ台センター', 'そよかぜ市 みなみ台3-7', '9:00〜20:00（日曜は18:00まで）', '持ち込み・受け取り']];
+  const HYT = { fee: '料金・お届け日数', stores: '店舗を探す', howto: '荷物の送り方', pack: '梱包材', pickup: '集荷のお申し込み', 'send-app': 'スマホで送る・送り状' };
+  /* 公式サイトの中のページ：[題名, 本文] */
+  const HY = {
+    send: ['荷物を送る', `<p>荷物の送り方は、営業所・取扱店への持ち込みと、ご自宅への集荷の2つです。</p><div class="hy-grid">${hy('fee', '<b>料金・お届け日数</b><small>大きさと地域で調べる</small>')}${hy('stores', '<b>持ち込み店舗を探す</b><small>営業所・取扱店</small>')}${hy('howto', '<b>荷物の送り方</b><small>はじめての方へ</small>')}${hy('pack', '<b>梱包材を注文する</b><small>箱・テープ</small>')}${hy('pickup', '<b>集荷依頼</b><small>ご自宅まで受け取りに</small>')}${hy('send-app', '<b>スマホで送る</b><small>送り状をアプリで作る</small>')}</div>`],
+    fee: ['料金・お届け日数', `<p>そよかぜ市（関東）から送るときの料金です（税込・持ち込みの場合）。</p>${hyTbl(['大きさ（3辺の合計）', '関東', '近畿', '九州'], [['60サイズ（60cmまで）', '940円', '1,060円', '1,280円'], ['80サイズ', '1,220円', '1,340円', '1,560円'], ['100サイズ', '1,530円', '1,650円', '1,870円'], ['120サイズ', '1,850円', '1,970円', '2,190円']])}
+      ${hyTbl(['お届け先', 'お届け日数'], [['関東', '翌日'], ['近畿', '翌日'], ['九州', '翌々日']])}<p class="hy-em">ご不在だったときの再配達に、料金はかかりません。</p>`],
+    stores: ['店舗を探す（持ち込み・受け取り）', `<p>そよかぜ市の近くの店舗です。</p>${hyTbl(['店舗', '住所', '営業時間', 'できること'], STORES)}<p><button type="button" class="hy-lnk" data-web="web/maps/search/ハシレ運輸">地図で見る（サガシモ地図）</button></p>`],
+    howto: ['荷物の送り方', `<ol class="hy-steps"><li><b>梱包する</b>中身が動かないように詰め、テープでとめます。</li><li><b>送り状を書く</b>営業所の手書きの送り状か、公式アプリで作ります。</li><li><b>持ち込む・集荷を頼む</b>営業所・取扱店に持ち込むと、1個につき100円引きになります。</li><li><b>お支払い</b>現金・クレジットカード・電子マネーが使えます。</li></ol>`],
+    pack: ['梱包材', `${hyTbl(['商品', '大きさ', '値段'], [['ボックス S', '60サイズ', '100円'], ['ボックス M', '80サイズ', '160円'], ['ボックス L', '100サイズ', '260円'], ['ガムテープ', '1巻', '220円']])}<p>梱包材は、営業所の窓口でお買い求めいただけます（インターネットでのご注文は、法人のお客さまのみです）。</p>`],
+    pickup: ['集荷のお申し込み', `<p>ご自宅まで、荷物を受け取りにうかがいます。集荷の料金はかかりません。</p><p>会員ページから、集荷の日と時間帯（午前・14〜16時・16〜18時・18〜21時）を選べます。</p><p><button type="button" class="hy-mem" data-web="web/account/ship/">会員ページで申し込む</button></p>`],
+    'send-app': ['スマホで送る・送り状の発行', `<p>公式アプリで送り状を作ると、営業所や取扱店で二次元コードを見せるだけで送れます。手書きはいりません。</p><p>公式アプリは、スマホのアプリストアで「ハシレ運輸」と検索して入れてください。SMSやメールのリンクから入れるアプリは、当社のものではありません。</p>`],
+    delay: ['お荷物のお届け遅延情報', `<p>2026年11月18日 9:00 現在</p>${hyTbl(['地域', '状況'], [['北海道', '通常どおり'], ['東北・関東・中部', '通常どおり'], ['近畿・中国・四国', '通常どおり'], ['九州・沖縄', '通常どおり']])}<p>天候や交通の影響による遅れはありません。</p>`],
+    yearend: ['年末年始の営業とお届けについて', `<p>12月31日〜1月3日も、お届けは通常どおり行います。営業所の窓口は、12月31日と1月1日は 10:00〜16:00 になります。</p><p>2026年11月1日</p>`],
+    place: ['受け取り場所の指定サービス', `<p>会員ページから、荷物ごとに受け取り場所を選べます。</p><ul class="hy-ul"><li>玄関の前に置く</li><li>宅配ボックス</li><li>近くの営業所・取扱店（${hy('stores', '店舗を探す', 'hy-lnk')}）</li></ul><p><button type="button" class="hy-mem" data-web="web/account/ship/">会員ページで設定する</button></p><p>2026年10月20日</p>`],
+    multi: ['2件以上のお問い合わせ', `<form data-tracking class="hy-multi">${[1, 2, 3, 4, 5].map((n) => `<label>${n}<input name="number" inputmode="numeric" maxlength="14" list="ship-history" placeholder="伝票番号（12桁）"></label>`).join('')}${S.web.shipHistory}<button class="hy-mem">まとめて問い合わせる</button></form><p role="status" class="hy-out"></p>`],
+    contact: ['お問い合わせ', `<p class="hy-em">当社から、SMSで不在のお知らせを送ったり、再配達の手数料をお願いしたりすることはありません。</p>
+      <h3>まずは、こちらをご覧ください</h3><p><button type="button" class="hy-lnk" data-doc="faq">よくあるご質問</button>　<button type="button" class="hy-lnk" data-doc="notice">SMS・メールについて</button></p>
+      <h3>チャットで問い合わせる</h3><p>公式アプリの「お問い合わせ」から、24時間チャットで問い合わせができます。</p>
+      <h3>電話で問い合わせる</h3><p>荷物についてのお問い合わせは、ご不在連絡票や送り状に書かれている、担当の営業所の電話番号におかけください。</p>`],
+    sitemap: ['サイトマップ', `<div class="hy-map"><div><b>送る</b>${['fee', 'stores', 'howto', 'pack', 'pickup', 'send-app'].map((k) => hy(k, HYT[k])).join('')}</div><div><b>受け取る</b><button type="button" data-doc="delivery">荷物の受け取り・配送状況</button>${hy('place', '受け取り場所の指定')}<button type="button" data-web="web/account/ship/">再配達のお申し込み</button>${hy('multi', '2件以上のお問い合わせ')}</div>
+      <div><b>お知らせ</b>${hy('delay', 'お荷物のお届け遅延情報')}<button type="button" data-doc="notice">なりすましSMS・メールにご注意ください</button>${hy('yearend', '年末年始の営業とお届け')}</div><div><b>サポート・会社</b><button type="button" data-doc="faq">よくあるご質問</button>${hy('contact', 'お問い合わせ')}<button type="button" data-doc="ship-company">企業情報</button><button type="button" data-doc="business">法人のお客さま</button></div></div>`],
+  };
+  const hyPages = Object.fromEntries(Object.entries(HY).map(([k, [t, body]]) => ['hs-' + k, {
+    dev: 'pc', url: `https://www.hashire-unyu.co.jp/${k === 'send-app' ? 'send/app' : k}/`, title: `${t}｜ハシレ運輸`, fav: L.hashire('#0a7d4f', '#fff', 16),
+    html: () => `<div class="hy">${hyHead}<div class="hy-crumb">${hy('top', 'ホーム')} ＞ ${t}</div><div class="hy-page"><h2>${t}</h2>${body}</div>${hyFoot}</div>`,
+  }]));
+  /* 公式アプリの荷物のくわしい画面 */
+  const PARCELS = {
+    p1: ['4418-2093-7716', 'ポチッと通販さまより', [['11月9日 18:20', '荷物を受け付けました', 'ポチッと通販 物流センター'], ['11月10日 6:40', '配達店に着きました', 'そよかぜ営業所'], ['11月10日 10:12', '配達が完了しました', '自宅（対面）']]],
+    p2: ['5521-0087-3346', 'ふるさとカゴさまより', [['10月26日 15:05', '荷物を受け付けました', 'ふるさとカゴ 出荷場'], ['10月28日 7:10', '配達店に着きました', 'そよかぜ営業所'], ['10月28日 13:48', '配達が完了しました', '宅配ボックス']]],
   };
 
   /* 公式アプリ・公式サイト・家族などで確かめたか（確かめてから片づけると、いちばんよい結末になる） */
@@ -109,22 +152,28 @@
       /* 公式アプリ：宅配大手の公式アプリ（App Store のスクリーンショット）の、ホーム・My荷物・下のタブの作りに合わせた */
       'hs-app': {
         dev: 'phone', bar: { bg: '#fff', fg: '#111' },
-        html: `<div class="ha"><div class="ha-top"><span class="hs-logo">${L.hashire('#0a7d4f', '#fff', 24)}ハシレ運輸</span><span class="ha-user">山田 恵子 さま</span></div>
+        html: (vm) => `<div class="ha"><div class="ha-top"><span class="hs-logo">${L.hashire('#0a7d4f', '#fff', 24)}ハシレ運輸</span><span class="ha-user">山田 恵子 さま</span></div>
           <div class="ha-body">
             <button type="button" class="ha-alert clue good" data-n="2" data-doc="notice">${I.warn}<span><b>当社をかたる不審なSMSにご注意ください</b>当社はSMSで不在のお知らせを送ることはありません。</span>${I.fwd}</button>
             <div class="ha-h">受け取る</div>
             <div class="ha-tiles"><button type="button" data-web="web/account/ship/">${G.redeliver}<span>再配達依頼</span></button><button type="button" data-web="web/account/ship/">${G.calendar}<span>受け取り日時・<br>場所の変更</span></button><button type="button" data-doc="faq">${G.box}<span>よくある質問</span></button></div>
             <form class="ha-find" data-tracking><label for="ha-number">伝票番号で探す</label><span class="ha-in"><input id="ha-number" name="number" inputmode="numeric" maxlength="14" list="ship-history" autocomplete="on" placeholder="伝票番号（12桁）">${S.web.shipHistory}<button type="submit" aria-label="探す">${I.search}</button></span></form><p class="ha-found" role="status"></p>
             <div class="ha-h">My荷物</div>
-            <div class="ha-seg"><span class="on">受取荷物</span><span>発送荷物</span></div>
-            <div class="ha-sub">お届け予定の荷物</div>
+            <div class="ha-seg"><button type="button" class="${vm.flags.haSend ? '' : 'on'}" data-vm="set" data-flag="haSend" data-value="">受取荷物</button><button type="button" class="${vm.flags.haSend ? 'on' : ''}" data-vm="set" data-flag="haSend" data-value="1">発送荷物</button></div>
+            ${vm.flags.haSend ? `<div class="ha-sub">発送した荷物</div><div class="ha-empty"><b>発送中の荷物はありません</b><span>この1年に、アプリから送った荷物はありません</span></div>` : `<div class="ha-sub">お届け予定の荷物</div>
             <div class="ha-empty clue good" data-n="1"><b>現在、お届け予定のお荷物はありません</b><span>不在のお知らせもありません</span></div>
             <div class="ha-sub">直近の受け取り済みの荷物</div>
-            <div class="ha-card"><b class="no">4418-2093-7716</b><div class="ha-row"><span class="st">配達<br>完了</span><div><span class="kind">宅配便</span><p>ポチッと通販さまより</p><small>11月10日　自宅（対面）</small></div>${I.fwd}</div><div class="ha-prog"><i></i></div></div>
-            <div class="ha-card"><b class="no">5521-0087-3346</b><div class="ha-row"><span class="st">配達<br>完了</span><div><span class="kind">宅配便</span><p>ふるさとカゴさまより</p><small>10月28日　宅配ボックス</small></div>${I.fwd}</div><div class="ha-prog"><i></i></div></div>
+            <button type="button" class="ha-card" data-go="phone:hs-parcel-p1"><b class="no">4418-2093-7716</b><div class="ha-row"><span class="st">配達<br>完了</span><div><span class="kind">宅配便</span><p>ポチッと通販さまより</p><small>11月10日　自宅（対面）</small></div>${I.fwd}</div><div class="ha-prog"><i></i></div></button>
+            <button type="button" class="ha-card" data-go="phone:hs-parcel-p2"><b class="no">5521-0087-3346</b><div class="ha-row"><span class="st">配達<br>完了</span><div><span class="kind">宅配便</span><p>ふるさとカゴさまより</p><small>10月28日　宅配ボックス</small></div>${I.fwd}</div><div class="ha-prog"><i></i></div></button>`}
           </div>
-          <nav class="ha-tab"><span class="on">${G.home}ホーム</span><span>${G.list}My荷物</span><button type="button" data-web="web/account/ship/">${G.gear}受け取り設定</button><button type="button" data-doc="notice">${G.grid}お知らせ<i class="dot"></i></button></nav></div>`,
+          <nav class="ha-tab"><button type="button" class="on" data-vm="set" data-flag="haSend" data-value="">${G.home}ホーム</button><button type="button" data-go="phone:hs-parcel-p1">${G.list}My荷物</button><button type="button" data-web="web/account/ship/">${G.gear}受け取り設定</button><button type="button" data-doc="notice">${G.grid}お知らせ<i class="dot"></i></button></nav></div>`,
       },
+      ...Object.fromEntries(Object.entries(PARCELS).map(([k, [no, from, steps]]) => ['hs-parcel-' + k, {
+        dev: 'phone', bar: { bg: '#fff', fg: '#111' },
+        html: `<div class="ha">${S.iosNav('荷物の詳細', { backLabel: '' })}<div class="ha-body"><div class="ha-card"><b class="no">${no}</b><div class="ha-row"><span class="st">配達<br>完了</span><div><span class="kind">宅配便</span><p>${from}</p></div></div><div class="ha-prog"><i></i></div></div>
+          <div class="ha-sub">配送の記録</div><ol class="ha-steps">${steps.map(([t, what, where]) => `<li><b>${what}</b><small>${t}　${where}</small></li>`).join('')}</ol>
+          <div class="ha-sub">ほかの荷物</div>${Object.entries(PARCELS).filter(([x]) => x !== k).map(([x, [n2, f2]]) => `<button type="button" class="ha-card" data-go="phone:hs-parcel-${x}" data-replace><b class="no">${n2}</b><p>${f2}</p></button>`).join('')}</div></div>`,
+      }])),
       newtab: {
         dev: 'pc', url: 'https://www.sagashimo.co.jp/', title: '新しいタブ',
         html: vm => S.web.searchPage(vm, ''),
@@ -132,26 +181,25 @@
       /* 公式サイト：宅配大手の「個人のお客さま」のトップページ（重要なお知らせ・荷物のお問い合わせの帯・送る／受け取るの2列）に合わせた */
       'hs-site': {
         dev: 'pc', url: 'https://www.hashire-unyu.co.jp/', title: 'ハシレ運輸｜個人のお客さま', fav: L.hashire('#0a7d4f', '#fff', 16),
-        html: `<div class="hy"><div class="hy-util"><span class="on">個人のお客さま</span><button type="button" data-doc="business">法人のお客さま</button><span>企業情報</span><span class="r">サイトマップ</span><span class="lang"><b>JP</b><span>EN</span><span>CN</span></span></div>
-          <header class="hy-head"><span class="hy-logo">${L.hashire('#0a7d4f', '#fff', 46)}<b>ハシレ運輸</b></span><span class="hy-catch">その荷物を、まっすぐ届ける。</span>
-            <nav><button type="button" data-web="web/tracking/ship/">送る</button><button type="button" data-doc="delivery">受け取る</button><button type="button" data-web="web/results/ship/">サービス</button><button type="button" data-doc="faq">よくあるご質問</button><span>お問い合わせ</span></nav>
-            <button type="button" class="hy-mem" data-web="web/account/ship/">会員ページ・ログイン</button><span class="hy-srch">${I.search}</span></header>
+        html: (vm) => `<div class="hy">${hyHead}
           <section class="hy-news"><span class="hy-badge">重要なお知らせ</span><ul>
-            <li class="warn">${I.warn}<u>お荷物のお届け遅延情報</u></li>
-            <li class="clue good" data-n="1"><i class="tri"></i>当社をかたる「なりすましSMS・メール」にご注意ください（当社はSMSで不在のお知らせを送っていません）</li>
-            <li><i class="tri"></i>年末年始の営業とお届けについて（2026年11月1日）</li>
-            <li><i class="tri"></i>受け取り場所の指定サービスを始めました（2026年10月20日）</li></ul>
-            <span class="hy-open"><i>+</i>すべて開く</span></section>
-          <section class="hy-track"><div><form data-tracking><label for="ship-number">荷物のお問い合わせ</label><span class="hy-in"><input id="ship-number" name="number" placeholder="伝票番号を入力（ハイフンなし12桁）" inputmode="numeric" maxlength="14" list="ship-history" autocomplete="on" required>${S.web.shipHistory}${I.search}</span><button>問い合わせる</button><u>2件以上のお問い合わせ</u></form><p role="status"></p></div></section>
-          <section class="hy-two"><div><h3>荷物を送る<button type="button" data-web="web/results/ship/"><i class="tri"></i>送る詳細へ</button></h3>
-              <div class="hy-btns"><span>${G.phone}宅配便をスマホで送る</span><span>${G.pc}集荷依頼</span></div>
-              <ul class="hy-links"><li>${G.yen}<u>発送料金を調べる</u></li><li>${G.store}<u>持ち込み店舗を探す</u></li><li>${G.pack}<u>荷物の送り方を調べる</u></li><li>${G.pack}<u>梱包材を注文する</u></li></ul></div>
+            <li class="warn">${I.warn}${hy('delay', 'お荷物のお届け遅延情報')}</li>
+            <li class="clue good" data-n="1"><i class="tri"></i><button type="button" data-doc="notice">当社をかたる「なりすましSMS・メール」にご注意ください（当社はSMSで不在のお知らせを送っていません）</button></li>
+            ${vm.flags.hyAll ? '<li class="more">当社をかたり、「再配達の手数料」をカードで払わせる偽のサイトが見つかっています。当社が再配達の料金をいただくことはありません。</li>' : ''}
+            <li><i class="tri"></i>${hy('yearend', '年末年始の営業とお届けについて（2026年11月1日）')}</li>
+            <li><i class="tri"></i>${hy('place', '受け取り場所の指定サービスを始めました（2026年10月20日）')}</li>
+            ${vm.flags.hyAll ? `<li><i class="tri"></i>${hy('send-app', '公式アプリで、送り状が作れるようになりました（2026年9月1日）')}</li>` : ''}</ul>
+            <button type="button" class="hy-open" data-vm="toggle" data-flag="hyAll" aria-expanded="${!!vm.flags.hyAll}"><i>${vm.flags.hyAll ? '−' : '+'}</i>${vm.flags.hyAll ? '閉じる' : 'すべて開く'}</button></section>
+          <section class="hy-track"><div><form data-tracking><label for="ship-number">荷物のお問い合わせ</label><span class="hy-in"><input id="ship-number" name="number" placeholder="伝票番号を入力（ハイフンなし12桁）" inputmode="numeric" maxlength="14" list="ship-history" autocomplete="on" required>${S.web.shipHistory}${I.search}</span><button>問い合わせる</button>${hy('multi', '2件以上のお問い合わせ', 'hy-u')}</form><p role="status"></p></div></section>
+          <section class="hy-two"><div><h3>荷物を送る<button type="button" data-go="pc:hs-send"><i class="tri"></i>送る詳細へ</button></h3>
+              <div class="hy-btns">${hy('send-app', `${G.phone}宅配便をスマホで送る`)}${hy('pickup', `${G.pc}集荷依頼`)}</div>
+              <ul class="hy-links"><li>${G.yen}${hy('fee', '発送料金を調べる')}</li><li>${G.store}${hy('stores', '持ち込み店舗を探す')}</li><li>${G.pack}${hy('howto', '荷物の送り方を調べる')}</li><li>${G.pack}${hy('pack', '梱包材を注文する')}</li></ul></div>
             <div><h3>荷物を受け取る<button type="button" data-doc="delivery"><i class="tri"></i>受け取る詳細へ</button></h3>
               <div class="hy-btns"><button type="button" data-web="web/account/ship/">${G.pc}インターネット再配達依頼</button><button type="button" data-web="web/account/ship/">${G.clock}受け取り日時・場所変更</button></div>
-              <ul class="hy-links"><li>${G.store}<u>受け取る店舗を探す</u></li></ul></div></section>
-          <footer class="hy-foot"><div class="cols"><div><b>送る</b><span>料金・お届け日数</span><span>集荷のお申し込み</span><span>送り状の発行</span></div><div><b>受け取る</b><span>再配達のお申し込み</span><button type="button" data-doc="delivery">荷物の受け取り・配送状況</button><span>受け取り場所の指定</span></div><div><b>サポート</b><button type="button" data-doc="faq">よくあるご質問</button><button type="button" data-doc="notice">SMS・メールについて</button><span>お問い合わせ</span></div></div>
-            <p>© 2026 ハシレ運輸株式会社</p></footer></div>`,
+              <ul class="hy-links"><li>${G.store}${hy('stores', '受け取る店舗を探す')}</li></ul></div></section>
+          ${hyFoot}</div>`,
       },
+      ...hyPages,
     }, S.tomoScreens({
       ask: '宅配の不在のSMSが来たんだけど、リンクを押しても大丈夫？',
       replies: [{ who: 'ゆうき', text: '押さないで！最近そういう詐欺が多いよ' }, { who: 'ゆうき', text: 'ハシレ運輸のアプリで、荷物があるか確かめてみて' }],

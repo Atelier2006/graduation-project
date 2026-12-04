@@ -94,6 +94,38 @@
   }
   const contactsHTML = () => `<div class="contact-grid">${S.contacts.map((c) => `<div class="contact"><div class="fw-bold">${esc(c.name)}</div><div class="ctel">${esc(c.tel)}</div><p>${esc(c.note)}</p></div>`).join('')}</div>`;
   const localNote = '<div class="notice">記録は、このブラウザの中だけに残ります（どこにも送りません）。「自分の記録」のページで消せます。</div>';
+  // 公的機関の注意喚起のページ（本物。2026年12月4日に開けることを確かめた。Django 版の sim/views.py と同じ）
+  const LINKS = [
+    ['警察庁　フィッシング対策', 'https://www.npa.go.jp/bureau/cyber/countermeasures/phishing.html', 'フィッシングの手口と、被害にあったときの相談先'],
+    ['消費者庁　消費者ホットライン188', 'https://www.caa.go.jp/policies/policy/local_cooperation/local_consumer_administration/hotline/', '近くの消費生活センターにつながる電話の案内'],
+    ['IPA　情報セキュリティ安心相談窓口', 'https://www.ipa.go.jp/security/anshin/', '偽の警告画面（サポート詐欺）や、ウイルスの相談'],
+    ['金融庁　違法な金融業者にご注意', 'https://www.fsa.go.jp/ordinary/chuui/index.html', '無登録の業者による投資の勧誘と、登録のある業者の調べ方'],
+  ];
+
+  /* ===== はじめての方へ・進み具合（Django 版の sim/_journey.html と同じ） ===== */
+  const nextScenario = (exclude) => {
+    const rest = scenarioList().filter((sc) => sc.id !== exclude);
+    return rest.find((sc) => !lastPlay(sc.id)) || rest.find((sc) => kindOf(lastPlay(sc.id)) !== 'ok') || null;
+  };
+  function journey() {
+    const list = scenarioList(); const played = list.filter((sc) => lastPlay(sc.id)).length;
+    const ok = list.filter((sc) => { const p = lastPlay(sc.id); return p && kindOf(p) === 'ok'; }).length;
+    const recent = latest(db.get('plays').filter((p) => S.scenarios[p.scenario]));
+    return { total: list.length, played, ok, pre: !!latestTest('pre'), post: !!latestTest('post'), next: nextScenario(), rate: pct(played, list.length), recent: recent && S.scenarios[recent.scenario] };
+  }
+  function journeyHTML(j) {
+    const step = (n, done, href, title, sub, go) => `<li><a class="panel qstep${done ? ' done' : ''}" href="${href}"><span class="qnum">${n}</span><div><b>${title}</b><small>${sub}</small></div><span class="go">${go} →</span></a></li>`;
+    return `<section class="journey" aria-labelledby="journey-h">
+      <div class="journey-head"><h2 class="section-title" id="journey-h">${j.played ? 'あなたの進み具合' : 'はじめての方へ'}</h2>
+        <p class="journey-meter"><span>体験した　<b>${j.played}</b> / ${j.total}</span><span>見抜けた　<b>${j.ok}</b></span></p></div>
+      <div class="bar thin" role="img" aria-label="${j.total}本のうち${j.played}本を体験済み"><i class="ok" style="width:${j.rate}%"></i></div>
+      <ol class="quiz-steps journey-steps">
+        ${step(1, j.pre, '#/test/pre', '体験の前のテスト', j.pre ? '受けました' : '10問・3分ほど。今の力を確かめる', j.pre ? 'もう一度' : '受ける')}
+        ${step(2, j.played === j.total, j.next ? '#/start/' + j.next.id : '#/mode', 'シナリオを体験する', j.next ? `次は「${esc(j.next.no)} ${esc(j.next.title)}」` : 'すべて見抜けました', j.next ? 'はじめる' : '選ぶ')}
+        ${step(3, false, j.recent ? '#/explain/' + j.recent.id : '#/mode', '解説で振り返る', j.recent ? `「${esc(j.recent.no)} ${esc(j.recent.title)}」の解説を見る` : '体験のあと、見抜くポイントを画面で確かめる', '見る')}
+        ${step(4, j.post, '#/test/post', '体験の後のテスト', j.post ? '受けました。点数を比べてみましょう' : '同じ10問で、前と比べる', j.post ? 'もう一度' : '受ける')}
+      </ol></section>`;
+  }
 
   /* ===== ホーム・体験を選ぶ ===== */
   function renderHome() {
@@ -104,6 +136,7 @@
       <div class="btn-container"><a class="btn btn-main" href="#/mode">体験をはじめる <span aria-hidden="true">→</span></a></div></div>
       <div class="image"><img src="${S.IMG}desk.jpg" width="1200" height="800" alt="机の上でパソコンとスマートフォンを使う人"></div></section>
       <div class="wrap home-sections">
+      ${journeyHTML(journey())}
       <section><h2 class="section-title">どの場面を体験しますか？</h2>${cards(false)}</section>
       <aside class="notice"><b>体験の前に</b>検索欄には好きな言葉を入力できます。だまされた場合は、その後に何が起きるかも体験できます。最後に、自分が選んだ行動と見抜くポイントを確認しましょう。</aside>
       <section class="home-more">
@@ -114,8 +147,10 @@
   }
   function renderMode() {
     document.title = '体験を選ぶ｜詐欺シミュ';
-    page.innerHTML = `<div class="wrap"><h1 class="page-h">体験を選ぶ</h1><p class="page-lead">1つの体験は3〜5分です。各場面で確かめられることを紹介します。</p>${cards(true)}
-      <p class="mt-4 small text-secondary">体験の前に<a href="#/test/pre">体験の前のテスト</a>を受けておくと、体験のあとでどれだけ見抜けるようになったかを比べられます。</p></div>`;
+    const j = journey();
+    page.innerHTML = `<div class="wrap"><h1 class="page-h">体験を選ぶ</h1><p class="page-lead">1つの体験は3〜8分ほどです（カードの右上が目安）。各場面で確かめられることを紹介します。</p>
+      <p class="mode-progress">体験した <b>${j.played}</b> / ${j.total}　見抜けた <b>${j.ok}</b>${j.next ? `　<a href="#/start/${j.next.id}">次のおすすめ：${esc(j.next.no)} ${esc(j.next.title)} →</a>` : ''}</p>${cards(true)}
+      <p class="mt-4 small text-secondary">${j.pre ? '体験が終わったら、<a href="#/test/post">体験の後のテスト</a>で、前の点数と比べてみましょう。' : '体験の前に<a href="#/test/pre">体験の前のテスト</a>を受けておくと、体験のあとでどれだけ見抜けるようになったかを比べられます。'}</p></div>`;
   }
 
   /* ===== 開始 ===== */
@@ -168,13 +203,21 @@
     document.title = `結果：${e.title}｜詐欺シミュ`;
     const tag = { check: '調べた', decide: '決めた', hint: 'ヒント' }; const dev = { phone: 'スマホ', pc: 'パソコン' };
     const count = (k) => p.log.filter((l) => l.kind === k).length;
+    const all = db.get('plays').filter((x) => x.scenario === p.scenario); const same = all.filter((x) => x.ending === p.ending).length;
+    const next = nextScenario(sc.id); const postDone = !!latestTest('post');
+    const step = (n, href, title, sub, go) => `<a class="panel qstep" href="${href}"><span class="qnum">${n}</span><div><b>${title}</b><small>${sub}</small></div><span class="go">${go} →</span></a>`;
     page.innerHTML = `<div class="wrap">
       <section class="result ${e.type}"><div class="small fw-bold mb-1">${esc(sc.no)} ${esc(sc.title)}の結果　<span class="text-secondary fw-normal">${date(p.at, true)}</span></div><h1>${esc(e.title)}</h1>
-        <p class="mt-2">${e.short || ''}</p>${e.after ? `<p class="mt-2">${e.type === 'ng' ? '<b>その後：</b>' : ''}${e.after}</p>` : ''}</section>
+        <p class="mt-2">${e.short || ''}</p>${e.after ? `<p class="mt-2">${e.type === 'ng' ? '<b>その後：</b>' : ''}${e.after}</p>` : ''}
+        ${all.length > 1 ? `<p class="result-same">この結末になった人：体験した${all.length}回のうち <b>${pct(same, all.length)}%</b></p>` : ''}</section>
       <h2 class="sec-h">あなたの行動</h2>
       <div class="panel"><p class="mb-2">「調べる」操作をした回数：<b>${count('check')}回</b>　／　ヒント：${count('hint')}回</p>
         <ol class="actlog">${p.log.length ? p.log.map((l) => `<li><span class="tag ${l.kind}">${tag[l.kind]}</span>${l.dev ? `<span class="tag dev">${dev[l.dev]}</span>` : ''}<span>${esc(l.label)}</span></li>`).join('') : '<li>記録はありません</li>'}</ol></div>
-      <div class="btn-row"><a class="btn btn-main btn-lg" href="#/explain/${sc.id}">解説を見る</a><a class="btn btn-sub" href="#/start/${sc.id}">もう一度体験する</a><a class="btn btn-sub" href="#/stats">みんなの結果を見る</a></div></div>`;
+      <div class="btn-row"><a class="btn btn-main btn-lg" href="#/explain/${sc.id}">解説を見る</a><a class="btn btn-sub" href="#/start/${sc.id}">もう一度体験する</a><a class="btn btn-sub" href="#/stats">みんなの結果を見る</a></div>
+      <h2 class="sec-h">次はこれ</h2><div class="quiz-steps">
+        ${next ? step(esc(next.no), '#/start/' + next.id, `${esc(next.title)}を体験する`, esc(scene(next.id).scene_title), 'はじめる') : step('✓', '#/mode', 'ほかのシナリオは、すべて見抜けました', 'もう一度体験して、ちがう選び方も試せます', '選ぶ')}
+        ${step('✎', '#/test/post', '体験の後のテスト', postDone ? 'もう一度受けて、点数を比べられます' : '体験の前のテストと、同じ10問で比べる', '受ける')}
+        ${step('☎', '#/help', '困ったときの相談先', '#9110・188 など、本物の窓口', '見る')}</div></div>`;
   }
 
   /* ===== 解説 ===== */
@@ -342,7 +385,7 @@
       <div class="panel">${pair(`体験の前（${pre.n}回）`, 'pre', pre.rate, pre.rate + '%')}${pair(`体験の後（${post.n}回）`, 'ok', post.rate, post.rate + '%')}
         <p class="small text-secondary mt-2 mb-0">平均の正答率です。同じ10問を、体験の前と後に解いてもらっています。</p></div>
       ${sv.length ? `<h2 class="sec-h">アンケート（${sv.length}人・5段階の平均）</h2><div class="panel survey-avg">${SURVEY.map(([k, , short]) => `<div><b>${avg(k)}</b>${short}</div>`).join('')}</div>` : ''}
-      ${localNote}</div>`;
+      ${localNote}<div class="btn-row"><a class="btn btn-main" href="#/mode">自分も体験してみる</a><a class="btn btn-sub" href="#/test">力だめしテスト</a></div></div>`;
   }
 
   /* ===== 自分の記録 ===== */
@@ -380,7 +423,44 @@
       <div class="panel mt-3"><h2 class="h5 fw-bold">ほかにも</h2><ul class="list-dot">
         <li>カードを使われたかもしれないとき：カードの裏にある電話番号から、カード会社に連絡する</li>
         <li>お金を振り込んでしまったとき：振込先の銀行と、警察に連絡する</li>
-        <li>事件・事故で緊急のとき：110番</li></ul></div></div>`;
+        <li>事件・事故で緊急のとき：110番</li></ul></div>
+      <div class="panel mt-3"><h2 class="h5 fw-bold">公的機関の注意喚起（外部のサイト）</h2><ul class="official-links">
+        ${LINKS.map(([name, url, note]) => `<li><a href="${url}" target="_blank" rel="noopener">${name}<span class="visually-hidden">（新しいタブで開きます）</span></a><small>${note}</small></li>`).join('')}</ul>
+        <p class="small text-secondary mb-0">新しいタブで開きます。体験の中の会社やサイトはすべて架空ですが、ここに並べたページと相談先は本物です。</p></div>
+      <div class="btn-row"><a class="btn btn-main" href="#/mode">体験して見抜き方を練習する</a><a class="btn btn-sub" href="#/test">力だめしテスト</a></div></div>`;
+  }
+
+  /* ===== このサイトについて・利用規約・プライバシーポリシー（Django 版の sim/about.html などと同じ。記録の扱いだけ HTML版に合わせる） ===== */
+  function docPage(title, lead, body) {
+    document.title = `${title}｜詐欺シミュ`;
+    page.innerHTML = `<div class="wrap doc-page"><h1 class="page-h">${title}</h1><p class="page-lead">${lead}</p>${body}</div>`;
+  }
+  function renderAbout() {
+    docPage('このサイトについて・使い方', '詐欺シミュは、ネット詐欺の場面を、仮想のスマホとパソコンで体験して学ぶ教材です（チームFの卒業制作）。本物のスマホやパソコンには何も起きません。', `
+      <h2>だれのための教材か</h2><p>スマホやパソコンを毎日使うすべての人、とくに「自分はだまされない」と思っている人や、家族のことが心配な人のための教材です。展示会では、来場者の方や保護者の方にも体験していただけます。</p>
+      <h2>使い方（1回 15〜40分ほど）</h2><ol><li><a href="#/test/pre">体験の前のテスト</a>（10問）で、今の力を確かめます。</li><li><a href="#/mode">体験を選ぶ</a>から、シナリオを選んで体験します。1つ3〜8分ほどです。</li><li>体験が終わったら、結果と<b>解説</b>で、見るとよかった場所と自分の行動を振り返ります。</li><li><a href="#/test/post">体験の後のテスト</a>で、同じ10問を解いて点数を比べます。</li></ol>
+      <h2>シナリオ</h2><ul>${scenarioList().map((sc) => `<li><a href="#/start/${sc.id}">${esc(sc.no)} ${esc(sc.title)}</a>：${esc(scene(sc.id).scene_title)}（${esc(sc.minutes)}）</li>`).join('')}</ul>
+      <h2>体験の画面の操作</h2><dl><dt>画面</dt><dd>パソコンやタブレットでは、仮想パソコンと仮想スマホが並んで出ます。スマホで開いたときは、下のボタンで切り替えます。</dd><dt>スマホのホーム</dt><dd>仮想スマホの下の白い線を押すと、ホーム画面に戻ります。電話・カレンダー・設定などのアプリも使えます。</dd><dt>調べる</dt><dd>検索・公式アプリ・ブックマーク・家族への電話など、本物と同じように確かめられます。確かめた行動は記録され、結果で振り返れます。</dd><dt>ヒント</dt><dd>迷ったら上の「ヒント」を押すと、見るとよい場所が光ります。</dd><dt>やめる</dt><dd>いつでも「やめる」で体験を終えられます。</dd><dt>文字サイズ</dt><dd>右上の「大」で、このサイトの文字を大きくできます。</dd></dl>
+      <h2>体験に出てくる名前について</h2><p>体験に出てくる会社・お店・サイト・アドレス・電話番号・人の名前は、すべて架空です。実在の会社とは関係ありません。画面の作りは、本物らしさのために、よくあるサイトの形に似せています。<a href="#/help">相談先</a>のページの番号と、公的機関のリンクだけが本物です。</p><p>体験と同じことを、本物のサイトや本物の電話番号で試さないでください。</p>
+      <h2>おすすめの環境</h2><p>パソコンの Chrome・Edge・Safari・Firefox の新しい版。スマホやタブレットでも体験できます。画面の大きなパソコンだと、スマホとパソコンを並べて見られて体験しやすくなります。</p><p>このHTML版では、電話の場面は決まったセリフで進みます（AI の相手と自由に話す機能は、Django 版で使えます）。</p>
+      <div class="btn-row"><a class="btn btn-main" href="#/mode">体験を選ぶ</a><a class="btn btn-sub" href="#/privacy">プライバシーポリシー</a><a class="btn btn-sub" href="#/terms">利用規約</a></div>`);
+  }
+  function renderTerms() {
+    docPage('利用規約', '詐欺シミュ（以下「このサイト」）を使う前に、お読みください。このサイトを使った時点で、この規約に同意したものとします。', `
+      <h2>1. 目的</h2><p>このサイトは、ネット詐欺の手口と見抜き方を学ぶための教材です。チームFの卒業制作として作りました。お金はかかりません。</p>
+      <h2>2. 体験の内容</h2><ul><li>体験に出てくる会社・お店・サイト・アドレス・電話番号・人の名前は、すべて架空です。実在の会社や人とは関係ありません。</li><li>体験の中の警告・請求・ダウンロードは、すべて画面の上だけのものです。本物のスマホやパソコンには、何も起きません。</li><li>手口は、公的機関の注意喚起をもとに作りました（2026年11月の時点）。詐欺の手口は変わり続けるため、すべての詐欺を見抜けるとは限りません。</li></ul>
+      <h2>3. してはいけないこと</h2><ul><li>体験で学んだ手口を、ほかの人をだますために使うこと</li><li>体験と同じことを、本物のサイトや本物の電話番号で試すこと</li><li>このサイトの文章や画像を、許可なく転載すること</li></ul>
+      <h2>4. 記録</h2><p>体験やテストの記録の扱いは、<a href="#/privacy">プライバシーポリシー</a>のとおりです。</p>
+      <h2>5. 責任</h2><p>このサイトの情報は、できるだけ正確になるようにしていますが、内容の正しさを保証するものではありません。実際にトラブルにあったときは、<a href="#/help">相談先</a>の窓口に相談してください。</p>
+      <h2>6. 変更</h2><p>この規約は、予告なく変えることがあります。変えたときは、このページでお知らせします。</p><p class="updated">2026年12月4日 制定　チームF</p>`);
+  }
+  function renderPrivacy() {
+    docPage('プライバシーポリシー', 'このHTML版は、記録をどこにも送りません。体験の中で入力した文字（偽のフォームに入れたカード番号や、検索した言葉など）は、記録にも残しません。', `
+      <h2>1. 残す情報（このブラウザの中だけ）</h2><dl><dt>体験の記録</dt><dd>選んだシナリオ、結末、日時と、「確かめた」「決めた」などの行動。行動は、シナリオに決めて書いた文（例：「公式アプリで荷物を確かめた」）だけを残します。</dd><dt>テストとアンケート</dt><dd>力だめしテストの答えと点数、アンケートの答えと感想。</dd><dt>設定</dt><dd>文字サイズと音の設定。</dd></dl>
+      <h2>2. 使い方</h2><ul><li>体験の結果・自分の記録・解説で、記録を見せるため</li><li>「みんなの結果」で、このブラウザで体験した人の割合や平均を出すため</li></ul>
+      <h2>3. ほかの人に渡すこと</h2><p>記録は、このブラウザの保存場所（localStorage）にだけ入れます。サーバーやほかの会社に送ることはありません。</p>
+      <h2>4. 記録を消したいとき</h2><p><a href="#/records">自分の記録</a>のページの「記録をすべて消す」で、いつでも消せます。展示会などで1台のパソコンを交代で使うときは、次の人に交代する前に消してください。</p>
+      <h2>5. 変更</h2><p>このポリシーは、予告なく変えることがあります。変えたときは、このページでお知らせします。</p><p class="updated">2026年12月4日 制定　チームF</p>`);
   }
   function renderMissing(text) {
     document.title = '見つかりません｜詐欺シミュ';
@@ -406,6 +486,9 @@
     else if (name === 'stats') renderStats();
     else if (name === 'records') renderRecords();
     else if (name === 'help') renderHelp();
+    else if (name === 'about') renderAbout();
+    else if (name === 'terms') renderTerms();
+    else if (name === 'privacy') renderPrivacy();
     else renderHome();
     if (name !== 'play') { window.scrollTo(0, 0); document.getElementById('main').focus({ preventScroll: true }); }
   }

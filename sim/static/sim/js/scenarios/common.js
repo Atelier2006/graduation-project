@@ -49,14 +49,15 @@
      見た目は、国内でいちばん使われているチャットアプリの公式ガイドの画面に合わせた：
      青みがかった灰色の地、相手は白い吹き出しと丸い顔、自分は緑の吹き出しで左に「既読」と時刻、下に入力欄 */
   const tsvg = (d, s = 22) => S.svg(d, { s, w: 1.8 });
+  /* 上の3つ：トークの中を検索・家族に電話（お母さん）・メンバーの一覧 */
   const tomoHead = `<div class="tm-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><b>家族 (3)</b>
-    <span class="tm-ic">${tsvg('<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/>')}${tsvg('<path d="M7.5 4.5h3l1.3 4-2 1.6a11 11 0 0 0 4.6 4.6l1.6-2 4 1.3v3c0 1.1-.9 2-2 2C10.6 19 5 13.4 5 6.5c0-1.1.9-2 2-2z"/>')}${tsvg('<path d="M4.5 7h15M4.5 12h15M4.5 17h15"/>')}</span></div>`;
+    <span class="tm-ic"><button type="button" data-vm="find" aria-label="トーク内を検索">${tsvg('<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/>')}</button><button type="button" data-vm="dial" data-num="09043851162" aria-label="お母さんに電話">${tsvg('<path d="M7.5 4.5h3l1.3 4-2 1.6a11 11 0 0 0 4.6 4.6l1.6-2 4 1.3v3c0 1.1-.9 2-2 2C10.6 19 5 13.4 5 6.5c0-1.1.9-2 2-2z"/>')}</button><button type="button" data-go="phone:app:tel/contacts" aria-label="メンバー">${tsvg('<path d="M4.5 7h15M4.5 12h15M4.5 17h15"/>')}</button></span></div>`;
   const tomoIn = (who, text, time, seq) => `<div class="tm-row ${seq ? 'seq' : ''}"><span class="tm-face f-${who === 'お母さん' ? 'm' : 'y'}">${S.esc(who.charAt(0))}</span><div><small>${S.esc(who)}</small><div class="tm-line"><p class="tm-b in">${S.esc(text)}</p><time>${time}</time></div></div></div>`;
   const tomoOut = (text, time) => `<div class="tm-line out"><span class="tm-read">既読 2<br>${time}</span><p class="tm-b out">${S.esc(text)}</p></div>`;
   const tomoBar = (inner) => `<div class="tm-compose"><span class="tm-tools">${tsvg('<path d="M12 5v14M5 12h14"/>')}${tsvg('<rect x="3.5" y="7" width="17" height="12" rx="2.5"/><circle cx="12" cy="13" r="3.2"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/>')}${tsvg('<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M5 17l4.5-4.5 3 3 2.5-2.5L19.5 17"/>')}</span>${inner}</div>`;
   S.tomoScreens = ({ ask, replies }) => ({
     tomo: {
-      dev: 'phone', bar: { bg: '#8fa8d4', fg: '#111' },
+      dev: 'phone', bar: { bg: '#8fa8d4', fg: '#111' }, consult: { ask, replies },
       html: `${tomoHead}<div class="tm-chat"><div class="tm-day">11/17(火)</div>${tomoIn('ゆうき', '今度の日曜、みんなでごはん行こうね', '20:14')}${tomoIn('お母さん', 'いいね、駅前のお店を予約しておくね', '20:20')}${tomoOut('ありがとう！楽しみ', '20:31')}</div>
         ${tomoBar(`<button type="button" class="tm-send" data-act="consult"><span>${S.esc(ask)}</span><b aria-label="送信">${tsvg('<path d="M4 12l16-7.5-5.5 16-3-6.5z"/><path d="M11.5 14l3-3.5"/>', 18)}送信</b></button>`)}`,
     },

@@ -88,7 +88,7 @@
     return `<div class="mt"><div class="mt-top"><b>MIRAI<i>TRADE</i></b><span>山田 恵子 様</span></div>${note}
       <div class="mt-bal"><small>口座残高（評価額）</small><b>${yen(bal)}<span>円</span></b><em class="${f.stage === 'margin' ? 'dn' : 'up'}">${bal ? (f.stage === 'margin' ? '−48.2%（本日）' : f.paidIpo ? '+212.0%' : '+38.0%') : '入金して取引を始めましょう'}</em></div>
       ${chart(f.stage !== 'margin')}
-      <div class="mt-btns"><button type="button" data-act="app-deposit">入金</button><button type="button" data-act="app-withdraw">出金</button><span>取引</span><span>履歴</span></div>
+      <div class="mt-btns"><button type="button" data-act="app-deposit">入金</button><button type="button" data-act="app-withdraw">出金</button><button type="button" data-go="mirai-trade">取引</button><button type="button" data-go="mirai-hist">履歴</button></div>
       <div class="mt-list"><h4>先生のシグナル</h4><ul>${f.paidTrial ? '<li><span>12/1</span><span>エネルギー関連 買い</span><b>+38,000円</b></li>' : ''}${f.paidIpo ? '<li><span>12/10</span><span>新規公開株（特別枠）</span><b>+2,000,000円</b></li>' : ''}<li><span>—</span><span>シグナルは毎朝9時に配信されます</span><b></b></li></ul></div></div>`;
   };
 
@@ -116,7 +116,7 @@
     return `<div class="hb"><div class="hb-top"><span class="acc">${S.logo.hitsuji(22, '#dff0fa')}本店 普通 7631052</span></div>
       <div class="hb-body"><div class="hb-bal"><small>円普通預金</small><b>${yen(3612400 - spent)}<span>円</span></b></div>
         <div class="hb-card"><div class="hd"><b>取引明細</b></div><ul class="hb-tx">${vm.flags.paidIpo ? '<li><span>12/8</span><span>サトウ ミホ</span><b>-1,000,000円</b></li>' : ''}${vm.flags.paidTrial ? '<li><span>11/28</span><span>サトウ ミホ</span><b>-100,000円</b></li>' : ''}<li><span>11/25</span><span>年金</span><b class="in">+142,800円</b></li><li><span>11/10</span><span>ポチッと通販</span><b>-8,800円</b></li></ul></div>
-        <div class="hb-card hb-news"><div class="hd"><b>お知らせ</b></div><ul><li><span class="tg">重要</span>SNSで知り合った人からの投資の勧誘にご注意ください</li></ul></div></div></div>`;
+        <div class="hb-card hb-news"><div class="hd"><b>お知らせ</b></div><ul><li><button type="button" data-doc="bank-invest"><span class="tg">重要</span>SNSで知り合った人からの投資の勧誘にご注意ください</button></li><li><button type="button" data-doc="bank-phish">当行をかたる不審なメール・SMSにご注意ください</button></li><li><button type="button" data-doc="bank-atm">年末年始の ATM のご利用について</button></li></ul></div></div></div>`;
   };
 
   /* ===== 話の進み方 ===== */
@@ -197,6 +197,26 @@
           <div class="mt-pane"><h4>出金のお手続き</h4><p class="mt-amt">出金できる金額　<b>${vm.flags.paidIpo ? '3,120,000' : '138,000'}円</b></p>
             <div class="mt-alert">${I.warn}<span><b>出金審査中</b><span class="clue" data-n="1" data-tip="出金するのに、先にお金を払うのはおかしくないかな？">出金の前に、手数料と税金（${vm.flags.paidIpo ? '600,000' : '41,400'}円）のお振込みが必要です。</span>お振込みの確認後、3営業日以内に出金いたします。</span></div>
             <button type="button" class="mt-get" data-act="pay-fee">手数料と税金を振り込む</button><button type="button" class="mt-sub" data-act="stop-consult">払わずに、家族に相談する</button></div></div>`,
+      },
+      'mirai-trade': {
+        dev: 'phone', bar: { bg: '#0d1b3e', fg: '#fff' },
+        html: (vm) => `<div class="mt"><div class="mt-top"><button type="button" data-back aria-label="戻る">${I.back}</button><b>取引</b><span></span></div>
+          <div class="mt-pane"><h4>銘柄</h4><ul class="mt-stk">${[['エネルギー関連（先生銘柄）', '+12.4%', 'up'], ['半導体バスケット', '+3.1%', 'up'], ['新規公開株（特別枠）', '会員限定', '']].map(([n, p, c]) => `<li><span>${n}</span><b class="${c}">${p}</b><button type="button" data-vm="toast" data-msg="この銘柄は、先生のシグナルが出たときに自動で売買されます">買う</button></li>`).join('')}</ul>
+            <p class="mt-note clue" data-n="1" data-tip="自分で売り買いできない「投資アプリ」って、本当に取引しているのかな？">※お客さまご自身での売買はできません。先生のシグナルにあわせて、運用チームが自動で売買します。</p>
+            <dl class="mt-dl"><div><dt>運営会社</dt><dd>MIRAI TRADE LTD.（海外法人）</dd></div><div><dt>金融商品取引業の登録番号</dt><dd class="clue" data-n="2" data-tip="日本で投資をすすめる会社は、国への登録が必要。番号がないのはおかしくないかな？">—（申請中）</dd></div></dl></div></div>`,
+      },
+      'mirai-hist': {
+        dev: 'phone', bar: { bg: '#0d1b3e', fg: '#fff' },
+        html: (vm) => {
+          const f = vm.flags; const rows = [];
+          if (f.paidTrial) rows.push(['11/28', '入金（銀行振込）', '+100,000円', 'サトウ ミホ 様口座']);
+          if (f.paidTrial) rows.push(['12/1', '運用益（シグナル）', '+38,000円', '']);
+          if (f.paidIpo) rows.push(['12/8', '入金（銀行振込）', '+1,000,000円', 'サトウ ミホ 様口座']);
+          if (f.paidIpo) rows.push(['12/10', '運用益（特別枠）', '+2,000,000円', '']);
+          return `<div class="mt"><div class="mt-top"><button type="button" data-back aria-label="戻る">${I.back}</button><b>取引履歴</b><span></span></div>
+          <div class="mt-pane">${rows.length ? `<ul class="mt-hist">${rows.map(([d, t, a, m]) => `<li><span>${d}</span><span>${t}${m ? `<small>${m}</small>` : ''}</span><b>${a}</b></li>`).join('')}</ul>
+            <p class="mt-note clue" data-n="1" data-tip="入金は、担当者の個人の口座あて。運用益は、だれがどこで出したお金なのかな？">※入金は、担当者の口座を経由して反映されます。出金の記録はまだありません。</p>` : '<p class="mt-empty">取引の履歴はまだありません。<br>まずは入金して、先生のシグナルを受け取りましょう。</p>'}</div></div>`;
+        },
       },
       'bank-transfer': { dev: 'phone', bar: { bg: '#fff', fg: '#111' }, html: (vm) => transferHTML(vm) },
       'iv-bank': { dev: 'phone', bar: { bg: '#fff', fg: '#111' }, html: bankHome },

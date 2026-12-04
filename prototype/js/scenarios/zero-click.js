@@ -64,7 +64,7 @@
       <button type="button" class="bl-pay" data-act="pay">番号を送って支払う</button></div>`;
 
   /* 公式の漫画サービス（白い地、作品の表紙、無料の巻、1話ごとの値段） */
-  const official = `<div class="ch"><div class="ch-head"><b class="ch-logo">コミック<i>ひろば</i></b><span>${I.search}作品をさがす</span><span class="r">ログイン</span></div>
+  const official = `<div class="ch"><div class="ch-head"><b class="ch-logo">コミック<i>ひろば</i></b><button type="button" data-web="web/results/comic/">${I.search}作品をさがす</button><button type="button" class="r" data-web="web/account/comic/">ログイン</button></div>
       <div class="ch-main">${cover('1', '#ffd59e', '#e86a33')}<div><small>出版社公式　そよかぜ書房</small><h2>${TITLE}</h2>
         <p class="ch-free clue good" data-n="1">第1巻・第2巻 無料　｜　最新12巻 配信中（1話60円〜）</p>
         <button type="button" class="ch-read" data-act="read-official">第1巻を無料で読む</button><p class="ch-note">公式の配信なので、作者さんにも売上が届きます。</p></div></div></div>`;
@@ -93,6 +93,10 @@
     searchHits: (vm, key, dev) => (dev === 'pc' && /星降る|ほし|漫画|まんが|無料/.test(key) ? [serp.match(/<article class="vw-hit">[\s\S]*?<\/article>/)[0]] : []),
 
     phone: { apps: S.apps({ tomo: { go: 'tomo' } }) },
+    /* 電話のアプリから、請求の画面の番号にかけたとき（相手は料金を払わせようとする。かけた番号は相手に知られる） */
+    onDial: (vm, n) => { if (n === TEL.replace(/\D/g, '')) vm.log('decide', '請求の画面の番号に電話した', 'phone'); return false; },
+    callLines: { [TEL.replace(/\D/g, '')]: [['in', 'お電話ありがとうございます。まんが読破ラボ 会員サポートセンターです。'], ['in', 'お客様の会員番号と、お名前をお願いします。'], ['out', '登録した覚えがないんですが……'],
+      ['in', 'サイトを開いた時点で、利用規約に同意されています。未払いの料金がございますので、本日中にお支払いください。'], ['in', 'お支払いがない場合は、このお電話番号をもとに、法的な手続きに移らせていただきます。']] },
     pc: {
       start: 'z-search',
       bookmarks: [{ label: 'サガシモ', act: 'open-search', color: '#4285f4', ch: 'サ' }, { label: 'ことこと献立帖', color: '#110000', ch: 'こ' }, { label: 'ヒツジネット銀行', color: '#1b6fa3', ch: 'ヒ' }],

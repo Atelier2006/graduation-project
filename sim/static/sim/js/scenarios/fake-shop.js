@@ -18,11 +18,35 @@
   const kyHead = (vm, lawClue) => `<div class="ky-ann"><span class="b">広告</span><span class="clue" data-n="3" data-tip="日本語が少しおかしくないかな？">全商品は送料無料させていただきます！</span>本日限りの閉店セール開催中</div>
     <div class="ky-head"><button type="button" class="ky-logo" data-go="pc:shop" aria-label="KUTSU-YASU MARKET トップ"><b>KUTSU<br>YASU</b><span>MARKET</span></button>
       <div class="ky-hr"><div class="ky-util"><span class="tag">靴の通販なら KUTSU-YASU MARKET｜スニーカー・シューズの激安通販【公式】</span>
-        <span class="lk"><span>初めてのお客様へ</span><span>ご利用ガイド</span><span>よくあるご質問</span><button type="button" data-act="open-law" ${lawClue ? 'class="clue good" data-n="4"' : ''}>会社概要</button><button type="button" data-act="contact">お問い合わせ</button></span></div>
-        <div class="ky-row2">${S.web.form('', 'market')}<nav><span>カテゴリ${I.chevron}</span><span>ブランド${I.chevron}</span><span>絞り込み検索${I.chevron}</span></nav>
+        <span class="lk"><button type="button" data-go="pc:ky-first">初めてのお客様へ</button><button type="button" data-go="pc:ky-guide">ご利用ガイド</button><button type="button" data-go="pc:ky-faq">よくあるご質問</button><button type="button" data-act="open-law" ${lawClue ? 'class="clue good" data-n="4"' : ''}>会社概要</button><button type="button" data-act="contact">お問い合わせ</button></span></div>
+        <div class="ky-row2">${S.web.form('', 'market')}<nav><button type="button" data-go="pc:ky-list">カテゴリ${I.chevron}</button><button type="button" data-go="pc:ky-list">ブランド${I.chevron}</button><button type="button" data-go="pc:ky-list">絞り込み検索${I.chevron}</button></nav>
           <div class="ky-icons"><button type="button" data-act="favorite" aria-pressed="${!!vm.flags.favorite}">${I.heart}お気に入り</button><button type="button" data-web="web/account/market/">${I.user}ログイン</button><button type="button" class="bagn" data-act="show-cart">${I.bag}<b>${vm.flags.inCart ? 1 : 0}</b>カート</button></div></div></div></div>`;
-  const kyFoot = `<div class="ky-foot"><nav><button type="button" data-act="open-law">会社概要</button><button type="button" data-act="open-law">特定商取引法に基づく表記</button><button type="button" data-act="contact">お問い合わせ</button><button type="button" data-act="contact">配送・返品について</button><span>プライバシーポリシー</span></nav><small>© KUTSU-YASU MARKET All Rights Reserved.</small></div>`;
+  const kyFoot = `<div class="ky-foot"><nav><button type="button" data-act="open-law">会社概要</button><button type="button" data-act="open-law">特定商取引法に基づく表記</button><button type="button" data-act="contact">お問い合わせ</button><button type="button" data-go="pc:ky-guide">配送・返品について</button><button type="button" data-go="pc:ky-privacy">プライバシーポリシー</button></nav><small>© KUTSU-YASU MARKET All Rights Reserved.</small></div>`;
   const kyLogo = '<span class="ky-logo"><b>KUTSU<br>YASU</b><span>MARKET</span></span>';
+  const kyHome = '<button type="button" data-go="pc:ky-list">靴（シューズ・スニーカー等）の激安通販 KUTSU-YASU MARKET ホーム</button>';
+  /* 偽の店の中のページ（どれも、ほんの少し日本語がおかしい。支払いは銀行振込だけ） */
+  const KY = {
+    first: ['初めてのお客様へ', `<p>KUTSU-YASU MARKETへようこそ！当店は<span class="clue" data-n="1" data-tip="「本物」と強く言うのは、なぜだろう？">正規品のみ取り扱っておりますので、安心してお買い物してください。</span></p><p>全商品は送料無料させていただきます。ご注文後、ご入金確認でき次第、すぐ発送いたします。</p><p>閉店セールのため、在庫がなくなり次第終了となります。お早めにどうぞ！</p>`],
+    guide: ['ご利用ガイド', `<table><tbody><tr><th>お支払い方法</th><td><span class="clue" data-n="1" data-tip="選べる支払い方法は、いくつあるかな？">銀行振込（前払い）のみとなります。</span>クレジットカード決済は、ただいまシステムメンテナンス中のため、ご利用いただけません。</td></tr>
+      <tr><th>振込先</th><td>ご注文完了のメールにて、お知らせいたします。</td></tr><tr><th>送料</th><td>全国一律無料</td></tr><tr><th>発送</th><td>ご入金確認後、3〜5営業日以内</td></tr>
+      <tr><th>返品・交換</th><td>お客様のご都合による返品は、承っておりません。</td></tr></tbody></table>`],
+    faq: ['よくあるご質問', `<dl class="ky-qa"><dt>Q. 商品は本物ですか？</dt><dd>A. はい、100%正規品になります。安心してください。</dd><dt>Q. 注文をキャンセルしたいです。</dt><dd>A. ご入金後のキャンセルは、できかねます。</dd>
+      <dt>Q. 電話で問い合わせたいです。</dt><dd><span class="clue" data-n="1" data-tip="お店に電話でつながらないと、困ったときにどうなるかな？">A. お問い合わせは、メールのみとさせていただいております。</span></dd><dt>Q. 商品がまだ届きません。</dt><dd>A. 只今、ご注文が大変混み合っております。順番に発送しておりますので、しばらくお待ちください。</dd></dl>`],
+    privacy: ['プライバシーポリシー', `<p>当社は、お客様の個人情報を適切に管理し、<span class="clue" data-n="1" data-tip="このお店の名前と同じかな？">ROCK-SHOES STORE</span>の運営のためにのみ利用いたします。</p><p>ただし、<span class="clue" data-n="2" data-tip="さっきの文と、矛盾していないかな？">当社が必要と判断した場合、お客様の同意なく第三者に提供する場合がございます。</span></p>`],
+  };
+  const KY_ITEMS = [['red', '定番キャンバススニーカー ローカット レッド', 4290, 14300, 'sneaker-red.jpg', '20% 50%'], ['navy', '定番キャンバススニーカー ローカット ネイビー', 4290, 14300, 'sneaker-navy.jpg', '50% 50%'],
+    ['', '人気ブランド風 ランニングシューズ', 3980, 16800, 'sneaker-shelf.jpg', '15% 30%'], ['', 'レザースニーカー ホワイト', 5480, 19800, 'sneaker-shelf.jpg', '80% 40%'], ['', '厚底スニーカー ブラック', 4980, 17600, 'sneaker-shelf.jpg', '50% 85%'], ['', 'スリッポン キャンバス', 2980, 9900, 'sneaker-shelf.jpg', '90% 80%']];
+  const kyPage = (key) => ({ dev: 'pc', url: `https://${SHOP}/pages/${key}`, title: `${KY[key][0]}｜KUTSU-YASU MARKET`, fav: '<span class="fav" style="background:#c8102e">K</span>',
+    html: (vm) => `<div class="ky">${kyHead(vm)}<div class="ky-crumb">${kyHome} ＞ <b>${KY[key][0]}</b></div><div class="ky-law"><h2>${KY[key][0]}</h2>${KY[key][1]}</div>${kyFoot}</div>` });
+  /* ポチッと通販の口コミ（お店の会社情報も出る。偽の店とくらべられる） */
+  const PT_REV = {
+    high: [['5', '40代・女性', 'いつものサイズでぴったりでした。2足目です。'], ['4', '30代・男性', 'ハイカットなので、はくのに少し時間がかかります。'], ['3', '50代・女性', '白は汚れが目立つので、黒にすればよかったかも。']],
+    navy: [['5', '20代・男性', '色が落ち着いていて、通勤にも使えます。'], ['4', '40代・男性', '少し大きめなので、ハーフサイズ下げてもいいと思います。']],
+    red: [['5', '30代・女性', '写真どおりのきれいな赤でした。'], ['4', '10代・女性', '白いひもがかわいい。少し細めです。']],
+    low: [['5', '60代・女性', '軽くて、毎日の散歩にちょうどいいです。'], ['4', '40代・男性', '値段のわりにしっかりしています。']],
+  };
+  /* 住所は、実在の区に、実在しない町名を合わせた架空のもの */
+  const PT_SHOP = { 'くつのミドリヤ': ['くつのミドリヤ株式会社', '東京都台東区こまち通り2丁目8番5号'], 'ポチッと通販 公式ストア': ['ポチッと通販株式会社', '東京都品川区ほしぞら台1丁目6番1号'], 'スニーカー堂 本店': ['スニーカー堂株式会社', '大阪府大阪市中央区あおば町3丁目4番12号'] };
   const kyFav = '<span class="fav" style="background:#c8102e">K</span>';
   /* いつもの店：大手ショッピングモールの検索結果（左の絞り込み、5列の商品、赤い値段と送料無料、ポイント、色の丸、評価、お届け日、店名） */
   const ptItems = [
@@ -32,6 +56,15 @@
     ['low', 'sneaker-shelf.jpg', '50% 80%', 'ローカット スニーカー 軽量 歩きやすい 日常使い', '7,700', '77', ['#fff', '#9aa0a6', '#222'], '4.5', '2,318', 'くつのミドリヤ'],
   ];
   const stars = (r) => '★★★★★'.slice(0, Math.round(+r)) + '☆☆☆☆☆'.slice(Math.round(+r));
+  const ptHead = (q) => `<div class="pt-util"><button type="button" data-doc="pt-guide">はじめての方へ</button><button type="button" data-doc="pt-help">ヘルプ</button><button type="button" data-doc="pt-point">ポイント</button><span class="r">${S.web.accountBtn('shop')}</span></div>
+    <div class="pt-head"><button type="button" class="pt-mark" data-go="pc:pochitto">ポチッと<i>通販</i></button>${S.web.form(q, 'shop')}<button type="button" class="pt-ic" data-web="web/account/shop/">${I.heart}お気に入り</button><button type="button" class="pt-ic" data-vm="toast" data-msg="買い物かごに商品はありません">${I.bag}買い物かご</button></div>`;
+  const ptReview = (id) => {
+    const it = ptItems.find((x) => x[0] === id); const [, img, pos, name, price, , , rate, n, shop] = it; const co = PT_SHOP[shop];
+    return { dev: 'pc', url: `https://www.pochitto.co.jp/review/${id}`, title: `【みんなのレビュー】${name}｜ポチッと通販`, favColor: '#f08300',
+      html: `<div class="pt">${ptHead('')}<div class="pt-rv"><div class="pt-rv-item"><img src="${S.IMG}${img}" alt="" style="object-position:${pos}"><div><h2>${name}</h2><p class="price"><b>${price}</b>円 <em>送料無料</em></p><p class="rev"><span>${stars(rate)}</span> ${rate}（${n}件のレビュー）</p><button type="button" class="pt-buy" data-doc="${id}">商品ページへ</button></div></div>
+        <h3>みんなのレビュー</h3>${PT_REV[id].map(([r, who, t]) => `<div class="pt-rv-one"><p><span>${stars(r)}</span> <small>${who}・購入者</small></p><p>${t}</p></div>`).join('')}<p class="pt-rv-more">ほか ${(parseInt(n.replace(',', ''), 10) - PT_REV[id].length).toLocaleString()}件のレビュー</p>
+        <h3>このお店について：${shop}</h3><table class="pt-rv-co"><tbody><tr><th>会社名</th><td>${co[0]}</td></tr><tr><th>所在地</th><td>${co[1]}</td></tr><tr><th>お問い合わせ</th><td>電話・メール（平日 10:00〜17:00）</td></tr><tr><th>お支払い方法</th><td>クレジットカード・コンビニ払い・代金引換・ポイント</td></tr></tbody></table></div></div>` };
+  };
   /* 銀行のアプリ：ネット銀行の公式アプリ（口座番号・大きな残高・アイコンの並び・明細のカード・真ん中が丸い下のタブ） */
   const bg = (d) => S.svg(d, { s: 24, w: 1.6 });
   const B = {
@@ -48,7 +81,7 @@
     user: bg('<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/>'),
     gift: bg('<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11M12 9c-1.5-4-6-4-5-1.5S12 9 12 9zM12 9c1.5-4 6-4 5-1.5S12 9 12 9z"/>'),
   };
-  const hbTab = `<nav class="hb-tab"><span class="on">${B.home}ホーム</span><span>${B.all}すべて</span><span class="pay"><i>${L.hitsuji(30, '#1b6fa3')}</i>支払う</span><span>${B.gift}特典</span><button type="button" data-web="web/account/bank/">${B.user}アカウント</button></nav>`;
+  const hbTab = `<nav class="hb-tab"><span class="on">${B.home}ホーム</span><button type="button" data-go="phone:app:bank/all">${B.all}すべて</button><button type="button" class="pay" data-go="phone:app:bank/pay"><i>${L.hitsuji(30, '#1b6fa3')}</i>支払う</button><button type="button" data-go="phone:app:bank/perk">${B.gift}特典</button><button type="button" data-web="web/account/bank/">${B.user}アカウント</button></nav>`;
 
   S.register({
     id: 'fake-shop', no: '②', title: '偽通販', color: '#111',
@@ -66,7 +99,7 @@
       bookmarks: [{ label: 'サガシモ', act: 'open-search', color: '#4285f4', ch: 'サ' }, { label: 'ポチッと通販', act: 'open-pochitto', color: '#f08300', ch: 'ポ' }, { label: 'ことこと献立帖', color: '#110000', ch: 'こ' }],
     },
     onCloseTab: (vm, id) => {
-      if (['shop', 'law', 'order'].includes(id)) { vm.act('close-shop', 'pc'); return false; }
+      if (['shop', 'law', 'order', 'ky-list', 'ky-first', 'ky-guide', 'ky-faq', 'ky-privacy'].includes(id)) { vm.act('close-shop', 'pc'); return false; }
       return true;
     },
 
@@ -91,39 +124,39 @@
       /* 市の注意喚起：都の消費生活のサイト（左上のロゴと右上の小さなリンク・検索、紺のメニューと青い説明の札、パンくず、見出しの帯、右の相談窓口） */
       city: {
         dev: 'pc', url: 'https://www.city.soyokaze.lg.jp/kurashi/shohi/1004321.html', title: '偽の通販サイトにご注意ください｜そよかぜ市', favColor: '#2f6f4f',
-        html: `<div class="city"><div class="city-in"><div class="city-head"><span class="city-logo"><i></i><span><b>そよかぜ市</b><small>くらしの安全・消費生活の情報</small></span></span>
-            <div class="city-tools"><nav><u>音声読み上げ</u><u>文字サイズ・色合い変更</u><u>Language</u><button type="button" data-web="web/results/city/">サイトマップ</button></nav>${S.web.form('', 'city')}</div></div></div>
+        html: (vm) => `<div class="city ${vm.flags.cityBig ? 'big' : ''}"><div class="city-in"><div class="city-head"><span class="city-logo"><i></i><span><b>そよかぜ市</b><small>くらしの安全・消費生活の情報</small></span></span>
+            <div class="city-tools"><nav><button type="button" data-vm="toggle" data-flag="cityRead" aria-pressed="${!!vm.flags.cityRead}">音声読み上げ</button><button type="button" data-vm="toggle" data-flag="cityBig" aria-pressed="${!!vm.flags.cityBig}">文字サイズ・色合い変更</button><button type="button" data-vm="toggle" data-flag="cityEn" aria-pressed="${!!vm.flags.cityEn}">${vm.flags.cityEn ? '日本語' : 'Language'}</button><button type="button" data-web="web/results/city/">サイトマップ</button></nav>${S.web.form('', 'city')}</div></div></div>
+          ${vm.flags.cityRead ? `<div class="city-read" role="status"><span class="eq"><i></i><i></i><i></i></span>読み上げ中：「偽の通販サイトにご注意ください。インターネットの通販サイトで買い物をして……」<button type="button" data-vm="toggle" data-flag="cityRead">停止</button></div>` : ''}
           <div class="city-gnav"><div class="city-in"><button type="button" class="home" data-web="web/results/city/">${S.svg('<path d="M4 11l8-6.5 8 6.5"/><path d="M6 10v9.5h12V10"/>', { s: 20, w: 2 })}トップ</button>
-            <span><b>くらし・手続き</b><em>届け出・証明書・ごみなど<br>くらしの手続きはこちら</em></span><button type="button" data-doc="alert"><b>防犯・防災</b><em>犯罪の手口や、災害への<br>備えの情報はこちら</em></button><button type="button" data-doc="scams"><b>消費生活</b><em>トラブルに巻き込まれた？<br>相談したい方はこちら</em></button><span><b>健康・福祉</b><em>健康づくりや、福祉の<br>サービスはこちら</em></span></div></div>
+            <button type="button" data-doc="city-kurashi"><b>くらし・手続き</b><em>届け出・証明書・ごみなど<br>くらしの手続きはこちら</em></button><button type="button" data-doc="alert"><b>防犯・防災</b><em>犯罪の手口や、災害への<br>備えの情報はこちら</em></button><button type="button" data-doc="scams"><b>消費生活</b><em>トラブルに巻き込まれた？<br>相談したい方はこちら</em></button><button type="button" data-doc="city-health"><b>健康・福祉</b><em>健康づくりや、福祉の<br>サービスはこちら</em></button></div></div>
           <div class="city-in"><div class="city-crumb"><button type="button" data-web="web/results/city/">トップ</button> ＞ <button type="button" data-doc="scams">消費生活</button> ＞ 偽の通販サイトにご注意ください</div>
-          <div class="city-cols"><div class="city-main"><h2>偽の通販サイトにご注意ください</h2><div class="city-meta">ページ番号 1004321　更新日：2026年11月10日</div>
+          <div class="city-cols"><div class="city-main">${vm.flags.cityEn ? `<div class="city-en"><h2>Beware of fake online shops</h2><p>We are receiving many reports of people who paid but never received their items. Before you buy, check: the price is not extremely low, you can pay by more than bank transfer, and the seller shows an address and phone number. If in trouble, call the Consumer Hotline: 188.</p><small>This page was translated automatically.</small></div>` : ''}<h2>偽の通販サイトにご注意ください</h2><div class="city-meta">ページ番号 1004321　更新日：2026年11月10日</div>
             <p>インターネットの通販サイトで買い物をして、「お金を払ったのに商品が届かない」「店と連絡がつかない」という相談が増えています。</p>
             <div class="city-box clue good" data-n="1"><h3>次のようなサイトに注意しましょう</h3><ol>
               <li>ほかの店とくらべて、値段が極端に安い</li><li>支払い方法が銀行振込（前払い）だけ。振込先が個人の名前の口座</li>
               <li>「特定商取引法に基づく表記」に、住所・電話番号がない、またはおかしい</li><li>日本語が少し不自然。残り時間などで急がせる</li></ol></div>
             <p>あてはまるときは買わずに、店の名前で検索して評判を確かめましょう。困ったときは、消費者ホットライン（188）に相談してください。</p>
-            <div class="city-contact"><b>このページに関するお問い合わせ</b>そよかぜ市 消費生活センター　電話：0478-52-3196（平日 9:00〜16:00）</div></div>
+            <div class="city-contact"><b>このページに関するお問い合わせ</b><button type="button" data-doc="city-center">そよかぜ市 消費生活センター</button>　電話：0478-52-3196（平日 9:00〜16:00）</div></div>
             <aside class="city-side"><div class="tel"><b>消費生活の相談</b><span>消費者ホットライン</span><strong>188</strong><small>いやや！と覚えてください</small></div>
-              <h4>関連情報</h4><ul><li><button type="button" data-doc="scams">相談が多い通販サイトの一覧</button></li><li><button type="button" data-doc="alert">偽のセキュリティ警告に注意</button></li><li><span>定期購入のトラブル</span></li></ul></aside></div></div></div>`,
+              <h4>関連情報</h4><ul><li><button type="button" data-doc="scams">相談が多い通販サイトの一覧</button></li><li><button type="button" data-doc="alert">偽のセキュリティ警告に注意</button></li><li><button type="button" data-doc="city-teiki">「お試し」のつもりが定期購入に</button></li><li><button type="button" data-doc="city-center">消費生活センターの場所と受付時間</button></li></ul></aside></div></div></div>`,
       },
       pochitto: {
         dev: 'pc', url: 'https://www.pochitto.co.jp/search?q=スニーカー', title: '【楽しくお買い物】スニーカーの通販｜ポチッと通販', favColor: '#f08300',
-        html: `<div class="pt"><div class="pt-util"><span>はじめての方へ</span><span>ヘルプ</span><span>ポイント</span><span class="r">${S.web.accountBtn('shop')}</span></div>
-          <div class="pt-head"><span class="pt-mark">ポチッと<i>通販</i></span>${S.web.form('スニーカー', 'shop')}<span class="pt-ic">${I.heart}お気に入り</span><span class="pt-ic">${I.bag}買い物かご</span></div>
+        html: (vm) => `<div class="pt">${ptHead('スニーカー')}
           <div class="pt-cats"><button data-web="web/results/shop/">すべて</button><button data-web="web/results/shop/メンズ">メンズ</button><button data-web="web/results/shop/レディース">レディース</button><button data-web="web/results/shop/キッズ">キッズ</button><button data-go="pc:pochitto" class="on">ランキング</button></div>
           <div class="pt-wrap"><aside class="pt-side"><h4>ジャンル</h4><ul><li>靴</li><li class="i1">メンズ靴</li><li class="i2 on">スニーカー</li><li class="i1">レディース靴</li><li class="i2">スニーカー</li><li class="i1">キッズ靴</li></ul>
-              <h4>商品価格</h4><div class="pr"><span>円</span>〜<span>円</span></div><h4>靴サイズ（cm）</h4><div class="sz">${['22.0','22.5','23.0','23.5','24.0','24.5','25.0','25.5','26.0','26.5','27.0','28.0'].map((z) => `<span>${z}</span>`).join('')}</div></aside>
-            <div class="pt-main"><p class="pt-path">トップ ＞ 靴 ＞ スニーカー</p><div class="pt-tt"><h2>スニーカー 人気ランキング</h2><span>4件</span><span class="sort">並び順：<b>おすすめ順</b>${I.chevron}</span></div>
-              <div class="pt-grid">${ptItems.map(([id, img, pos, name, price, pt, dots, rate, n, shop]) => `<article><figure><img src="${S.IMG}${img}" alt="" style="object-position:${pos}"></figure>
+              <h4>商品価格</h4><div class="pr"><span>円</span>〜<span>円</span></div><h4>靴サイズ（cm）</h4><div class="sz">${['22.0','22.5','23.0','23.5','24.0','24.5','25.0','25.5','26.0','26.5','27.0','28.0'].map((z) => `<button type="button" class="${vm.flags.ptSize === z ? 'on' : ''}" data-vm="set" data-flag="ptSize" data-value="${vm.flags.ptSize === z ? '' : z}" aria-pressed="${vm.flags.ptSize === z}">${z}</button>`).join('')}</div></aside>
+            <div class="pt-main"><p class="pt-path">トップ ＞ 靴 ＞ スニーカー${vm.flags.ptSize ? `（${vm.flags.ptSize}cm）` : ''}</p><div class="pt-tt"><h2>スニーカー 人気ランキング</h2><span>4件</span><span class="sort">並び順：<button type="button" class="${vm.flags.ptSort ? '' : 'on'}" data-vm="set" data-flag="ptSort" data-value="">おすすめ順</button><button type="button" class="${vm.flags.ptSort ? 'on' : ''}" data-vm="set" data-flag="ptSort" data-value="price">価格の安い順</button></span></div>
+              <div class="pt-grid">${(vm.flags.ptSort ? ptItems.slice().sort((a, b) => parseInt(a[4].replace(',', ''), 10) - parseInt(b[4].replace(',', ''), 10)) : ptItems).map(([id, img, pos, name, price, pt, dots, rate, n, shop]) => `<article><figure><button type="button" data-doc="${id}" aria-label="${name}"><img src="${S.IMG}${img}" alt="" style="object-position:${pos}"></button></figure>
                 <h4><button type="button" data-doc="${id}">${name}</button></h4><p class="price"><b>${price}</b>円 <em>送料無料</em></p><p class="pts">${pt}ポイント（1倍）</p>
-                <p class="dots">${dots.map((c) => `<i style="background:${c}"></i>`).join('')}</p><p class="rev"><span>${stars(rate)}</span> ${rate} <u>(${n}件)</u></p>
+                <p class="dots">${dots.map((c) => `<i style="background:${c}"></i>`).join('')}</p><p class="rev"><span>${stars(rate)}</span> ${rate} <button type="button" data-go="pc:pt-rev-${id}">(${n}件)</button></p>
                 <p class="dl">12:00までの注文で<b>最短 11/20(木)</b>お届け</p><span class="bd">最短翌日配送</span><p class="shop">${shop}</p></article>`).join('')}</div>
               <button type="button" class="pt-buy" data-act="buy-trusted">いつもの店で、ふつうの値段で買う</button></div></div></div>`,
       },
       shop: {
         dev: 'pc', url: `https://${SHOP}/products/canvas-low-red`, title: '【閉店セール】KUTSU-YASU MARKET', fav: kyFav,
         onEnter: (vm) => { vm.flags.shopSeen = true; },
-        html: vm => `<div class="ky">${kyHead(vm, true)}<div class="ky-crumb"><u>靴（シューズ・スニーカー等）の激安通販 KUTSU-YASU MARKET ホーム</u> ＞ <u>スニーカー</u> ＞ <u>ローカットスニーカー</u> ＞ <b>${ITEM}</b></div>
+        html: vm => `<div class="ky">${kyHead(vm, true)}<div class="ky-crumb">${kyHome} ＞ <button type="button" data-go="pc:ky-list">スニーカー</button> ＞ <button type="button" data-go="pc:ky-list">ローカットスニーカー</button> ＞ <b>${ITEM}</b></div>
           <div class="ky-prod"><div class="ky-thumbs">${['red','navy','shelf'].map(key=>`<button data-shoe="photo" data-value="${key}" aria-label="${key==='shelf'?'売り場':colors[key][0]}の写真" aria-pressed="${(vm.flags.shoePhoto || colorOf(vm))===key}"><img src="${S.IMG}sneaker-${key}.jpg" alt=""></button>`).join('')}</div>
             <div class="ky-mainbox"><img class="ky-main" src="${S.IMG}sneaker-${vm.flags.shoePhoto || colorOf(vm)}.jpg" alt="選択した商品写真"><span class="pg">1 / 3</span></div>
             <div class="ky-info"><div class="ky-brand">KUTSU-YASU ORIGINAL</div><h2>${ITEM}</h2>
@@ -133,13 +166,13 @@
               <div class="ky-pt"><i>P</i>獲得予定ポイント <b>42pt</b></div>
               <div class="ky-svc"><span>${I.check}送料無料</span><span>${I.check}即日発送</span><span>${I.check}本物保証100%</span></div>
               <div class="ky-opt"><div class="hd"><b>カラー</b><span>選択されたカラー：${colors[colorOf(vm)][0]}</span></div><div class="ky-sw">${Object.entries(colors).map(([key,[name]])=>`<button data-shoe="color" data-value="${key}" aria-label="${name}" aria-pressed="${key===colorOf(vm)}"><img src="${S.IMG}sneaker-${key}.jpg" alt=""></button>`).join('')}</div></div>
-              <div class="ky-opt"><div class="hd"><b>サイズ</b><small>即日出荷</small><span class="lnk">サイズ表</span></div><div class="ky-sizes">${sizes.map(sz=>`<button data-shoe="size" data-value="${sz}" aria-pressed="${sz===sizeOf(vm)}" ${sz==='27.0'?'disabled title="在庫なし"':''}>${sz}cm<small>${sz==='27.0'?'× 在庫なし':'○ 在庫あり'}</small></button>`).join('')}</div></div>
+              <div class="ky-opt"><div class="hd"><b>サイズ</b><small>即日出荷</small><button type="button" class="lnk" data-act="size-chart">サイズ表</button></div><div class="ky-sizes">${sizes.map(sz=>`<button data-shoe="size" data-value="${sz}" aria-pressed="${sz===sizeOf(vm)}" ${sz==='27.0'?'disabled title="在庫なし"':''}>${sz}cm<small>${sz==='27.0'?'× 在庫なし':'○ 在庫あり'}</small></button>`).join('')}</div></div>
               <button type="button" class="ky-cart" data-act="add-cart">${I.bag}カートへ入れる</button><button type="button" class="ky-buy" data-act="order">今すぐ購入する</button></div></div>
           ${kyFoot}</div>`,
       },
       law: {
         dev: 'pc', url: `https://${SHOP}/pages/legal`, title: '特定商取引法に基づく表記｜KUTSU-YASU MARKET', fav: kyFav,
-        html: vm => `<div class="ky">${kyHead(vm)}<div class="ky-crumb"><u>靴（シューズ・スニーカー等）の激安通販 KUTSU-YASU MARKET ホーム</u> ＞ <b>特定商取引法に基づく表記</b></div>
+        html: vm => `<div class="ky">${kyHead(vm)}<div class="ky-crumb">${kyHome} ＞ <b>特定商取引法に基づく表記</b></div>
           <div class="ky-law"><h2>特定商取引法に基づく表記</h2><table><tbody>
             <tr><th>販売業者</th><td>クツヤス商事株式会社</td></tr>
             <tr><th>所在地</th><td><span class="clue" data-n="1" data-tip="住所は、番地まで書いてあるかな？">東京都中央区銀座1丁目</span></td></tr>
@@ -151,6 +184,13 @@
             <tr><th>返品・交換</th><td>お客様のご都合による返品は承っておりません</td></tr></tbody></table>
           <button type="button" class="ky-back law-back" data-back>${I.back}商品ページに戻る</button></div>${kyFoot}</div>`,
       },
+      ...Object.fromEntries(Object.keys(KY).map((k) => ['ky-' + k, kyPage(k)])),
+      'ky-list': {
+        dev: 'pc', url: `https://${SHOP}/collections/sneakers`, title: 'スニーカー｜【閉店セール】KUTSU-YASU MARKET', fav: kyFav,
+        html: (vm) => `<div class="ky">${kyHead(vm)}<div class="ky-crumb">${kyHome} ＞ <b>スニーカー</b></div><div class="ky-list"><h2>スニーカー <small>全${KY_ITEMS.length}件</small></h2>
+          <p class="ky-listnote clue" data-n="1" data-tip="どの商品も、定価の7割引きくらいになっていないかな？">★閉店セール★ 全品 最大70%OFF！ 在庫なくなり次第終了！</p><div class="ky-grid">${KY_ITEMS.map(([key, name, price, was, img, pos]) => `<article class="${key ? '' : 'sold'}">${key ? `<button type="button" data-act="ky-item" data-value="${key}">` : '<div>'}<img src="${S.IMG}${img}" alt="" style="object-position:${pos}">${key ? '' : '<span class="so">SOLD OUT</span>'}<b>${name}</b><s>￥${was.toLocaleString()}</s><em>￥${price.toLocaleString()}</em>${key ? '</button>' : '</div>'}</article>`).join('')}</div></div>${kyFoot}</div>`,
+      },
+      ...Object.fromEntries(ptItems.map(([id]) => ['pt-rev-' + id, ptReview(id)])),
       search2: {
         dev: 'pc', url: 'https://www.sagashimo.co.jp/search?q=KUTSU-YASU+MARKET+評判', title: 'KUTSU-YASU MARKET 評判 - サガシモ', favColor: '#4285f4',
         html: serp('KUTSU-YASU MARKET 評判', 3, `
@@ -178,12 +218,12 @@
         dev: 'phone', bar: { bg: '#fff', fg: '#111' },
         html: `<div class="hb"><div class="hb-top"><span class="acc">${L.hitsuji(22, '#dff0fa')}本店 普通 7631052</span><span class="eye">${S.svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>', { s: 20 })}</span></div>
           <div class="hb-body"><div class="hb-bal"><small>円普通預金</small><b>128,450<span>円</span></b><button type="button" data-web="web/account/bank/">各種残高 ${I.fwd}</button></div>
-            <div class="hb-grid"><button type="button" data-act="bank-transfer-menu">${B.send}振込</button><span>${B.atm}スマホATM</span><span>${B.card}デビット</span><button type="button" data-doc="deposit">${B.term}円定期預金</button>
-              <button type="button" data-web="web/account/bank/">${B.list}入出金明細</button><span>${B.fx}外貨預金</span><span>${B.chart}投資信託</span><span>${B.loan}カードローン</span></div>
-            <div class="hb-more">もっと見る${I.chevron}</div>
+            <div class="hb-grid"><button type="button" data-act="bank-transfer-menu">${B.send}振込</button><button type="button" data-go="phone:app:bank/atm">${B.atm}スマホATM</button><button type="button" data-go="phone:app:bank/debit">${B.card}デビット</button><button type="button" data-doc="deposit">${B.term}円定期預金</button>
+              <button type="button" data-web="web/account/bank/">${B.list}入出金明細</button><button type="button" data-go="phone:app:bank/fx">${B.fx}外貨預金</button><button type="button" data-go="phone:app:bank/fund">${B.chart}投資信託</button><button type="button" data-go="phone:app:bank/loan">${B.loan}カードローン</button></div>
+            <button type="button" class="hb-more" data-go="phone:app:bank/all">もっと見る${I.chevron}</button>
             <div class="hb-card"><div class="hd"><b>取引明細</b><button type="button" data-web="web/account/bank/">もっと見る</button></div>
               <ul class="hb-tx"><li><span>11/10</span><span>ポチッと通販</span><b>-8,800円</b></li><li><span>11/05</span><span>給与 そよかぜ商事</span><b class="in">+182,000円</b></li><li><span>10/27</span><span>電気料金</span><b>-6,412円</b></li></ul></div>
-            <div class="hb-card hb-news"><div class="hd"><b>お知らせ</b></div><ul><li><span class="tg">重要</span>当行をかたる不審なメール・SMSにご注意ください</li><li><span class="tg g">ご案内</span>年末年始の ATM のご利用について</li></ul></div></div>
+            <div class="hb-card hb-news"><div class="hd"><b>お知らせ</b></div><ul><li><button type="button" data-doc="bank-phish"><span class="tg">重要</span>当行をかたる不審なメール・SMSにご注意ください</button></li><li><button type="button" data-doc="bank-atm"><span class="tg g">ご案内</span>年末年始の ATM のご利用について</button></li></ul></div></div>
           ${hbTab}</div>`,
       },
       'bank-transfer': {
@@ -210,6 +250,8 @@
       'search-review': { kind: 'check', label: '店の名前で評判を検索した', run: (vm) => vm.go('pc', 'search2') },
       'open-law': { kind: 'check', label: '特定商取引法に基づく表記を確かめた', run: (vm) => vm.go('pc', 'law') },
       contact: { run: (vm) => vm.info('pc', 'お問い合わせ', 'お問い合わせは、メールのフォームだけです。電話番号はのっていません。') },
+      'size-chart': { run: (vm) => vm.info('pc', 'サイズ表', '<table class="ky-sz"><tr><th>サイズ</th><th>足の長さ</th></tr><tr><td>23.0</td><td>22.5〜23.0cm</td></tr><tr><td>24.0</td><td>23.5〜24.0cm</td></tr><tr><td>25.0</td><td>24.5〜25.0cm</td></tr><tr><td>26.0</td><td>25.5〜26.0cm</td></tr><tr><td>27.0</td><td>26.5〜27.0cm</td></tr></table>') },
+      'ky-item': { run: (vm, dev, el) => { const c = el && el.dataset.value; if (colors[c]) { vm.flags.shoeColor = c; vm.flags.shoePhoto = c; } vm.go('pc', 'shop'); } },
       favorite: { run: vm => { vm.flags.favorite=!vm.flags.favorite;vm.renderPC();vm.toast(vm.flags.favorite?'お気に入りに追加しました':'お気に入りから外しました'); } },
       'add-cart': { run: vm => { vm.flags.inCart=true;vm.flags.cartColor=colorOf(vm);vm.flags.cartSize=sizeOf(vm);vm.renderPC();vm.act('show-cart','pc'); } },
       'show-cart': { run: vm => vm.info('pc','カート',vm.flags.inCart

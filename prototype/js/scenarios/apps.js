@@ -1,0 +1,299 @@
+/* スマホのホーム画面の、どのシナリオにもあるアプリの中身（カレンダー・時計・天気・カメラ・写真・設定・カード・メッセージ・電話）
+   シナリオでアプリの動きを決めていないときに開く。'app:settings/update' のように、/ の後ろはアプリの中のページ。
+   電話からは、相談窓口（188・#9110）や家族に、本当にかけられる（かけると「確かめた」記録が残る） */
+(function () {
+  'use strict';
+  const S = window.SagiSim;
+  const I = S.ico; const esc = S.esc;
+  const g = (d, s = 22, w = 1.7) => S.svg(d, { s, w });
+
+  /* ===== シナリオの日付（'11月18日 水曜日'）から、年・月・日 ===== */
+  const today = (vm) => { const m = /(\d+)月(\d+)日/.exec(vm.sc.date || '') || [0, 11, 18]; return { y: 2026, m: +m[1], d: +m[2] }; };
+  const WD = ['日', '月', '火', '水', '木', '金', '土'];
+  const wd = (y, m, d) => WD[new Date(y, m - 1, d).getDay()];
+
+  /* ===== 家族・相談窓口の電話番号 ===== */
+  const FAMILY = {
+    '09043851162': { name: 'お母さん', face: 'm', show: '090-4385-1162' },
+    '08029476630': { name: 'ゆうき', face: 'y', show: '080-2947-6630' },
+  };
+  const HOTLINE = {
+    188: { name: '消費者ホットライン', show: '188', first: ['消費者ホットラインです。お住まいの地域の、消費生活センターにおつなぎします。', 'そよかぜ市消費生活センターです。どうされましたか？'] },
+    '#9110': { name: '警察相談専用電話', show: '#9110', first: ['警察相談専用電話です。最寄りの警察の相談窓口におつなぎします。', 'そよかぜ警察署 相談係です。どうされましたか？'] },
+  };
+  const digits = (n) => String(n || '').normalize('NFKC').replace(/[^\d#*+]/g, '');
+
+  /* 電話をかける（キーパッド・履歴・連絡先・チャットの電話のボタンから） */
+  S.dial = (vm, raw) => {
+    const n = digits(raw); if (!n) return;
+    vm.flags.telTyped = '';
+    (vm.flags.recents ||= []).unshift(n);
+    /* シナリオの中の番号（詐欺の番号など）は、シナリオが決める */
+    if (vm.sc.onDial && vm.sc.onDial(vm, n) === true) return;
+    if (HOTLINE[n]) { vm.log('check', `${HOTLINE[n].name}（${HOTLINE[n].show}）に電話で相談した`, 'phone'); }
+    else if (FAMILY[n]) { vm.log('check', '家族に相談した', 'phone'); }
+    vm.go('phone', 'app:tel/call/' + encodeURIComponent(n));
+  };
+
+  /* ===== 共通の部品 ===== */
+  const nav = (title, opt = {}) => S.iosNav(esc(title), opt);
+  const row = (label, opt = {}) => {
+    const inner = `${opt.icon ? `<i class="ap-ri" style="background:${opt.color || '#8e8e93'}">${opt.icon}</i>` : ''}<span class="ap-rl">${label}${opt.sub ? `<small>${opt.sub}</small>` : ''}</span>${opt.value != null ? `<span class="ap-rv">${opt.value}</span>` : ''}`;
+    if (opt.flag) return `<button type="button" class="ap-row" data-vm="toggle" data-flag="${opt.flag}" role="switch" aria-checked="${opt.on}">${inner}<span class="ap-sw ${opt.on ? 'on' : ''}"><i></i></span></button>`;
+    if (opt.go) return `<button type="button" class="ap-row" data-go="phone:app:${opt.go}">${inner}<span class="ap-chev">${I.chevron}</span></button>`;
+    if (opt.attrs) return `<button type="button" class="ap-row" ${opt.attrs}>${inner}</button>`;
+    return `<div class="ap-row">${inner}</div>`;
+  };
+  const group = (rows, head, foot) => `${head ? `<h4 class="ap-gh">${head}</h4>` : ''}<div class="ap-group">${rows.join('')}</div>${foot ? `<p class="ap-gf">${foot}</p>` : ''}`;
+  /* 設定のスイッチ。はじめがオンのものは off_○○、はじめがオフのものは on_○○ に、切りかえたことを覚える */
+  const flagOf = (key, dflt) => (dflt === false ? 'on_' : 'off_') + key;
+  const on = (vm, key, dflt) => (dflt === false ? !!vm.flags[flagOf(key, dflt)] : !vm.flags[flagOf(key, dflt)]);
+  const sw = (vm, key, label, opt = {}) => row(label, Object.assign({}, opt, { flag: flagOf(key, opt.dflt), on: on(vm, key, opt.dflt) }));
+  const tabbar = (items, cur) => `<nav class="ap-tabs">${items.map(([id, label, icon, go]) => `<button type="button" class="${id === cur ? 'on' : ''}" data-go="${go}" data-replace ${id === cur ? 'aria-current="page"' : ''}>${icon}<span>${label}</span></button>`).join('')}</nav>`;
+
+  /* ===== カレンダー ===== */
+  const EVENTS = {
+    11: { 3: [['文化の日', '祝日']], 10: [['ポチッと通販 お届け', '午前中']], 20: [['歯医者（定期検診）', '10:30']], 22: [['家族でごはん（駅前のお店）', '18:00']], 23: [['勤労感謝の日', '祝日']], 26: [['燃えないごみ', '']], 30: [['電気料金の引き落とし', '']] },
+    12: { 2: [['燃えないごみ', '']], 10: [['歯医者', '10:30']], 18: [['職場の忘年会', '19:00']], 25: [['ゆうき 誕生日', '']], 29: [['年末年始の休み（〜1/4）', '']] },
+  };
+  const calendar = (vm) => {
+    const t = today(vm); const sel = +(vm.flags.calDay || t.d);
+    const first = new Date(t.y, t.m - 1, 1).getDay(); const days = new Date(t.y, t.m, 0).getDate();
+    const ev = EVENTS[t.m] || {};
+    const cells = Array(first).fill('<span></span>').concat(Array.from({ length: days }, (_, i) => {
+      const d = i + 1; const cls = [d === t.d ? 'today' : '', d === sel ? 'sel' : '', (first + i) % 7 === 0 ? 'sun' : (first + i) % 7 === 6 ? 'sat' : ''].join(' ');
+      return `<button type="button" class="${cls}" data-vm="set" data-flag="calDay" data-value="${d}" aria-label="${t.m}月${d}日${ev[d] ? '（予定あり）' : ''}">${d}${ev[d] ? '<i></i>' : ''}</button>`;
+    }));
+    const list = ev[sel] || [];
+    return { bar: { bg: '#fff', fg: '#111' }, html: `<div class="ap ap-cal">${nav(`${t.y}年`, { backLabel: '' })}<div class="ap-body">
+      <h3 class="ap-cal-m">${t.m}月</h3><div class="ap-cal-w">${WD.map((w) => `<span>${w}</span>`).join('')}</div><div class="ap-cal-g">${cells.join('')}</div>
+      <div class="ap-cal-day"><b>${t.m}月${sel}日（${wd(t.y, t.m, sel)}）${sel === t.d ? '・今日' : ''}</b>
+        ${list.length ? list.map(([n, tm]) => `<div class="ap-ev"><i></i><span>${esc(n)}</span><small>${esc(tm || '終日')}</small></div>`).join('') : '<p class="ap-none">予定はありません</p>'}</div></div></div>` };
+  };
+
+  /* ===== 時計 ===== */
+  const clock = (vm, page) => {
+    const p = page || 'world';
+    const tabs = tabbar([['world', '世界時計', g('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17"/>'), 'phone:app:clock/world'],
+      ['alarm', 'アラーム', g('<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M5 5l2.5-2M19 5l-2.5-2"/>'), 'phone:app:clock/alarm'],
+      ['sw', 'ストップウォッチ', g('<circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5M10 3.5h4M12 3.5v3"/>'), 'phone:app:clock/sw'],
+      ['timer', 'タイマー', g('<path d="M7 3.5h10M7 20.5h10M8 3.5c0 5 8 5 8 8.5s-8 3.5-8 8.5M16 3.5c0 5-8 5-8 8.5s8 3.5 8 8.5"/>'), 'phone:app:clock/timer']], p);
+    const now = vm.sc.clock || '9:41';
+    const [h, m] = now.split(':').map(Number);
+    const at = (off) => { const x = (h + off + 24) % 24; return `${x}:${String(m).padStart(2, '0')}`; };
+    let body;
+    if (p === 'alarm') {
+      body = `<h2 class="ap-big">アラーム</h2>${[['a1', '6:30', '平日', true], ['a2', '8:00', '土 日', false], ['a3', '13:00', 'お昼の薬', false]].map(([k, tm, lb, d]) =>
+        sw(vm, k, `<b class="ap-alarm">${tm}</b>`, { sub: lb, dflt: d })).join('')}`;
+    } else if (p === 'sw') {
+      const run = !!vm.flags.swRun;
+      body = `<div class="ap-sw-t">${run ? '00:03.27' : '00:00.00'}</div><div class="ap-sw-b"><button type="button" data-vm="set" data-flag="swRun" data-value="">リセット</button><button type="button" class="${run ? 'stop' : 'go'}" data-vm="toggle" data-flag="swRun">${run ? '停止' : '開始'}</button></div>`;
+    } else if (p === 'timer') {
+      const run = !!vm.flags.timerRun;
+      body = `<div class="ap-sw-t">${run ? '0:09:58' : '0:10:00'}</div><p class="ap-none">${run ? '終了時：レーダー' : '時間を選んで、開始を押してください'}</p><div class="ap-sw-b"><button type="button" data-vm="set" data-flag="timerRun" data-value="">キャンセル</button><button type="button" class="${run ? 'stop' : 'go'}" data-vm="toggle" data-flag="timerRun">${run ? '一時停止' : '開始'}</button></div>`;
+    } else {
+      body = `<h2 class="ap-big">世界時計</h2>${[['今日', 0, '東京'], ['今日', -9, 'ロンドン'], ['今日', -14, 'ニューヨーク'], ['今日', 1, 'シドニー']].map(([d, off, c]) =>
+        `<div class="ap-row ap-wc"><span class="ap-rl"><small>${off === 0 ? d : (h + off < 0 ? '昨日' : h + off >= 24 ? '明日' : d)}、${off >= 0 ? '+' : ''}${off}時間</small>${c}</span><b>${at(off)}</b></div>`).join('')}`;
+    }
+    return { bar: 'dark', html: `<div class="ap ap-dark ap-clock"><div class="ios-nav ap-dnav"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><b></b><span></span></div><div class="ap-body">${body}</div>${tabs}</div>` };
+  };
+
+  /* ===== 天気（そよかぜ市） ===== */
+  const weather = (vm) => {
+    const t = today(vm); const dec = t.m === 12;
+    const now = dec ? [9, 'くもり', 11, 3] : [14, '晴れ', 17, 8];
+    const sun = g('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>', 20);
+    const cloud = g('<path d="M7 18h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.5 1.5A3.3 3.3 0 0 0 7 18z"/>', 20);
+    const rain = g('<path d="M7 15h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.5 1.5A3.3 3.3 0 0 0 7 15zM9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>', 20);
+    const hours = (vm.sc.clock || '9:41').split(':')[0] | 0;
+    const hourly = Array.from({ length: 6 }, (_, i) => [i ? `${(hours + i) % 24}時` : '今', i > 3 && !dec ? cloud : dec ? cloud : sun, now[0] + (i < 3 ? i : 3 - i)]);
+    const days = Array.from({ length: 7 }, (_, i) => { const dt = new Date(t.y, t.m - 1, t.d + i); return [i ? WD[dt.getDay()] : '今日', [sun, sun, cloud, rain, cloud, sun, sun][(i + (dec ? 2 : 0)) % 7], now[3] + (i % 3) - 1, now[2] + (i % 2) - (i === 3 ? 3 : 0)]; });
+    return { bar: { bg: dec ? '#5b6b82' : '#3b7dd8', fg: '#fff' }, html: `<div class="ap ap-wx ${dec ? 'dec' : ''}"><div class="ios-nav ap-dnav"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><b></b><span></span></div><div class="ap-body">
+      <div class="ap-wx-now"><small>現在地</small><h2>そよかぜ市</h2><b>${now[0]}°</b><span>${now[1]}</span><span>最高 ${now[2]}°　最低 ${now[3]}°</span></div>
+      <div class="ap-wx-card"><p>${dec ? '夕方から冷え込みます。' : '一日中おだやかな晴れの天気です。'}最大風速は 3m/s です。</p><div class="ap-wx-h">${hourly.map(([h, ic, tp]) => `<span><small>${h}</small>${ic}<b>${tp}°</b></span>`).join('')}</div></div>
+      <div class="ap-wx-card"><h4>7日間の天気予報</h4>${days.map(([d, ic, lo, hi]) => `<div class="ap-wx-d"><span>${d}</span>${ic}<small>${lo}°</small><i><em style="left:${(lo - 0) * 5}%;right:${100 - hi * 5}%"></em></i><small>${hi}°</small></div>`).join('')}</div>
+      <div class="ap-wx-card ap-wx-two"><div><h4>降水確率</h4><b>${dec ? 30 : 0}%</b></div><div><h4>警報・注意報</h4><b class="sm">発表なし</b></div></div></div></div>` };
+  };
+
+  /* ===== カメラと写真 ===== */
+  const PHOTOS = [['teriyaki.jpg', '鶏の照り焼き'], ['desk.jpg', '仕事の机'], ['parcel.jpg', '届いた荷物'], ['sneaker-shelf.jpg', 'お店のスニーカー']];
+  const camera = (vm, page) => {
+    if (page === 'roll' || page.startsWith('photo')) {
+      const i = +(page.split('/')[1] || -1);
+      const shots = vm.flags.shots || 0;
+      const list = Array.from({ length: shots }, () => ['desk.jpg', 'いま撮った写真']).concat(PHOTOS);
+      if (i >= 0 && list[i]) return { bar: 'dark', html: `<div class="ap ap-dark">${S.iosNav(esc(list[i][1]), { cls: 'ap-dnav' })}<div class="ap-body ap-photo"><img src="${S.IMG}${list[i][0]}" alt="${esc(list[i][1])}"></div></div>` };
+      return { bar: { bg: '#fff', fg: '#111' }, html: `<div class="ap">${nav('写真')}<div class="ap-body"><h2 class="ap-big">ライブラリ</h2><p class="ap-none">${list.length}枚の写真</p>
+        <div class="ap-roll">${list.map(([f, alt], k) => `<button type="button" data-go="phone:app:camera/photo/${k}" aria-label="${esc(alt)}"><img src="${S.IMG}${f}" alt=""></button>`).join('')}</div></div></div>` };
+    }
+    const shot = page === 'shot';
+    return { bar: 'dark', html: `<div class="ap ap-cam"><div class="ap-cam-top"><button type="button" data-back aria-label="カメラを閉じる">${I.x}</button><span>${g('<path d="M9 3.5h6v4l-2 3v9.5h-2V10.5l-2-3z"/>', 18)}</span></div>
+      <div class="ap-cam-view ${shot ? 'flash' : ''}"><img src="${S.IMG}desk.jpg" alt="カメラに写っている机の上"><i class="grid"></i></div>
+      <div class="ap-cam-modes"><span>動画</span><b>写真</b><span>ポートレート</span></div>
+      <div class="ap-cam-bar"><button type="button" class="roll" data-go="phone:app:camera/roll" aria-label="写真を見る"><img src="${S.IMG}${(vm.flags.shots ? 'desk.jpg' : PHOTOS[0][0])}" alt=""></button>
+        <button type="button" class="shutter" aria-label="シャッター" data-go="phone:app:camera/shot" data-replace></button><span class="flip">${I.reload}</span></div></div>` };
+  };
+
+  /* ===== 設定 ===== */
+  const ICON = {
+    plane: g('<path d="M12 3.5c.8 0 1.3.7 1.3 1.5v5l7 4v2l-7-2v4l2 1.5v1.5L12 20l-3.3 1v-1.5l2-1.5v-4l-7 2v-2l7-4V5c0-.8.5-1.5 1.3-1.5z"/>', 18, 1.4),
+    wifi: g('<path d="M4 9.5a11.5 11.5 0 0 1 16 0M7 12.8a7 7 0 0 1 10 0M10 16a2.6 2.6 0 0 1 4 0"/>', 18, 2),
+    bt: g('<path d="M7.5 7.5l9 9-4.5 4V3.5l4.5 4-9 9"/>', 18, 1.8),
+    bell: g('<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5zM10 20h4"/>', 18, 1.8),
+    gear: g('<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6"/>', 18, 1.8),
+    hand: g('<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10V5a1.5 1.5 0 0 1 3 0v5M14 10V6.5a1.5 1.5 0 0 1 3 0V14c0 3.5-2.2 6.5-5.5 6.5S6.5 18.5 5 15.5L4 13.5a1.5 1.5 0 0 1 2.6-1.4L8 14"/>', 18, 1.6),
+    key: g('<circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.5L19 4M16 7l2 2M14 9l1.5 1.5"/>', 18, 1.8),
+    msg: g('<path d="M12 5c-4.7 0-8.5 3-8.5 6.7 0 2.1 1.2 4 3.1 5.2L6 20l3.4-1.8c.8.2 1.7.3 2.6.3 4.7 0 8.5-3 8.5-6.8S16.7 5 12 5z"/>', 18, 1.6),
+    tel: g('<path d="M7.5 4.5h3l1.3 4-2 1.6a11 11 0 0 0 4.6 4.6l1.6-2 4 1.3v3c0 1.1-.9 2-2 2C10.6 19 5 13.4 5 6.5c0-1.1.9-2 2-2z"/>', 18, 1.6),
+    globe: g('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17"/>', 18, 1.6),
+    cell: g('<path d="M5 18v-3M9.5 18v-6M14 18V9M18.5 18V6"/>', 18, 2.2),
+    upd: g('<path d="M19 12a7 7 0 1 1-2-4.9"/><path d="M19 4.5v3.5h-3.5"/>', 18, 1.8),
+  };
+  const PW = [['hashire-unyu.co.jp', 'k.yamada0815@kumomail.jp', true], ['pochitto.co.jp', 'k.yamada0815@kumomail.jp', true], ['kumomail.jp', 'k.yamada0815', true], ['hitsuji-bank.co.jp', 'yamada-keiko', false], ['kotokoto-kondate.com', 'k.yamada0815@kumomail.jp', false]];
+  const settings = (vm, page) => {
+    const wrap = (title, body, back) => ({ bar: { bg: '#f2f2f7', fg: '#111' }, html: `<div class="ap ap-set">${nav(title, { backLabel: back || '' })}<div class="ap-body">${body}</div></div>` });
+    switch (page) {
+      case 'wifi': return wrap('Wi-Fi', group([sw(vm, 'wifi', 'Wi-Fi'), on(vm, 'wifi') ? row('yamada-home', { sub: 'セキュリティ保護されたネットワーク', value: I.check }) : ''])
+        + (on(vm, 'wifi') ? group([row('SOYOKAZE-FREE-WiFi', { sub: 'セキュリティ保護されていないネットワーク' }), row('aterm-5G-3f8a', { value: I.lock })], 'ネットワーク', '知らない無料のWi-Fiにつなぐと、通信の中身を見られることがあります。') : ''), '設定');
+      case 'notify': return wrap('通知', group([row('通知のプレビューを表示', { value: '常に' }), row('画面共有中の通知', { value: 'オフ' })]) + group([['メッセージ', 'バナー、サウンド、バッジ'], ['電話', 'バナー、サウンド'], ['ヒツジ銀行', 'バナー、サウンド、バッジ'], ['ホシゾラ', 'バナー、サウンド、バッジ'], ['ハシレ運輸', 'バナー'], ['トモトモ', 'バナー、サウンド、バッジ']].map(([a, d]) => row(a, { sub: d, value: '' })), '通知のスタイル'), '設定');
+      case 'general': return wrap('一般', group([row('情報', { go: 'settings/about' }), row('ソフトウェア・アップデート', { go: 'settings/update' })]) + group([row('日付と時刻', { value: '自動' }), row('言語と地域', { value: '日本語' })]) + group([row('VPNとデバイス管理', { value: 'なし' })], '', '会社や学校から渡されたスマホでなければ、ここに知らないプロファイルが入っていることはありません。'), '設定');
+      case 'about': return wrap('情報', group([['名前', '恵子のスマホ'], ['ソフトウェアのバージョン', '26.1'], ['機種名', 'スマートフォン 15'], ['容量', '128 GB'], ['使用可能', '61.4 GB']].map(([a, b]) => row(a, { value: b }))), '一般');
+      case 'update': return wrap('ソフトウェア・アップデート', `<div class="ap-upd">${ICON.upd}<b>ソフトウェア 26.1</b><p>お使いのソフトウェアは最新です。</p><small>最終確認：今日 ${esc(vm.sc.clock || '9:41')}</small></div>`
+        + group([sw(vm, 'autoupd', '自動アップデート', { sub: '夜間に、充電中で Wi-Fi に接続しているときにインストールします' })]), '一般');
+      case 'privacy': return wrap('プライバシーとセキュリティ', group([row('位置情報サービス', { value: 'オン' }), sw(vm, 'track', 'Appからのトラッキング要求を許可', { dflt: false })]) + group([row('写真', { value: '3個のApp' }), row('カメラ', { value: '2個のApp' }), row('マイク', { value: '1個のApp' })], 'Appへのアクセス') + group([row('安全チェック', { sub: 'ほかの人に共有している情報を確認します' }), row('パスワード', { go: 'settings/passwords' })], 'セキュリティ'), '設定');
+      case 'passwords': {
+        const reuse = PW.filter((x) => x[2]).length;
+        return wrap('パスワード', `<div class="ap-alert">${I.warn}<span><b>セキュリティに関する勧告 1件</b>同じパスワードが ${reuse}個のWebサイトで使われています。1つのサイトで漏れると、ほかのサイトにも不正にログインされるおそれがあります。</span></div>`
+          + group(PW.map(([site, id, re]) => row(esc(site), { sub: esc(id), value: re ? `<em class="ap-tag">使い回し</em>` : '' })), '保存したパスワード'), 'プライバシー');
+      }
+      case 'messages': return wrap('メッセージ', group([sw(vm, 'filter', '不明な差出人をフィルタ', { dflt: false })], '', '連絡先にない人から届いたメッセージを、別のリストに分けます。リンクはタップするまで開きません。')
+        + group([sw(vm, 'preview', 'リンクのプレビュー', { dflt: false }), row('迷惑メッセージの報告', { value: 'オン' })]), '設定');
+      case 'phone': return wrap('電話', group([sw(vm, 'silence', '不明な発信者を消音', { dflt: false })], '', '連絡先にない番号からの電話は、着信音を鳴らさずに留守番電話に送ります。') + group([row('着信拒否した連絡先', { value: '0件' })]), '設定');
+      case 'browser': return wrap('ブラウザ', group([sw(vm, 'fraud', '詐欺Webサイトの警告', { sub: 'だますためのサイトとして知られているページを開く前に、警告を表示します' }), sw(vm, 'popup', 'ポップアップブロック')], 'セキュリティ')
+        + group([row('履歴とWebサイトデータを消去', { attrs: `data-vm="toast" data-msg="履歴とWebサイトデータを消去しました"` })]), '設定');
+      default: return wrap('設定', `<div class="ap-me"><span>山</span><b>山田 恵子<small>アカウント、バックアップ、購入の管理</small></b></div>`
+        + group([sw(vm, 'plane', '機内モード', { icon: ICON.plane, color: '#ff9500', dflt: false }), row('Wi-Fi', { icon: ICON.wifi, color: '#007aff', go: 'settings/wifi', value: on(vm, 'wifi') ? 'yamada-home' : 'オフ' }), sw(vm, 'bt', 'Bluetooth', { icon: ICON.bt, color: '#007aff' }), row('モバイル通信', { icon: ICON.cell, color: '#34c759', value: '' })])
+        + group([row('通知', { icon: ICON.bell, color: '#ff3b30', go: 'settings/notify' }), row('一般', { icon: ICON.gear, color: '#8e8e93', go: 'settings/general' }), row('プライバシーとセキュリティ', { icon: ICON.hand, color: '#007aff', go: 'settings/privacy' }), row('パスワード', { icon: ICON.key, color: '#8e8e93', go: 'settings/passwords' })])
+        + group([row('メッセージ', { icon: ICON.msg, color: '#34c759', go: 'settings/messages' }), row('電話', { icon: ICON.tel, color: '#34c759', go: 'settings/phone' }), row('ブラウザ', { icon: ICON.globe, color: '#007aff', go: 'settings/browser' })]), '');
+    }
+  };
+
+  /* ===== ホシゾラカード ===== */
+  const CARD_TX = [['11/14', 'スーパーまるやす', 3240], ['11/12', 'ことこと献立帖 プレミアム', 330], ['11/08', 'ドラッグひかり', 1580], ['11/01', 'そよかぜモバイル（携帯電話料金）', 4620]];
+  const card = (vm, page) => {
+    const lock = !!vm.flags.cardLock;
+    if (page === 'detail') return { bar: { bg: '#fff', fg: '#111' }, html: `<div class="ap">${nav('ご利用明細', { backLabel: 'ホーム' })}<div class="ap-body">${group(CARD_TX.map(([d, n, y]) => row(esc(n), { sub: `${d}　1回払い`, value: `${y.toLocaleString()}円` })), '11月のご利用（12月27日 お支払い）', '身に覚えのないご利用があるときは、カードの裏の電話番号（ホシゾラカード 紛失・盗難デスク）にご連絡ください。')}</div></div>` };
+    const total = CARD_TX.reduce((n, x) => n + x[2], 0);
+    return { bar: { bg: '#1b2a5c', fg: '#fff' }, html: `<div class="ap ap-card"><div class="ap-card-top"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span>${S.logo.hoshizora(22)}ホシゾラカード</span><span></span></div><div class="ap-body">
+      <div class="ap-cc ${lock ? 'lock' : ''}"><span>HOSHIZORA CARD</span><b>**** **** **** 1932</b><small>KEIKO YAMADA　08/29</small>${lock ? '<em>利用停止中</em>' : ''}</div>
+      <div class="ap-card-sum"><small>12月27日 お支払い予定額</small><b>${total.toLocaleString()}<span>円</span></b><small>ご利用可能額　${lock ? '0' : '290,000'}円</small></div>
+      ${group([row('ご利用明細', { go: 'card/detail' }), sw(vm, 'cardnote', 'ご利用通知（アプリ・メール）', { sub: 'カードが使われるたびに、すぐにお知らせします' })])}
+      ${group([row('カードの利用を一時停止する', { flag: 'cardLock', on: lock, sub: lock ? '新しいご利用を止めています。再開はいつでもできます' : 'カードが見当たらないときや、身に覚えのないご利用があるときに' })], 'セキュリティ')}
+      ${group([row('紛失・盗難デスク', { sub: 'カードの裏面の番号におかけください（24時間）' })], 'お問い合わせ')}</div></div>` };
+  };
+
+  /* ===== ヒツジ銀行のアプリの中のページ（ホームはシナリオの画面。ここは、そこから開く各メニュー） ===== */
+  const BANK = {
+    atm: () => ['スマホATM', '<p class="ap-p">提携ATMの画面で「スマホATM」を選び、表示された二次元コードをこのアプリで読み取ると、カードなしで入出金できます。</p>' + group([row('ご利用できるATM', { value: 'コンビニ・駅のATM' }), row('手数料', { value: '月3回まで無料' })])],
+    debit: (vm) => ['デビットカード', '<div class="ap-cc" style="background:linear-gradient(135deg,#1b6fa3,#5fb0e0)"><span>HITSUJI DEBIT</span><b>**** **** **** 6021</b><small>KEIKO YAMADA</small></div>' + group([row('11/14 スーパーまるやす', { value: '2,180円' }), row('11/02 書店ことのは', { value: '1,650円' })], '最近のご利用') + group([row('デビットカードの利用を止める', { flag: 'debitLock', on: !!vm.flags.debitLock })], 'セキュリティ')],
+    fx: () => ['外貨預金', '<p class="ap-p">外貨預金の口座はまだありません。</p>' + group([row('米ドル', { value: '1ドル＝151.20円' }), row('ユーロ', { value: '1ユーロ＝163.85円' })], '本日の為替レート（参考）', '外貨預金は預金保険の対象外です。為替が変わると、円に戻したときに元本を下回ることがあります。')],
+    fund: () => ['投資信託', '<p class="ap-p">保有している投資信託はありません。</p>' + group([row('はじめての方へ', { sub: '投資信託は元本が保証されていない商品です。値下がりすることもあります' })], '', '当行の担当者が、SNSやメッセージアプリで投資のお誘いをすることはありません。')],
+    loan: () => ['カードローン', '<p class="ap-p">ご利用には、お申し込みと審査が必要です。</p>' + group([row('金利', { value: '年 1.9%〜14.5%' }), row('ご利用限度額', { value: '10万円〜800万円' })], '', '「審査なしで貸せる」「先に保証料を振り込んで」という連絡は、当行をかたる詐欺です。')],
+    pay: () => ['支払う', '<div class="ap-code"><span>店員さんにこの画面を見せてください</span><i></i><b>ヒツジPay</b></div>'],
+    perk: () => ['特典', group([row('他行あて振込手数料', { value: '月5回まで無料（残り5回）' }), row('ATM手数料', { value: '月3回まで無料（残り3回）' }), row('ステージ', { value: 'スタンダード' })], '今月の特典')],
+    all: (vm) => ['すべてのメニュー', group([row('振込・振替', { sub: 'ホームの「振込」から' }), row('スマホATM', { go: 'bank/atm' }), row('デビットカード', { go: 'bank/debit' }), row('外貨預金', { go: 'bank/fx' }), row('投資信託', { go: 'bank/fund' }), row('カードローン', { go: 'bank/loan' }), row('特典', { go: 'bank/perk' })])
+      + group([row('カード・口座の利用停止', { flag: 'bankLock', on: !!vm.flags.bankLock, sub: 'キャッシュカードやアプリの不正利用が心配なときに' })], 'セキュリティ')],
+  };
+  const bank = (vm, page) => {
+    const [title, html] = (BANK[page] || BANK.all)(vm);
+    return { bar: { bg: '#fff', fg: '#111' }, html: `<div class="ap">${S.iosNav(esc(title), { backLabel: '' })}<div class="ap-body">${html}</div></div>` };
+  };
+
+  /* ===== メッセージ（シナリオで決めていないとき） ===== */
+  const THREADS = {
+    mom: { from: 'お母さん', when: '昨日', msgs: [['in', 'こんど送った柿、とどいた？'], ['out', 'とどいたよ！甘くておいしかった'], ['in', 'よかった。日曜日は18時に駅前ね']] },
+    card: { from: 'ホシゾラカード', when: '11/16', msgs: [['in', '【ホシゾラカード】11月分のお支払い金額が確定しました。くわしくは、ホシゾラカードの公式アプリでご確認ください。※このメッセージにURLは記載しておりません。']] },
+    code: { from: '0120-36-1185', when: '11/10', msgs: [['in', 'ポチッと通販の確認コードは 482193 です。このコードを、ほかの人に教えないでください。']] },
+  };
+  const sms = (vm, page) => {
+    const th = THREADS[page];
+    if (th) return { bar: { bg: '#f9f9f9', fg: '#111' }, html: `<div class="ap">${nav(esc(th.from), { backLabel: '' })}<div class="ap-body ap-sms">${th.msgs.map(([w, t]) => `<p class="ap-bub ${w}">${esc(t)}</p>`).join('')}</div>
+      <div class="msg-input"><span class="plus">${I.plus}</span><span class="field">テキストメッセージ・SMS ${I.mic}</span></div></div>` };
+    return { bar: { bg: '#fff', fg: '#111' }, html: `<div class="ap">${nav('', { right: '編集' })}<div class="ap-body"><h2 class="ap-big">メッセージ</h2>
+      ${Object.entries(THREADS).map(([k, t]) => `<button type="button" class="ap-thread" data-go="phone:app:sms/${k}"><i>${esc(t.from.charAt(0))}</i><span><b>${esc(t.from)}<small>${t.when}</small></b>${esc(t.msgs[t.msgs.length - 1][1])}</span></button>`).join('')}</div></div>` };
+  };
+
+  /* ===== 電話 ===== */
+  S.telTabs = (vm, cur) => tabbar([
+    ['fav', 'よく使う項目', g('<path d="M12 4.5l2.3 4.7 5.2.8-3.8 3.6.9 5.1L12 16.3l-4.6 2.4.9-5.1L4.5 10l5.2-.8z"/>'), 'phone:app:tel/fav'],
+    ['recents', '履歴', g('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'), 'phone:app:tel/recents'],
+    ['contacts', '連絡先', g('<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/>'), 'phone:app:tel/contacts'],
+    ['keypad', 'キーパッド', g('<circle cx="7" cy="6" r="1.3"/><circle cx="12" cy="6" r="1.3"/><circle cx="17" cy="6" r="1.3"/><circle cx="7" cy="11" r="1.3"/><circle cx="12" cy="11" r="1.3"/><circle cx="17" cy="11" r="1.3"/><circle cx="7" cy="16" r="1.3"/><circle cx="12" cy="16" r="1.3"/><circle cx="17" cy="16" r="1.3"/><circle cx="12" cy="20.5" r="1.3"/>'), vm.sc.screens.dialer ? 'phone:dialer' : 'phone:app:tel/keypad'],
+    ['vm', '留守番電話', g('<circle cx="7" cy="13" r="3.5"/><circle cx="17" cy="13" r="3.5"/><path d="M7 16.5h10"/>'), 'phone:app:tel/vm'],
+  ], cur);
+  const fmt = (n) => (FAMILY[n] ? FAMILY[n].show : HOTLINE[n] ? HOTLINE[n].show : /^0[5789]0\d{8}$/.test(n) ? n.replace(/^(\d{3})(\d{4})(\d{4})$/, '$1-$2-$3') : /^0120\d{6}$/.test(n) ? n.replace(/^(\d{4})(\d{2,3})(\d{3,4})$/, '$1-$2-$3') : n);
+  const nameOf = (n) => (FAMILY[n] ? FAMILY[n].name : HOTLINE[n] ? HOTLINE[n].name : '');
+  const KEYS = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', '+'], ['#', '']];
+  const handset = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7.2 3.5h2.6l1.3 4.1-1.9 1.5a11.5 11.5 0 0 0 5.7 5.7l1.5-1.9 4.1 1.3v2.6c0 1.2-1 2.1-2.1 2.1C10.7 18.9 5.1 13.3 5.1 5.6c0-1.2.9-2.1 2.1-2.1z" fill="#fff"/></svg>';
+  S.handset = handset;
+  const tel = (vm, page) => {
+    const white = { bar: { bg: '#fff', fg: '#111' } };
+    const [p, arg] = [page.split('/')[0] || 'keypad', decodeURIComponent(page.split('/').slice(1).join('/'))];
+    if (p === 'call') return callHTML(vm, arg);
+    let body;
+    if (p === 'keypad') {
+      const t = vm.flags.telTyped || '';
+      body = `<div class="dial"><div class="dial-num" aria-live="polite">${esc(fmt(t))}</div><div class="dial-help">${nameOf(t) ? `<span>${esc(nameOf(t))}</span>` : ''}</div>
+        <div class="dial-pad">${KEYS.map(([d, l]) => `<button type="button" data-vm="key" data-k="${d}" aria-label="${d}"><b>${d}</b><small>${l}</small></button>`).join('')}</div>
+        <div class="dial-row"><span></span><button type="button" class="dial-call" data-vm="dial" aria-label="発信">${handset}</button>${t ? `<button type="button" class="dial-del" data-vm="key-del" aria-label="1文字消す">${g('<path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/>', 26, 1.6)}</button>` : '<span></span>'}</div></div>`;
+      return Object.assign(white, { html: `<div class="ap ap-tel">${body}${S.telTabs(vm, 'keypad')}</div>` });
+    }
+    if (p === 'recents') {
+      const mine = (vm.flags.recents || []).map((n) => [n, '今日', '発信']);
+      const list = mine.concat([['09043851162', '昨日', '着信'], ['08029476630', '11/15', '発信'], ['0120361185', '11/10', '不在着信']]);
+      body = `<h2 class="ap-big">履歴</h2>${list.map(([n, when, kind]) => `<button type="button" class="ap-row ap-rec ${kind === '不在着信' ? 'miss' : ''}" data-vm="dial" data-num="${esc(n)}"><span class="ap-rl">${esc(nameOf(n) || fmt(n))}<small>${kind}${nameOf(n) ? '' : '　不明'}</small></span><span class="ap-rv">${when}</span></button>`).join('')}`;
+    } else if (p === 'contacts' || p === 'c') {
+      if (p === 'c' && FAMILY[arg]) {
+        const f = FAMILY[arg];
+        body = `<div class="ap-ct"><span class="tm-face f-${f.face}">${esc(f.name.charAt(0))}</span><h2>${esc(f.name)}</h2><div class="ap-ct-acts"><button type="button" data-go="phone:${vm.sc.screens.tomo ? (vm.sc.screens['tomo-list'] ? 'tomo-list' : 'tomo') : 'app:sms/mom'}">${g('<path d="M12 5c-4.7 0-8.5 3-8.5 6.7 0 2.1 1.2 4 3.1 5.2L6 20l3.4-1.8c.8.2 1.7.3 2.6.3 4.7 0 8.5-3 8.5-6.8S16.7 5 12 5z"/>')}メッセージ</button><button type="button" data-vm="dial" data-num="${arg}">${g('<path d="M7.5 4.5h3l1.3 4-2 1.6a11 11 0 0 0 4.6 4.6l1.6-2 4 1.3v3c0 1.1-.9 2-2 2C10.6 19 5 13.4 5 6.5c0-1.1.9-2 2-2z"/>')}発信</button></div>
+          ${group([row('携帯電話', { sub: f.show })])}</div>`;
+      } else {
+        body = `<h2 class="ap-big">連絡先</h2>${group([`<div class="ap-me sm"><span>山</span><b>山田 恵子<small>自分のカード　090-6218-4407</small></b></div>`])}
+          ${group(Object.entries(FAMILY).map(([n, f]) => row(esc(f.name), { go: 'tel/c/' + n })), '家族')}
+          ${group(Object.entries(HOTLINE).map(([n, h]) => row(esc(h.name), { sub: h.show, attrs: `data-vm="dial" data-num="${n}"` })).concat([row('IPA 情報セキュリティ安心相談窓口', { sub: '03-5978-7509（平日 10:00〜17:00）' })]), '相談窓口')}`;
+      }
+    } else if (p === 'fav') {
+      body = `<h2 class="ap-big">よく使う項目</h2>${group(Object.entries(FAMILY).map(([n, f]) => row(esc(f.name), { sub: '携帯電話', attrs: `data-vm="dial" data-num="${n}"` })))}`;
+    } else {
+      body = `<h2 class="ap-big">留守番電話</h2><p class="ap-none">新しい留守番電話のメッセージはありません。</p>`;
+    }
+    return Object.assign(white, { html: `<div class="ap ap-tel"><div class="ap-body">${body}</div>${S.telTabs(vm, p === 'c' ? 'contacts' : p)}</div>` });
+  };
+  /* 通話中の画面（相談窓口と家族は、シナリオに合わせて話す。ほかの番号はつながらない） */
+  function callHTML(vm, n) {
+    const end = `<button type="button" class="end" data-back><i>${handset}</i><span>電話を切る</span></button>`;
+    const top = (st) => `<div class="call-head"><div class="num">${esc(nameOf(n) || fmt(n))}</div><div class="st">${st}</div></div>`;
+    const c = (vm.sc.screens.tomo && vm.sc.screens.tomo.consult) || { ask: '変なメッセージが届いたんだけど、どうしたらいい？', replies: [{ text: 'あわてないで。だれかに相談してから決めよう' }] };
+    const prevent = (vm.sc.explain && vm.sc.explain.prevent) || [];
+    let lines;
+    const custom = vm.sc.callLines && vm.sc.callLines[n];
+    if (custom) {
+      lines = custom;
+    } else if (HOTLINE[n]) {
+      lines = HOTLINE[n].first.map((t) => ['in', t]).concat([['out', 'あの、' + c.ask]],
+        [['in', 'お話を聞くと、詐欺の可能性が高いと思います。'], ['in', (prevent[0] || 'あわてて相手の言うとおりにしない') + '。'], ['in', (prevent[1] || 'だれかに相談する') + '。'], ['in', 'もしお金を払ったり、情報を入れてしまったりしたら、すぐにまた電話してください。']]);
+    } else if (FAMILY[n]) {
+      lines = [['in', 'もしもし、どうしたの？'], ['out', c.ask]].concat(c.replies.map((r) => ['in', r.text]));
+    } else {
+      return { bar: 'dark', html: `<div class="call">${top('呼び出し中…')}<div class="call-log"><p class="cl-in seq">おかけになった電話番号は、現在使われておりません。番号をお確かめになって、もう一度おかけ直しください。</p></div><div class="call-choices after-seq">${end}</div></div>` };
+    }
+    return { bar: 'dark', html: `<div class="call">${top('00:0' + Math.min(9, lines.length))}<div class="call-log">${lines.map(([w, t]) => `<p class="cl-${w} seq">${esc(t)}</p>`).join('')}</div><div class="call-choices after-seq">${end}</div></div>` };
+  }
+
+  S.appScreens = { calendar, clock, weather, camera, settings, card, sms, tel, bank };
+  /* アプリのページを開いたときに1回だけ行うこと（写真を撮る、通話の文を順に出す） */
+  S.appEnter = {
+    camera: (vm, page) => { if (page === 'shot') vm.flags.shots = (vm.flags.shots || 0) + 1; },
+    tel: (vm, page) => { if (page.startsWith('call/')) vm.seq('phone', 1300); },
+  };
+})();

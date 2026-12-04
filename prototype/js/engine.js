@@ -239,7 +239,7 @@
       let inner, bar = 'light';
       if (id === 'lock') { inner = this.lockHTML(); bar = 'lock'; }
       else if (id === 'home') { inner = this.homeHTML(); bar = 'home'; }
-      else if (id.startsWith('app:')) { inner = this.placeholderHTML(id.slice(4)); }
+      else if (id.startsWith('app:')) { const r = this.appHTML(id.slice(4)); inner = r.html; bar = r.bar || 'light'; }
       else { const scr = this.screen(id, 'phone'); inner = screenHTML(scr, this); bar = scr.bar || 'light'; }
       el.className = `phone ${barClass(bar)}`;
       el.innerHTML = `${sbarHTML(this.sc, bar)}<div class="pscreen">${inner}</div>
@@ -355,6 +355,14 @@
         <div class="home-dots"><i class="on"></i><i></i></div>
         <div class="home-dock">${apps.filter((a) => a.dock).map(icon).join('')}</div>`;
     }
+    /* ホーム画面のアプリ（common.js の S.appScreens）。'app:settings/update' のように、/ の後ろがアプリの中のページ */
+    appHTML(path) {
+      const [app, ...rest] = path.split('/');
+      const f = S.appScreens && S.appScreens[app];
+      if (!f) return { html: this.placeholderHTML(app) };
+      const out = f(this, rest.join('/'));
+      return typeof out === 'string' ? { html: out } : out;
+    }
     placeholderHTML(appId) {
       const a = this.appOf(appId);
       return `<div class="ios-nav"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><b>${esc(a.name || 'アプリ')}</b><span></span></div>
@@ -410,6 +418,19 @@
     enter(dev) {
       const id = this.top(dev); const scr = this.sc.screens[id];
       if (scr && scr.onEnter) scr.onEnter(this);
+      /* アプリの中のページで、確かめたことになるもの（シナリオの appChecks に書いたものだけ） */
+      if (!id.startsWith('app:')) return;
+      const chk = this.sc.appChecks && this.sc.appChecks[id.slice(4)];
+      if (chk) this.log('check', chk, dev);
+      const [app, ...rest] = id.slice(4).split('/');
+      if (S.appEnter && S.appEnter[app]) S.appEnter[app](this, rest.join('/'));
+    }
+    /* 押したものに合わせて、いまのページを描き直す（スクロールの位置はそのまま） */
+    rerender(dev) {
+      const box = () => this.devEl(dev).querySelector('.b-body, .mb-page, .ap-body, .pscreen');
+      const keep = box() ? box().scrollTop : 0;
+      if (dev === 'pc') this.renderPC(); else this.renderPhone();
+      if (box()) box().scrollTop = keep;
     }
     back(dev) {
       const st = this.state[dev];
@@ -460,6 +481,7 @@
       n.read = true;
       if (n.act) { this.unlockIfLocked(); this.act(n.act, 'phone'); return; }
       if (n.go) { this.state.phone.stack = ['home']; this.go('phone', n.go); }
+      else if (n.app) { this.unlockIfLocked(); this.openApp(n.app); }
     }
     unlockIfLocked() { if (this.top('phone') === 'lock') { this.state.phone.stack = ['home']; this.renderPhone(); } }
     pcAttention() { if (!this.isVisible('pc')) { this.state.unseen.pc = true; this.updateDock(); } }
@@ -642,7 +664,10 @@
       }
       if (t.hasAttribute('data-back')) { this.back(dev); return; }
       if (t.dataset.act) { this.act(t.dataset.act, dev, t); return; }
-      if (t.dataset.go) { const [d, id] = t.dataset.go.includes(':') ? t.dataset.go.split(':') : [dev, t.dataset.go]; this.go(d, id); return; }
+      if (t.dataset.go) {
+        const m = /^(pc|phone):(.+)$/.exec(t.dataset.go); const [d, id] = m ? [m[1], m[2]] : [dev, t.dataset.go];
+        if (!this.state.ended) this.go(d, id, { replace: t.hasAttribute('data-replace') }); return;
+      }
       const v = t.dataset.vm;
       if (v === 'hint') this.hint();
       else if (v === 'quit') this.end('quit');
@@ -654,6 +679,13 @@
         this.state[dev].stack.push(this.state[dev].forward.pop()); this.redraw(dev);
       }
       else if (v === 'home') this.home();
+      /* 画面の中の切りかえ（設定のスイッチ、並び順、タブなど）。vm.flags に覚えて描き直す */
+      else if (v === 'toggle' && !this.state.ended) { const f = t.dataset.flag; this.flags[f] = !this.flags[f]; if (t.dataset.toast) this.toast(t.dataset.toast); this.rerender(dev); }
+      else if (v === 'set' && !this.state.ended) { this.flags[t.dataset.flag] = t.dataset.value; this.rerender(dev); }
+      else if (v === 'toast') this.toast(t.dataset.msg || '');
+      else if (v === 'key' && !this.state.ended) { const k = this.flags.telTyped || ''; if (k.length < 13) this.flags.telTyped = k + t.dataset.k; this.rerender(dev); }
+      else if (v === 'key-del' && !this.state.ended) { this.flags.telTyped = (this.flags.telTyped || '').slice(0, -1); this.rerender(dev); }
+      else if (v === 'dial' && !this.state.ended) S.dial(this, t.dataset.num || this.flags.telTyped || '');
       else if (v === 'unlock') this.unlock();
       else if (v === 'note') this.openNote(+t.dataset.i);
       else if (v === 'app') this.openApp(t.dataset.app);

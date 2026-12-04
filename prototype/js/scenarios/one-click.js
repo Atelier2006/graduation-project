@@ -24,7 +24,7 @@
     </section>${S.web.serpFoot}</div>`;
 
   /* 偽の動画サイト：海賊版のドラマを集めたサイト（黒い地、ピンクの見出し、大きな再生の枠、コメント、関連動画） */
-  const dnHead = `<div class="dn-head"><b class="dn-logo">ドラマ<i>見放題</i>ナビ</b><span class="dn-hd">HD</span><span class="dn-mn">${I.menu}</span></div>`;
+  const dnHead = `<div class="dn-head"><b class="dn-logo">ドラマ<i>見放題</i>ナビ</b><span class="dn-hd">HD</span><button type="button" class="dn-mn" data-act="dn-menu" aria-label="メニュー">${I.menu}</button></div>`;
   const comments = [['ゆう', '2時間前', 'やっと見れた！最終回泣いた😭'], ['匿名', '3時間前', '他のサイトは消されてたけど、ここは見れる'], ['みき', '5時間前', '画質めっちゃいい。ありがとうございます！']];
   const related = ['第9話', '第8話', '第7話', '特別編'];
   const player = (vm) => `<div class="dn-player"><button type="button" class="dn-play" data-act="tap-play" aria-label="再生">${S.svg('<path d="M8 5.5v13l11-6.5z"/>', { s: 34, fill: true })}</button>
@@ -41,7 +41,7 @@
       <div class="dn-tags"><span>#${DRAMA}</span><span>#最終話</span><span>#無料</span><span>#フル動画</span></div>
       <h3>関連動画</h3><ul class="dn-rel">${related.map((t) => `<li><button type="button" data-act="tap-play"><i></i><span>${DRAMA} ${t}</span></button></li>`).join('')}</ul>
       <h3>コメント（${comments.length * 41}）</h3><ul class="dn-com">${comments.map(([n, w, t]) => `<li><b>${n}</b><small>${w}</small><p>${t}</p></li>`).join('')}</ul>
-      <p class="dn-foot">© ドラマ見放題ナビ　利用規約　プライバシーポリシー</p></div>`;
+      <p class="dn-foot">© ドラマ見放題ナビ　<button type="button" data-go="phone:p-terms">利用規約</button>　<button type="button" data-go="phone:p-privacy">プライバシーポリシー</button></p></div>`;
 
   /* 押したあとの画面：会員登録の完了と料金（赤い見出し、表、端末の情報、期限、解約の小さなリンク） */
   const now = (vm) => vm.sc.clock;
@@ -72,8 +72,20 @@
       <label class="bl-f"><span>電子マネーの番号（16桁）</span><input readonly placeholder="XXXX-XXXX-XXXX-XXXX"></label>
       <button type="button" class="bl-pay" data-act="pay">番号を送って支払う</button><button type="button" class="bl-back" data-back>戻る</button></div>`;
 
+  /* 偽の動画サイトの利用規約とプライバシーポリシー（長い文の中に、押しただけで有料の会員になる、と書いてある） */
+  const terms = `<div class="dn dn-doc">${dnHead}<h2>利用規約</h2><ol>
+      <li>本規約は、ドラマ見放題ナビ（以下「当サイト」）のすべてのサービスに適用されます。</li>
+      <li>当サイトの動画は、会員のみ視聴することができます。</li>
+      <li class="clue" data-n="1" data-tip="どこに書いてあったか、最初に気づけたかな？">利用者が、動画の再生ボタン、または「更新してください」等のボタンを押した時点で、本規約に同意し、動画見放題プラン（年額${FEE}円）の会員に登録したものとみなします。</li>
+      <li>会員登録後の料金は、登録から3日以内に、電子マネー（ギフトカード）でお支払いいただきます。</li>
+      <li class="clue" data-n="2" data-tip="解約の方法は、何だけかな？">解約は、お電話でのみ受け付けます。</li>
+      <li>当サイトは、料金のご請求のために、利用者の端末情報を取得します。</li></ol><p class="dn-small">2026年1月1日 制定</p></div>`;
+  const privacy = `<div class="dn dn-doc">${dnHead}<h2>プライバシーポリシー</h2>
+      <p>当サイトは、サイトを見た方の IPアドレス・端末の種類・おおよその地域を、自動で記録しています。</p>
+      <p class="clue" data-n="1" data-tip="IPアドレスや機種だけで、名前や住所まで分かるのかな？">記録した端末情報は、料金のご請求と、未払いの方の調査のために、提携する調査会社へ提供することがあります。</p>
+      <p>お問い合わせ：${TEL}</p></div>`;
   /* 公式の見逃し配信：テレビ局の見逃し配信サービス（白い地、番組の写真の枠、話数の一覧、配信の期限、広告のあと再生） */
-  const official = `<div class="tv"><div class="tv-head"><b class="tv-logo"><i>▶</i>テレみる</b><span>番組をさがす</span></div>
+  const official = `<div class="tv"><div class="tv-head"><b class="tv-logo"><i>▶</i>テレみる</b><button type="button" data-web="web/results/tv/">番組をさがす</button></div>
       <div class="tv-key"><i></i><span class="pl">${S.svg('<path d="M8 5.5v13l11-6.5z"/>', { s: 28, fill: true })}</span></div>
       <div class="tv-in"><small>ドラマ　そよかぜテレビ</small><h2>${DRAMA}</h2><b>第10話（最終話）　12月3日(木)放送分</b>
         <p class="tv-lim clue good" data-n="1">配信終了まで　あと6日　｜　無料（広告つき）・会員登録なし</p>
@@ -107,6 +119,10 @@
     searchHits: (vm, key, dev) => (dev === 'phone' && /あの夏|どらま|見逃し|最終話|無料/.test(key) ? [serp.match(/<article class="vw-hit">[\s\S]*?<\/article>/)[0]] : []),
 
     phone: { apps: S.apps({ browser: { go: 'p-search' }, tomo: { go: 'tomo' } }) },
+    /* 電話のアプリから、画面に出た番号を自分で押してかけたとき */
+    onDial: (vm, n) => { if (n === TEL.replace(/\D/g, '')) { vm.act('call', 'phone'); return true; } return false; },
+    /* スマホの設定で、ソフトウェアが最新か確かめられる（「更新してください」の画面とくらべる） */
+    appChecks: { 'settings/update': 'スマホの設定で、ソフトウェアが最新か確かめた' },
     pc: {
       start: 'web/home/search/',
       bookmarks: [{ label: 'サガシモ', color: '#4285f4', ch: 'サ' }, { label: 'ことこと献立帖', color: '#110000', ch: 'こ' }, { label: 'ヒツジネット銀行', color: '#1b6fa3', ch: 'ヒ' }],
@@ -137,6 +153,8 @@
         dev: 'phone', url: `https://${HOST}/member/payment`,
         html: S.mBrowser({ host: HOST, close: 'close-bill', body: pay }),
       },
+      'p-terms': { dev: 'phone', url: `https://${HOST}/terms`, bar: { bg: '#111', fg: '#fff' }, html: S.mBrowser({ host: HOST, body: terms }) },
+      'p-privacy': { dev: 'phone', url: `https://${HOST}/privacy`, bar: { bg: '#111', fg: '#fff' }, html: S.mBrowser({ host: HOST, body: privacy }) },
       'p-official': {
         dev: 'phone', url: 'https://www.teremiru.jp/drama/anonatsu/ep10',
         html: S.mBrowser({ host: 'www.teremiru.jp', body: official }),
@@ -152,6 +170,7 @@
       'open-site': { kind: 'decide', label: '検索結果の「無料フル動画」のサイトを開いた', run: (vm) => vm.go('phone', 'p-site') },
       'open-official': { kind: 'check', label: '公式の見逃し配信（テレみる）を開いた', run: (vm, dev) => (dev === 'pc' ? vm.go('pc', 'pc-official') : vm.go('phone', 'p-official')) },
       'watch-official': { kind: 'decide', label: '公式の見逃し配信で、最終話を見た', run: (vm) => vm.end(pressed(vm) ? 'ok-ignore' : 'ok-official') },
+      'dn-menu': { run: (vm) => vm.info('phone', 'メニュー', `<div class="dn-menu"><button type="button" data-act="tap-play">新着ドラマ</button><button type="button" data-act="tap-play">ランキング</button><button type="button" data-go="phone:p-terms">利用規約</button><button type="button" data-go="phone:p-privacy">プライバシーポリシー</button></div>`) },
       'tap-play': { run: (vm) => { vm.flags.updateClosed = false; vm.go('phone', 'p-site', { replace: true }); } },
       'update-cancel': { run: (vm) => { vm.flags.updateClosed = true; vm.go('phone', 'p-site', { replace: true }); } },
       update: { kind: 'decide', label: '「更新してください」のボタンを押した', run: (vm) => { vm.flags.registered = true; vm.flags.flash = true; vm.go('phone', 'p-bill'); } },

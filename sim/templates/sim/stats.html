@@ -35,5 +35,6 @@
   <div class="panel">{% if ranking %}<table class="table rank mb-0"><thead><tr><th>順位</th><th>ニックネーム</th><th>見抜けた</th><th>体験の後のテスト</th></tr></thead><tbody>
     {% for r in ranking %}<tr><td>{{ forloop.counter }}</td><td>{{ r.name }}</td><td>{{ r.ok }}本</td><td>{% if r.post is not None %}{{ r.post }}点{% else %}ー{% endif %}</td></tr>{% endfor %}
   </tbody></table>{% else %}<p class="mb-0 text-secondary">まだランキングに入る人がいません。会員登録して体験すると、ここに名前が出ます（出さないこともできます）。</p>{% endif %}</div>
+  <div class="btn-row"><a class="btn btn-main" href="{% url 'sim:mode' %}">自分も体験してみる</a><a class="btn btn-sub" href="{% url 'quiz:index' %}">力だめしテスト</a>{% if not user.is_authenticated %}<a class="btn btn-sub" href="{% url 'accounts:signup' %}">会員登録してランキングに参加</a>{% endif %}</div>
 </div>
 {% endblock %}

@@ -118,6 +118,14 @@ async function answerAll(p, pick) {
   await p.goto(BASE + '/stats/'); await p.screenshot({ path: `${OUT}/stats.png`, fullPage: true });
   check((await p.textContent('.rank')).includes(nick), 'ランキングにニックネームが出ていない');
 
+  // フッターのページと、相談先の公的機関のリンク
+  for (const [path, t] of [['/about/', 'このサイトについて'], ['/terms/', '利用規約'], ['/privacy/', 'プライバシーポリシー']]) {
+    await p.click(`.footer-links a[href="${path}"]`); await p.waitForURL(BASE + path);
+    check((await p.textContent('h1')).includes(t), `フッターから「${t}」が開けない`);
+  }
+  await p.goto(BASE + '/help/'); check((await p.$$eval('.official-links a[target=_blank]', (l) => l.length)) === 4, '相談先に公的機関のリンクが4つない');
+  const miss = await p.request.get(BASE + '/no-such-page/'); check(miss.status() === 404, '無いページが 404 にならない');
+
   // ログアウト → ログイン
   await p.click('.account-box button[type=submit]'); await p.waitForURL(BASE + '/');
   check((await p.textContent('.account-box')).includes('ログイン'), 'ログアウトできていない');

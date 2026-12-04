@@ -89,6 +89,16 @@ async function answerAll(p, pick) {
   await go(p, '#/stats'); await p.screenshot({ path: `${OUT}/stats.png`, fullPage: true });
   check((await p.textContent('.stat-grid')).includes('1回'), 'みんなの結果に体験の回数が出ていない');
   check((await p.textContent('.survey-avg')).includes('4.0'), 'アンケートの平均が出ていない');
+  // 6本とも体験した後：進み具合と、次のおすすめ
+  await go(p, '');
+  check((await p.textContent('.journey-meter b')) === '6', 'ホームの進み具合に、体験した数が出ていない');
+  await go(p, '#/mode'); check(await p.isVisible('.mode-progress'), '体験を選ぶに、進み具合が出ていない');
+  // フッターのページ（このサイトについて・利用規約・プライバシーポリシー）と、相談先の公的機関のリンク
+  for (const [h, t] of [['#/about', 'このサイトについて'], ['#/terms', '利用規約'], ['#/privacy', 'プライバシーポリシー']]) {
+    await p.click(`.footer-links a[href="${h}"]`); await wait(p, 100);
+    check((await p.textContent('h1')).includes(t), `フッターから「${t}」が開けない`);
+  }
+  await go(p, '#/help'); check((await p.$$eval('.official-links a[target=_blank]', (l) => l.length)) === 4, '相談先に公的機関のリンクが4つない');
   await p.reload(); await go(p, '#/records'); await p.screenshot({ path: `${OUT}/records.png`, fullPage: true });
   check((await p.$$eval('table tbody tr', (l) => l.length)) === 6, '自分の記録の履歴が6件でない');
   p.once('dialog', (d) => d.accept()); await p.click('#clear'); await wait(p, 200);
@@ -96,7 +106,7 @@ async function answerAll(p, pick) {
 
   // スマホの幅
   const m = await mk({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  for (const h of ['', '#/test/pre', '#/stats', '#/records']) {
+  for (const h of ['', '#/test/pre', '#/stats', '#/records', '#/about', '#/privacy', '#/help']) {
     await go(m, h); check(await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `スマホの幅で横にはみ出している（${h || 'ホーム'}）`);
   }
   await go(m, ''); await m.screenshot({ path: `${OUT}/m-home.png`, fullPage: true });

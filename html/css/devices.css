@@ -208,3 +208,149 @@ button.bmi:hover { background: #eef1f5; }
 .pc-frame .b-body { height: 571px; overflow: auto; position: relative; }
 
 /* シナリオに出てくるサイト・アプリの見た目は sites.css（実在のサイトの見本に合わせたもの） */
+
+/* ===== ホーム画面の共通アプリ（js/scenarios/apps.js）：設定・カレンダー・時計・天気・カメラ・カード・メッセージ・電話 ===== */
+.ap { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #f2f2f7; font-family: var(--ios); color: #000; }
+.ap-body { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding: 0 0 14px; }
+.ap-body::-webkit-scrollbar { display: none; }
+.ap-big { font: 700 30px/1.2 var(--ios); margin: 6px 16px 10px; letter-spacing: .2px; }
+.ap-none { color: #8e8e93; font-size: 14px; margin: 6px 16px; }
+.ap-gh { margin: 18px 32px 6px; font: 400 12.5px var(--ios); color: #6d6d72; }
+.ap-group { margin: 12px 16px 0; background: #fff; border-radius: 11px; overflow: hidden; }
+.ap-gh + .ap-group { margin-top: 0; }
+.ap-gf { margin: 6px 32px 0; font: 400 12.5px/1.45 var(--ios); color: #6d6d72; }
+.ap-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 7px 14px; text-align: left; font: 400 16px var(--ios); color: #000; background: #fff; position: relative; }
+.ap-row + .ap-row::before { content: ""; position: absolute; top: 0; left: 14px; right: 0; border-top: .5px solid #c6c6c8; }
+button.ap-row:active { background: #e5e5ea; }
+.ap-ri { flex: none; width: 29px; height: 29px; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: #fff; }
+.ap-rl { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ap-rl small { font-size: 12.5px; color: #8e8e93; margin-top: 1px; line-height: 1.35; }
+.ap-rv { flex: none; color: #8e8e93; font-size: 15px; display: flex; align-items: center; }
+.ap-rv .ic { color: #007aff; }
+.ap-chev { flex: none; color: #c4c4c7; display: flex; }
+.ap-sw { flex: none; width: 51px; height: 31px; border-radius: 16px; background: #e9e9eb; position: relative; transition: background .2s; }
+.ap-sw i { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: transform .2s; }
+.ap-sw.on { background: #34c759; }
+.ap-sw.on i { transform: translateX(20px); }
+.ap-tag { font-style: normal; font-size: 11.5px; color: #c93400; border: 1px solid #f0b49a; background: #fff4ee; border-radius: 4px; padding: 0 5px; }
+.ap-me { margin: 12px 16px 0; background: #fff; border-radius: 11px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.ap-me > span { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(180deg,#a6abb5,#868b94); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.ap-me b { font: 500 19px var(--ios); display: flex; flex-direction: column; }
+.ap-me small { font: 400 12.5px var(--ios); color: #8e8e93; margin-top: 2px; }
+.ap-me.sm { margin: 0; } .ap-me.sm > span { width: 40px; height: 40px; font-size: 17px; } .ap-me.sm b { font-size: 16px; }
+.ap-alert { margin: 12px 16px 0; background: #fff; border-radius: 11px; display: flex; gap: 10px; padding: 12px 14px; font: 400 13.5px/1.5 var(--ios); color: #333; }
+.ap-alert .ic { flex: none; color: #ff9500; width: 22px; height: 22px; }
+.ap-alert b { display: block; color: #000; font-size: 15px; margin-bottom: 2px; }
+.ap-upd { margin: 18px 16px 0; text-align: center; background: #fff; border-radius: 11px; padding: 22px 16px; }
+.ap-upd .ic { width: 44px; height: 44px; color: #8e8e93; }
+.ap-upd b { display: block; font: 600 18px var(--ios); margin-top: 6px; }
+.ap-upd p { margin: 4px 0; font-size: 15px; } .ap-upd small { color: #8e8e93; font-size: 12.5px; }
+.ap-set .ios-nav { background: #f2f2f7; }
+/* タブ（時計・電話） */
+.ap-tabs { flex: none; display: flex; justify-content: space-around; border-top: .5px solid #c6c6c8; background: rgba(249,249,249,.96); padding: 4px 0 0; }
+.ap-tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; font: 400 10px var(--ios); color: #8e8e93; padding: 2px 0; }
+.ap-tabs button.on { color: #007aff; }
+.ap-tel { background: #fff; }
+.ap-tel .ap-group { background: #f2f2f7; }
+.ap-tel .ap-group .ap-row { background: #f2f2f7; }
+.ap-rec.miss .ap-rl { color: #ff3b30; }
+.ap-ct { text-align: center; padding-top: 10px; }
+.ap-ct .tm-face { width: 86px; height: 86px; font-size: 34px; margin: 0 auto; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.ap-ct h2 { font: 500 26px var(--ios); margin: 8px 0 12px; }
+.ap-ct-acts { display: flex; justify-content: center; gap: 10px; margin-bottom: 6px; }
+.ap-ct-acts button { width: 96px; background: #f2f2f7; border-radius: 10px; padding: 8px 0; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #007aff; font-size: 12px; }
+.ap-ct .ap-group { text-align: left; }
+/* 時計 */
+.ap-dark { background: #000; color: #fff; }
+.ap-dnav { background: #000; border-bottom: 0; }
+.ap-dark .ap-row { background: #000; color: #fff; }
+.ap-dark .ap-row + .ap-row::before { border-color: #38383a; }
+.ap-dark .ap-tabs { background: #111; border-color: #38383a; }
+.ap-dark .ap-tabs button.on { color: #ff9f0a; }
+.ap-wc b { font: 200 44px var(--ios); }
+.ap-alarm { font: 200 46px/1.1 var(--ios); }
+.ap-sw-t { text-align: center; font: 200 64px var(--ios); margin: 50px 0 10px; font-variant-numeric: tabular-nums; }
+.ap-sw-b { display: flex; justify-content: space-between; padding: 0 22px; margin-top: 30px; }
+.ap-sw-b button { width: 78px; height: 78px; border-radius: 50%; background: #333; color: #fff; font-size: 15px; box-shadow: 0 0 0 3px #000, 0 0 0 5px #333; }
+.ap-sw-b .go { background: #0a3a14; color: #32d74b; box-shadow: 0 0 0 3px #000, 0 0 0 5px #0a3a14; }
+.ap-sw-b .stop { background: #3f0d0a; color: #ff453a; box-shadow: 0 0 0 3px #000, 0 0 0 5px #3f0d0a; }
+.ap-dark .ap-none { color: #8e8e93; text-align: center; }
+/* カレンダー */
+.ap-cal { background: #fff; }
+.ap-cal .ios-nav { background: #fff; border-bottom: 0; }
+.ap-cal-m { font: 700 28px var(--ios); color: #ff3b30; margin: 0 16px 8px; }
+.ap-cal-w, .ap-cal-g { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; padding: 0 8px; }
+.ap-cal-w span { font-size: 11px; color: #8e8e93; padding-bottom: 6px; }
+.ap-cal-g button { height: 40px; font: 400 18px var(--ios); position: relative; border-radius: 50%; width: 38px; margin: 2px auto; color: #000; }
+.ap-cal-g .sun, .ap-cal-g .sat { color: #8e8e93; }
+.ap-cal-g .today { color: #ff3b30; font-weight: 600; }
+.ap-cal-g .sel { background: #000; color: #fff; }
+.ap-cal-g .today.sel { background: #ff3b30; color: #fff; }
+.ap-cal-g button i { position: absolute; left: 50%; bottom: 2px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #c7c7cc; }
+.ap-cal-day { border-top: .5px solid #c6c6c8; margin-top: 8px; padding: 10px 16px; }
+.ap-cal-day > b { display: block; font: 600 15px var(--ios); margin-bottom: 8px; }
+.ap-ev { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: .5px solid #e5e5ea; font-size: 15px; }
+.ap-ev i { width: 4px; align-self: stretch; border-radius: 2px; background: #ff9500; }
+.ap-ev span { flex: 1; } .ap-ev small { color: #8e8e93; font-size: 13px; }
+.ap-cal-day .ap-none { margin: 6px 0; }
+/* 天気 */
+.ap-wx { background: linear-gradient(180deg, #3b7dd8 0%, #6aa6ec 100%); color: #fff; }
+.ap-wx.dec { background: linear-gradient(180deg, #5b6b82 0%, #8494aa 100%); }
+.ap-wx .ap-dnav { background: transparent; } .ap-wx .ap-dnav .back { color: #fff; }
+.ap-wx-now { text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.ap-wx-now small { font-size: 12px; letter-spacing: 1px; }
+.ap-wx-now h2 { font: 400 30px var(--ios); margin: 0; }
+.ap-wx-now b { display: block; font: 200 84px/1 var(--ios); margin-left: 18px; }
+.ap-wx-now span { display: block; font-size: 17px; }
+.ap-wx-card { margin: 12px 14px 0; background: rgba(255,255,255,.16); border-radius: 14px; padding: 10px 12px; font-size: 13px; }
+.ap-wx-card p { margin: 0 0 8px; padding-bottom: 8px; border-bottom: .5px solid rgba(255,255,255,.3); }
+.ap-wx-card h4 { margin: 0 0 6px; font: 500 11.5px var(--ios); opacity: .75; }
+.ap-wx-h { display: flex; justify-content: space-between; text-align: center; }
+.ap-wx-h span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; }
+.ap-wx-d { display: grid; grid-template-columns: 44px 26px 30px 1fr 30px; align-items: center; gap: 6px; padding: 5px 0; border-top: .5px solid rgba(255,255,255,.25); font-size: 15px; }
+.ap-wx-d small { font-size: 15px; opacity: .7; text-align: right; } .ap-wx-d small:last-child { opacity: 1; text-align: left; }
+.ap-wx-d i { height: 4px; border-radius: 2px; background: rgba(0,0,0,.18); position: relative; }
+.ap-wx-d em { position: absolute; top: 0; bottom: 0; border-radius: 2px; background: linear-gradient(90deg, #8fd3f4, #ffd54a); }
+.ap-wx-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ap-wx-two b { font: 300 28px var(--ios); } .ap-wx-two b.sm { font-size: 20px; }
+/* カメラと写真 */
+.ap-cam { background: #000; color: #fff; }
+.ap-cam-top { display: flex; justify-content: space-between; padding: 4px 16px; } .ap-cam-top button { color: #fff; }
+.ap-cam-view { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.ap-cam-view img { width: 100%; height: 100%; object-fit: cover; }
+.ap-cam-view .grid { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 33%, rgba(255,255,255,.3) 33% calc(33% + 1px), transparent calc(33% + 1px) 66%, rgba(255,255,255,.3) 66% calc(66% + 1px), transparent calc(66% + 1px)), linear-gradient(180deg, transparent 33%, rgba(255,255,255,.3) 33% calc(33% + 1px), transparent calc(33% + 1px) 66%, rgba(255,255,255,.3) 66% calc(66% + 1px), transparent calc(66% + 1px)); }
+.ap-cam-view.flash::after { content: ""; position: absolute; inset: 0; background: #fff; animation: ap-flash .35s ease-out forwards; }
+@keyframes ap-flash { from { opacity: .9; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ap-cam-view.flash::after { animation: none; opacity: 0; } }
+.ap-cam-modes { display: flex; justify-content: center; gap: 18px; padding: 10px 0; font-size: 13px; } .ap-cam-modes b { color: #ffd60a; font-weight: 500; }
+.ap-cam-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 6px 24px 10px; }
+.ap-cam-bar .roll { width: 46px; height: 46px; border-radius: 8px; overflow: hidden; border: 2px solid #fff; } .ap-cam-bar .roll img { width: 100%; height: 100%; object-fit: cover; }
+.ap-cam-bar .shutter { width: 70px; height: 70px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #000, 0 0 0 6px #fff; }
+.ap-cam-bar .shutter:active { transform: scale(.94); }
+.ap-cam-bar .flip { justify-self: end; width: 44px; height: 44px; border-radius: 50%; background: #333; display: flex; align-items: center; justify-content: center; }
+.ap-roll { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.ap-roll button { aspect-ratio: 1; overflow: hidden; } .ap-roll img { width: 100%; height: 100%; object-fit: cover; }
+.ap-photo { display: flex; align-items: center; background: #000; } .ap-photo img { width: 100%; }
+/* カード */
+.ap-card { background: #f2f2f7; }
+.ap-card-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: #1b2a5c; color: #fff; padding: 6px 12px 10px; }
+.ap-card-top .back { color: #fff; display: flex; } .ap-card-top > span { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.ap-cc { margin: 14px 16px 0; height: 150px; border-radius: 14px; background: linear-gradient(135deg, #1b2a5c, #3a4f9a); color: #fff; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; position: relative; box-shadow: 0 6px 18px rgba(27,42,92,.3); }
+.ap-cc span { font: 600 12px var(--ios); letter-spacing: 2px; color: #f4d35e; } .ap-cc b { font: 500 19px var(--mono); letter-spacing: 1px; } .ap-cc small { font-size: 12px; opacity: .85; }
+.ap-cc.lock { filter: grayscale(.8); } .ap-cc em { position: absolute; right: 12px; top: 12px; font-style: normal; background: #ff3b30; color: #fff; font-size: 11.5px; padding: 2px 8px; border-radius: 10px; }
+.ap-card-sum { margin: 12px 16px 0; background: #fff; border-radius: 11px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.ap-card-sum small { color: #6d6d72; font-size: 12.5px; } .ap-card-sum b { font: 600 28px var(--ios); } .ap-card-sum b span { font-size: 15px; margin-left: 2px; }
+/* メッセージ */
+.ap-thread { display: flex; gap: 10px; width: 100%; padding: 10px 16px; text-align: left; border-bottom: .5px solid #e5e5ea; background: #fff; font-size: 14px; color: #8e8e93; }
+.ap-thread i { flex: none; width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(180deg,#a6abb5,#868b94); color: #fff; font-style: normal; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+.ap-thread span { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }
+.ap-thread b { display: flex; justify-content: space-between; color: #000; font: 600 15.5px var(--ios); } .ap-thread b small { font-weight: 400; color: #8e8e93; font-size: 13px; }
+.ap-sms { background: #fff; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.ap-bub { max-width: 78%; padding: 8px 12px; border-radius: 18px; font-size: 15px; line-height: 1.4; margin: 0; }
+.ap-bub.in { align-self: flex-start; background: #e9e9eb; } .ap-bub.out { align-self: flex-end; background: #34c759; color: #fff; }
+.tm-ic button { color: inherit; display: flex; }
+.ap-p { margin: 12px 18px 0; font-size: 14px; line-height: 1.55; color: #333; }
+.ap-code { margin: 20px 16px; background: #fff; border-radius: 12px; padding: 18px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ap-code span { font-size: 13px; color: #555; }
+.ap-code i { width: 180px; height: 180px; background: repeating-linear-gradient(90deg, #111 0 4px, #fff 4px 7px, #111 7px 9px, #fff 9px 14px), #fff; -webkit-mask: repeating-linear-gradient(0deg, #000 0 6px, transparent 6px 9px); mask: repeating-linear-gradient(0deg, #000 0 6px, transparent 6px 9px); }
+.ap-code b { color: #1b6fa3; }

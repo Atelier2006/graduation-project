@@ -128,3 +128,43 @@
 @media (prefers-reduced-motion: reduce) {
   .more-card { transition: none; }
 }
+
+/* ===== はじめての方へ・進み具合（ホーム・結果） ===== */
+.journey { margin-bottom: 2.2rem; }
+.journey-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1rem; }
+.journey-head .section-title { margin-bottom: .4rem; }
+.journey-meter { display: flex; gap: 1.2rem; margin: 0; color: var(--sub); font-size: .92rem; }
+.journey-meter b { color: var(--ink); font-size: 1.3rem; }
+.journey .bar { margin: .3rem 0 1rem; }
+.journey-steps { list-style: none; padding: 0; margin: 0; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .8rem; }
+.journey-steps .qstep { height: 100%; margin: 0; padding: .9rem 1rem; gap: .8rem; }
+.journey-steps .go { display: none; }
+.journey-steps .qstep:hover { border-color: var(--navy); }
+.qstep.done .qnum { background: var(--navy); color: #fff; }
+.qstep.done small::before { content: "✓ "; color: var(--navy); font-weight: 700; }
+.mode-progress { margin: -.4rem 0 1.4rem; color: var(--sub); }
+.mode-progress b { color: var(--ink); }
+.mode-progress a { margin-left: .4rem; font-weight: 700; }
+.result-same { margin: .8rem 0 0; font-size: .92rem; }
+.result-same b { font-size: 1.1rem; }
+
+/* ===== 相談先：公的機関のリンク ===== */
+.official-links { list-style: none; padding: 0; margin: 0 0 .8rem; display: grid; gap: .7rem; }
+.official-links a { font-weight: 700; }
+.official-links a::after { content: " ↗"; font-weight: 400; }
+.official-links small { display: block; color: var(--sub); }
+
+/* ===== フッターのリンク・このサイトについて ===== */
+.footer-links { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: .8rem 0 .4rem; font-size: .82rem; }
+.footer-links a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.doc-page { max-width: 820px; }
+.doc-page h2 { font-size: 1.15rem; font-weight: 800; margin: 2rem 0 .7rem; padding-left: .6rem; border-left: 4px solid var(--navy); }
+.doc-page p, .doc-page li { line-height: 1.9; }
+.doc-page ol, .doc-page ul { padding-left: 1.4rem; }
+.doc-page dl { display: grid; grid-template-columns: 9em 1fr; gap: .4rem 1rem; margin: 0; }
+.doc-page dt { font-weight: 700; } .doc-page dd { margin: 0; }
+.doc-page .updated { color: var(--sub); font-size: .85rem; }
+.err-page { text-align: center; padding: 3rem 0 2rem; }
+.err-page .code { font-size: 4rem; font-weight: 800; color: var(--navy); line-height: 1; margin: 0; }
+.err-page .btn-row { justify-content: center; }
+@media (max-width: 600px) { .doc-page dl { grid-template-columns: 1fr; } .doc-page dd { margin-bottom: .6rem; } }

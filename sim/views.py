@@ -23,6 +23,15 @@ CONTACTS = [
 ]
 
 
+# 公的機関の注意喚起のページ（本物。2026年12月4日に開けることを確かめた）
+OFFICIAL_LINKS = [
+    {"name": "警察庁　フィッシング対策", "url": "https://www.npa.go.jp/bureau/cyber/countermeasures/phishing.html", "note": "フィッシングの手口と、被害にあったときの相談先"},
+    {"name": "消費者庁　消費者ホットライン188", "url": "https://www.caa.go.jp/policies/policy/local_cooperation/local_consumer_administration/hotline/", "note": "近くの消費生活センターにつながる電話の案内"},
+    {"name": "IPA　情報セキュリティ安心相談窓口", "url": "https://www.ipa.go.jp/security/anshin/", "note": "偽の警告画面（サポート詐欺）や、ウイルスの相談"},
+    {"name": "金融庁　違法な金融業者にご注意", "url": "https://www.fsa.go.jp/ordinary/chuui/index.html", "note": "無登録の業者による投資の勧誘と、登録のある業者の調べ方"},
+]
+
+
 def published():
     return Scenario.objects.filter(is_published=True)
 
@@ -35,12 +44,41 @@ def scenario_cards(request):
     return [{"sc": sc, "last": last.get(sc.id)} for sc in published()]
 
 
+def next_scenario(cards, exclude=None):
+    """次に体験するとよいシナリオ：まだ体験していないもの、なければ、まだ見抜けていないもの。"""
+    rest = [c for c in cards if c["sc"].id != exclude]
+    for c in rest:
+        if not c["last"]:
+            return c["sc"]
+    for c in rest:
+        if c["last"].ending.kind != Ending.OK:
+            return c["sc"]
+    return None
+
+
+def journey(request, cards):
+    """はじめての方への手順（テスト → 体験 → 解説 → テスト）と、この人の進み具合。"""
+    tests = set(TestAttempt.objects.filter(owner_filter(request)).values_list("phase", flat=True))
+    played = sum(1 for c in cards if c["last"])
+    lasts = [c["last"] for c in cards if c["last"]]
+    return {
+        "recent": max(lasts, key=lambda p: p.created_at).scenario if lasts else None,
+        "total": len(cards), "played": played,
+        "ok": sum(1 for c in cards if c["last"] and c["last"].ending.kind == Ending.OK),
+        "pre": TestAttempt.PRE in tests, "post": TestAttempt.POST in tests,
+        "next": next_scenario(cards),
+        "rate": round(played * 100 / len(cards)) if cards else 0,
+    }
+
+
 def home(request):
-    return render(request, "sim/home.html", {"cards": scenario_cards(request)})
+    cards = scenario_cards(request)
+    return render(request, "sim/home.html", {"cards": cards, "journey": journey(request, cards)})
 
 
 def mode(request):
-    return render(request, "sim/mode.html", {"cards": scenario_cards(request)})
+    cards = scenario_cards(request)
+    return render(request, "sim/mode.html", {"cards": cards, "journey": journey(request, cards)})
 
 
 def start(request, slug):
@@ -161,7 +199,16 @@ def result(request, play_id):
     p = get_object_or_404(Play.objects.select_related("scenario", "ending"), pk=play_id)
     if not is_owner(request, p):
         raise Http404
-    return render(request, "sim/result.html", {"play": p, "sc": p.scenario, "steps": p.steps.all()})
+    plays = Play.objects.filter(scenario=p.scenario)
+    total = plays.count()
+    same = plays.filter(ending=p.ending).count()
+    cards = scenario_cards(request)
+    return render(request, "sim/result.html", {
+        "play": p, "sc": p.scenario, "steps": p.steps.all(),
+        "same": {"n": total, "pct": pct(same, total)},
+        "next": next_scenario(cards, exclude=p.scenario_id),
+        "post_done": TestAttempt.objects.filter(owner_filter(request), phase=TestAttempt.POST).exists(),
+    })
 
 
 def explain(request, slug):
@@ -170,7 +217,19 @@ def explain(request, slug):
 
 
 def help_page(request):
-    return render(request, "sim/help.html", {"contacts": CONTACTS})
+    return render(request, "sim/help.html", {"contacts": CONTACTS, "links": OFFICIAL_LINKS})
+
+
+def about(request):
+    return render(request, "sim/about.html", {"scenarios": published()})
+
+
+def terms(request):
+    return render(request, "sim/terms.html")
+
+
+def privacy(request):
+    return render(request, "sim/privacy.html")
 
 
 def pct(n, total):

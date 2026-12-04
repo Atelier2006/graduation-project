@@ -5,7 +5,7 @@
 
 次のものを、Django 版から html/ にうつす（Django 版がもと。html/ のこの部分は直接直さない）。
   - 仮想環境のエンジン・シナリオ・画面の CSS・写真・Bootstrap（sim/static/sim/）
-  - シナリオの説明（sim/migrations/data/scenarios_*.json）と、テストの10問（quiz/migrations/0002_seed_questions.py と、それを直した 0003 から先）→ html/js/data.js
+  - シナリオの説明（sim/migrations/data/scenarios_*.json）と、テストの10問（quiz/migrations/0002_seed_questions.py と、それを直した 0003 から先の ORDER・NEW や CHANGES）→ html/js/data.js
 html/index.html と html/js/app.js（HTML版の画面）は手で書いたもので、ここでは変えない。
 Django を入れていなくても動く（Python だけで動く）。
 """
@@ -46,10 +46,12 @@ def data_js():
     scenarios = json.loads(sorted((ROOT / "sim" / "migrations" / "data").glob("scenarios_*.json"))[-1].read_text(encoding="utf-8"))
     scenes = {s["slug"]: {k: s[k] for k in ("number", "title", "scene_title", "summary", "photo")} for s in scenarios}
     raw = consts(ROOT / "quiz" / "migrations" / "0002_seed_questions.py")["QUESTIONS"]
-    for path in sorted((ROOT / "quiz" / "migrations").glob("0*.py"))[2:]:  # 0003 から先：1問ずつ直したもの
+    for path in sorted((ROOT / "quiz" / "migrations").glob("0*.py"))[2:]:  # 0003 から先：直したもの
         c = consts(path)
         if "ORDER" in c and "NEW" in c:
             raw[c["ORDER"] - 1] = c["NEW"]
+        for order, values in c.get("CHANGES", {}).items():  # 何問かをまとめて直したもの
+            raw[order - 1] = values
     questions = [{"id": f"q{i}", "text": text, "explanation": exp,
                   "choices": [{"id": f"q{i}c{j}", "text": c.lstrip("*"), "correct": c.startswith("*")} for j, c in enumerate(choices)]}
                  for i, (text, choices, exp) in enumerate(raw, start=1)]
