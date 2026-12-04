@@ -45,8 +45,9 @@ def mode(request):
 
 def start(request, slug):
     sc = get_object_or_404(published(), slug=slug)
-    talk = ai.status() if ai.has_talk(sc.slug) and ai.usable(request) else None
-    return render(request, "sim/start.html", {"sc": sc, "talk": talk})
+    if ai.has_talk(sc.slug) and ai.usable(request):
+        ai.status()  # 電話の場面の前に、AI のモデルを読み込み始める（1回目の返事が遅くならないように）
+    return render(request, "sim/start.html", {"sc": sc})
 
 
 def play(request, slug):

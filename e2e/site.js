@@ -120,7 +120,7 @@ async function answerAll(p, pick) {
   if (st.ready) {
     await start(t, 'support-scam'); await t.waitForSelector('.pc-fs', { timeout: 12000 });
     await t.click('.vm-phone [data-vm="unlock"]'); await t.click('.vm-phone [data-app="tel"]');
-    await act(t, 'type-number'); await act(t, 'call');
+    for (const d of '05038526417') await act(t, 'key-' + d); await act(t, 'call');
     await t.waitForSelector('.call-talk input:visible', { timeout: 10000 });
     await t.fill('.call-talk input', '本当にミハリ番の人ですか？'); await t.keyboard.press('Enter');
     await t.waitForSelector('.cl-in.talk:not(.typing)', { timeout: 30000 });

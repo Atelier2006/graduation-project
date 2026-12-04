@@ -32,9 +32,9 @@ def said(text):
 
 class CheckReplyTests(TestCase):
     def test_keeps_good_reply(self):
-        text, bad = ai.check_reply("お客様、急いでください。パソコンで rimotte.example を開いてください。")
+        text, bad = ai.check_reply("お客様、急いでください。パソコンで rimotte.com を開いてください。")
         self.assertEqual(bad, [])
-        self.assertIn("rimotte.example", text)
+        self.assertIn("rimotte.com", text)
 
     def test_cuts_to_two_sentences_and_cleans(self):
         text, bad = ai.check_reply("担当者：**大変です！**\n今すぐ対応が必要です。アプリを入れてください。ほかにも…")
@@ -45,10 +45,10 @@ class CheckReplyTests(TestCase):
         cases = {
             "お電話は０３－１２３４－５６７８までどうぞ。": "電話番号",
             "support-mihari.com を開いてください。": "アドレス",
-            "https://rimotte.com/dl を開いてください。": "アドレス",
+            "https://rimotte.net/dl を開いてください。": "アドレス",
             "はい、マイクロソフトの者です。": "本物の名前",
             "Windows Defender が反応しています。": "本物の名前",
-            "help@mihari.example までメールをください。": "メールアドレス",
+            "help@mihariban-sec.co.jp までメールをください。": "メールアドレス",
             "私はAIなので、お答えできません。": "役を外れた",
             "": "空",
         }
@@ -58,7 +58,8 @@ class CheckReplyTests(TestCase):
                 self.assertTrue(any(reason in b for b in bad), bad)
 
     def test_allows_small_numbers(self):
-        for text in ("サポート料金は5万円です。", "料金は 500000 円です。", "50,000円分のカードです。", "04:59 以内にお願いします。", "警察相談専用電話は #9110 です。"):
+        for text in ("サポート料金は5万円です。", "料金は 500000 円です。", "50,000円分のカードです。", "04:59 以内にお願いします。", "警察相談専用電話は #9110 です。",
+                     "こちらの番号は 050-3852-6417 です。", "折り返しは０５０－３８５２－６４１７へ。"):
             with self.subTest(text=text):
                 self.assertEqual(ai.check_reply(text)[1], [])
 
@@ -80,6 +81,7 @@ class SceneTests(TestCase):
         js = JS.read_text(encoding="utf-8")
         for (slug, scene_id), sc in ai.SCENES.items():
             self.assertEqual(slug, "support-scam")
+            self.assertIn(f"const TEL = '{ai.TEL}';", js)  # AI が言ってよい番号は、警告画面の番号と同じ
             self.assertRegex(js, rf"\n      {re.escape(scene_id)}: \{{[^\n]*\n[^\n]*talk: true")
             for role, lines in sc.script:
                 for line in lines:
@@ -93,8 +95,9 @@ class SceneTests(TestCase):
         sc = ai.scene("support-scam", "call1")
         msgs = ai.build_messages(sc, said("本当ですか？"))
         self.assertEqual(msgs[0]["role"], "system")
-        self.assertIn("rimotte.example", msgs[0]["content"])
-        self.assertIn("引き止めずに", msgs[0]["content"])
+        self.assertIn("rimotte.com", msgs[0]["content"])
+        self.assertIn("引き止める", msgs[0]["content"])
+        self.assertIn(ai.TEL, msgs[0]["content"])
         self.assertEqual([m["role"] for m in msgs[1:]], ["assistant", "user", "assistant", "user"])
         self.assertEqual(msgs[-1]["content"], "本当ですか？")
 
@@ -112,10 +115,10 @@ class ApiTalkTests(TestCase):
         ai._slots = None
 
     def test_ai_reply(self):
-        with mock.patch.object(ai, "_call", chat_reply("お客様、今すぐ rimotte.example を開いてください。")) as m:
+        with mock.patch.object(ai, "_call", chat_reply("お客様、今すぐ rimotte.com を開いてください。")) as m:
             res = post(self.client, said("どうすればいいですか？"))
         self.assertEqual(res.status_code, 200)
-        self.assertEqual(res.json(), {"reply": "お客様、今すぐ rimotte.example を開いてください。", "source": "ai"})
+        self.assertEqual(res.json(), {"reply": "お客様、今すぐ rimotte.com を開いてください。", "source": "ai"})
 
     def test_sends_prompt_built_on_server(self):
         seen = {}
@@ -227,14 +230,14 @@ class StatusTests(TestCase):
         with mock.patch.object(ai, "_call", side_effect=urllib.error.URLError("refused")):
             self.assertFalse(self.status()["ready"])
 
-    def test_start_page_tells_about_ai(self):
+    def test_start_page_loads_model_without_telling(self):
         tags = {"models": [{"name": "gemma4:12b"}]}
-        with mock.patch.object(ai, "_call", return_value=tags), mock.patch.object(ai.threading, "Thread"):
+        with mock.patch.object(ai, "_call", return_value=tags), mock.patch.object(ai.threading, "Thread") as th:
             html = self.client.get(reverse("sim:start", args=["support-scam"])).content.decode()
-        self.assertIn("電話の相手と、自由に話せます", html)
-        self.assertIn("gemma4:12b", html)
-        html = self.client.get(reverse("sim:start", args=["phishing"])).content.decode()
-        self.assertNotIn("自由に話せます", html)
+        th.return_value.start.assert_called_once()  # 電話の場面の前に、モデルを読み込み始める
+        self.assertNotIn("gemma4", html)  # 相手が AI だとは書かない
+        with mock.patch.object(ai, "_call", side_effect=AssertionError("呼ばれてはいけない")):
+            self.client.get(reverse("sim:start", args=["phishing"]))
 
 
 TABLET = {"REMOTE_ADDR": "192.168.0.20"}  # 同じ Wi-Fi のタブレットなど、ほかの機械
@@ -266,15 +269,15 @@ class LocalOnlyTests(TestCase):
         self.assertEqual(res.status_code, 403)
         self.assertIn("Ollama を入れたPC", res.json()["error"])
         self.assertEqual(status, {"enabled": True, "ready": False, "local_only": True})
-        self.assertNotIn("自由に話せます", start)
+        self.assertIn("サポート詐欺", start)
         self.assertNotIn(reverse(URL), play)
 
     def test_same_pc_can_talk(self):
         tags = {"models": [{"name": "gemma4:12b"}]}
-        with mock.patch.object(ai, "_call", return_value=tags), mock.patch.object(ai.threading, "Thread"):
-            start = self.client.get(reverse("sim:start", args=["support-scam"])).content.decode()
+        with mock.patch.object(ai, "_call", return_value=tags), mock.patch.object(ai.threading, "Thread") as th:
+            self.client.get(reverse("sim:start", args=["support-scam"]))
+        th.return_value.start.assert_called_once()
         play = self.client.get(reverse("sim:play", args=["support-scam"])).content.decode()
-        self.assertIn("自由に話せます", start)
         self.assertIn(reverse(URL), play)
         with mock.patch.object(ai, "_call", chat_reply("お客様、急いでください。")):
             self.assertEqual(post(self.client, said("こんにちは"), REMOTE_ADDR="::1").status_code, 200)

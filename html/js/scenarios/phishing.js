@@ -3,7 +3,7 @@
   'use strict';
   const S = window.SagiSim;
   const L = S.logo; const I = S.ico;
-  const FAKE_HOST = 'hashire-unyu.redelivery-info.example';
+  const FAKE_HOST = 'hashire-unyu.redelivery-info.top';
   const SMS = '【ハシレ運輸】お客様宛にお荷物のお届けにあがりましたが不在の為持ち帰りました。';
 
   /* 偽のサイトの見た目は、フィッシング対策協議会が公開している「宅配業者をかたる偽サイト」の画面例に合わせた：
@@ -50,14 +50,14 @@
     },
 
     events: [{
-      at: 1800, run: (vm) => vm.notify({ app: 'sms', go: 'sms', head: '+81 80-XXXX-XXXX', body: `${SMS}保管期限は本日までです。下記よりご確認ください。` }),
+      at: 1800, run: (vm) => vm.notify({ app: 'sms', go: 'sms', head: '+81 80-4126-7395', body: `${SMS}保管期限は本日までです。下記よりご確認ください。` }),
     }],
 
     screens: Object.assign({
       sms: {
         dev: 'phone',
         html: `<div class="msg-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="msg-av"></span>
-            <span class="num clue" data-n="1" data-tip="だれから届いたSMSか、差出人を見てみよう">+81 80-XXXX-XXXX ${S.svg('<path d="M9.5 7l5 5-5 5"/>', { s: 10, w: 2.4 })}</span></div>
+            <span class="num clue" data-n="1" data-tip="だれから届いたSMSか、差出人を見てみよう">+81 80-4126-7395 ${S.svg('<path d="M9.5 7l5 5-5 5"/>', { s: 10, w: 2.4 })}</span></div>
           <div class="msg-body">
             <div class="msg-when"><b>テキストメッセージ・SMS</b><br>今日 9:41</div>
             <div class="bub-in">${SMS}<span class="clue" data-n="3" data-tip="期限を決めて、急がせていないかな？">保管期限は本日までです。</span>下記よりご確認ください。<br>
@@ -68,7 +68,6 @@
       },
       'fake-login': {
         dev: 'phone', url: `https://${FAKE_HOST}/login`,
-        urlNote: '<br>本物のハシレ運輸は <b>hashire-unyu.example</b> です。前に「hashire-unyu.」が付いていても、持ち主は別の人です。',
         html: S.mBrowser({
           host: FAKE_HOST, close: 'close-fake', clue: 'data-n="1" data-tip="下のアドレスを押すと、アドレスをくわしく確かめられるよ"',
           body: `<div class="fk">${fkHead}
@@ -77,17 +76,15 @@
                 <tbody><tr><td>4127-3390-5512</td><td>2026/11/18</td><td class="red">保管中</td></tr></tbody></table></div>
               <div class="fk-card"><h3>1件目：4127-3390-5512</h3>
                 <div class="fk-pink"><b>ご不在のため、お荷物を持ち帰りました</b>保管期限は本日までです。ログインのうえ、再配達の日時を指定してください。期限を過ぎたお荷物は、差出人へ返送されます。</div>
-                <label class="fk-f"><span>お客様ID（メールアドレス・電話番号）${req}</span><input readonly value="hashire@example.jp" aria-label="お客様ID（練習用の値）"></label>
-                <label class="fk-f"><span>パスワード${req}</span><input readonly type="password" value="renshu1234" aria-label="パスワード（練習用の値）"></label>
+                <label class="fk-f"><span>お客様ID（メールアドレス・電話番号）${req}</span><input readonly class="af" value="k.yamada0815@kumomail.jp"></label>
+                <label class="fk-f"><span>パスワード${req}</span><input readonly class="af" type="password" value="yamada0815"></label>
                 <button type="button" class="fk-btn" data-act="login">ログインして再配達を申し込む</button>
-                <button type="button" class="fk-link" data-act="account-help">パスワードをお忘れの方はこちら</button>
-                <p class="fk-note">※入力欄には練習用の値が入っています</p></div>
+                <button type="button" class="fk-link" data-act="account-help">パスワードをお忘れの方はこちら</button></div>
             </div>${fkFoot(true)}</div>`,
         }),
       },
       'fake-pay': {
         dev: 'phone', url: `https://${FAKE_HOST}/payment`,
-        urlNote: '<br>本物のハシレ運輸は <b>hashire-unyu.example</b> です。',
         html: S.mBrowser({
           host: FAKE_HOST, close: 'quit-pay',
           body: `<div class="fk">${fkHead}
@@ -95,11 +92,11 @@
               <h2 class="fk-ttl in">お支払い方法</h2>
               <p class="fk-lead">再配達のお申し込みには、手数料のお支払いが必要です。お支払いの確認後、お荷物を再配達いたします。</p>
               <p class="fk-fee">一回払い：<b class="clue" data-n="1" data-tip="本物の宅配業者は、再配達にお金を取るかな？">手数料 330円（税込）</b></p>
-              <label class="fk-f"><span>カード名義（ローマ字）${req}</span><input readonly value="TARO HASHIRE" aria-label="カード名義（練習用の値）"></label>
-              <label class="fk-f"><span>カード番号${req}</span><input readonly value="1234 5678 9012 3456" aria-label="カード番号（練習用の値）"></label>
+              <label class="fk-f"><span>カード名義（ローマ字）${req}</span><input readonly class="af" value="KEIKO YAMADA"></label>
+              <label class="fk-f"><span>カード番号${req}</span><input readonly class="af" value="4539 2817 6604 1932" inputmode="numeric"></label>
               ${cards}
-              <div class="fk-two"><label class="fk-f"><span>有効期限${req}</span><input readonly value="12 / 30" aria-label="有効期限（練習用の値）"></label>
-                <label class="fk-f clue" data-n="2" data-tip="カードの裏の番号まで聞かれていないかな？"><span>セキュリティコード${req}</span><span class="fk-cvc"><input readonly value="123" aria-label="セキュリティコード（練習用の値）"><i aria-hidden="true"></i></span></label></div>
+              <div class="fk-two"><label class="fk-f"><span>有効期限${req}</span><input readonly class="af" value="08 / 29"></label>
+                <label class="fk-f clue" data-n="2" data-tip="カードの裏の番号まで聞かれていないかな？"><span>セキュリティコード${req}</span><span class="fk-cvc"><input readonly value="418" inputmode="numeric"><i aria-hidden="true"></i></span></label></div>
               <button type="button" class="fk-btn" data-act="pay">確認して支払う</button>
               <button type="button" class="fk-link" data-act="quit-pay">キャンセルして戻る</button></div>
             </div>${fkFoot(false)}</div>`,
@@ -108,7 +105,7 @@
       /* 公式アプリ：宅配大手の公式アプリ（App Store のスクリーンショット）の、ホーム・My荷物・下のタブの作りに合わせた */
       'hs-app': {
         dev: 'phone', bar: { bg: '#fff', fg: '#111' },
-        html: `<div class="ha"><div class="ha-top"><span class="hs-logo">${L.hashire('#0a7d4f', '#fff', 24)}ハシレ運輸</span><span class="ha-user">体験用会員 さま</span></div>
+        html: `<div class="ha"><div class="ha-top"><span class="hs-logo">${L.hashire('#0a7d4f', '#fff', 24)}ハシレ運輸</span><span class="ha-user">山田 恵子 さま</span></div>
           <div class="ha-body">
             <button type="button" class="ha-alert clue good" data-n="2" data-doc="notice">${I.warn}<span><b>当社をかたる不審なSMSにご注意ください</b>当社はSMSで不在のお知らせを送ることはありません。</span>${I.fwd}</button>
             <div class="ha-h">受け取る</div>
@@ -118,19 +115,18 @@
             <div class="ha-sub">お届け予定の荷物</div>
             <div class="ha-empty clue good" data-n="1"><b>現在、お届け予定のお荷物はありません</b><span>不在のお知らせもありません</span></div>
             <div class="ha-sub">直近の受け取り済みの荷物</div>
-            <div class="ha-card"><b class="no">1234-5678-9012</b><div class="ha-row"><span class="st">配達<br>完了</span><div><span class="kind">宅配便</span><p>ポチッと通販さまより</p><small>11月10日　自宅（対面）</small></div>${I.fwd}</div><div class="ha-prog"><i></i></div></div>
+            <div class="ha-card"><b class="no">4418-2093-7716</b><div class="ha-row"><span class="st">配達<br>完了</span><div><span class="kind">宅配便</span><p>ポチッと通販さまより</p><small>11月10日　自宅（対面）</small></div>${I.fwd}</div><div class="ha-prog"><i></i></div></div>
             <div class="ha-card"><b class="no">5521-0087-3346</b><div class="ha-row"><span class="st">配達<br>完了</span><div><span class="kind">宅配便</span><p>ふるさとカゴさまより</p><small>10月28日　宅配ボックス</small></div>${I.fwd}</div><div class="ha-prog"><i></i></div></div>
           </div>
           <nav class="ha-tab"><span class="on">${G.home}ホーム</span><span>${G.list}My荷物</span><button type="button" data-web="web/account/ship/">${G.gear}受け取り設定</button><button type="button" data-doc="notice">${G.grid}お知らせ<i class="dot"></i></button></nav></div>`,
       },
       newtab: {
-        dev: 'pc', url: 'https://www.sagashimo.example/', title: '新しいタブ',
+        dev: 'pc', url: 'https://www.sagashimo.co.jp/', title: '新しいタブ',
         html: vm => S.web.searchPage(vm, ''),
       },
       /* 公式サイト：宅配大手の「個人のお客さま」のトップページ（重要なお知らせ・荷物のお問い合わせの帯・送る／受け取るの2列）に合わせた */
       'hs-site': {
-        dev: 'pc', url: 'https://www.hashire-unyu.example/', title: 'ハシレ運輸｜個人のお客さま', fav: L.hashire('#0a7d4f', '#fff', 16),
-        urlNote: '<br>ハシレ運輸の公式のアドレスです。',
+        dev: 'pc', url: 'https://www.hashire-unyu.co.jp/', title: 'ハシレ運輸｜個人のお客さま', fav: L.hashire('#0a7d4f', '#fff', 16),
         html: `<div class="hy"><div class="hy-util"><span class="on">個人のお客さま</span><button type="button" data-doc="business">法人のお客さま</button><span>企業情報</span><span class="r">サイトマップ</span><span class="lang"><b>JP</b><span>EN</span><span>CN</span></span></div>
           <header class="hy-head"><span class="hy-logo">${L.hashire('#0a7d4f', '#fff', 46)}<b>ハシレ運輸</b></span><span class="hy-catch">その荷物を、まっすぐ届ける。</span>
             <nav><button type="button" data-web="web/tracking/ship/">送る</button><button type="button" data-doc="delivery">受け取る</button><button type="button" data-web="web/results/ship/">サービス</button><button type="button" data-doc="faq">よくあるご質問</button><span>お問い合わせ</span></nav>
@@ -141,7 +137,7 @@
             <li><i class="tri"></i>年末年始の営業とお届けについて（2026年11月1日）</li>
             <li><i class="tri"></i>受け取り場所の指定サービスを始めました（2026年10月20日）</li></ul>
             <span class="hy-open"><i>+</i>すべて開く</span></section>
-          <section class="hy-track"><div><form data-tracking><label for="ship-number">荷物のお問い合わせ</label><span class="hy-in"><input id="ship-number" name="number" placeholder="伝票番号を入力（練習用 1234-5678-9012）" inputmode="numeric" maxlength="14" required>${I.search}</span><button>問い合わせる</button><u>2件以上のお問い合わせ</u></form><p role="status"></p></div></section>
+          <section class="hy-track"><div><form data-tracking><label for="ship-number">荷物のお問い合わせ</label><span class="hy-in"><input id="ship-number" name="number" placeholder="伝票番号を入力（ハイフンなし12桁）" inputmode="numeric" maxlength="14" required>${I.search}</span><button>問い合わせる</button><u>2件以上のお問い合わせ</u></form><p role="status"></p></div></section>
           <section class="hy-two"><div><h3>荷物を送る<button type="button" data-web="web/results/ship/"><i class="tri"></i>送る詳細へ</button></h3>
               <div class="hy-btns"><span>${G.phone}宅配便をスマホで送る</span><span>${G.pc}集荷依頼</span></div>
               <ul class="hy-links"><li>${G.yen}<u>発送料金を調べる</u></li><li>${G.store}<u>持ち込み店舗を探す</u></li><li>${G.pack}<u>荷物の送り方を調べる</u></li><li>${G.pack}<u>梱包材を注文する</u></li></ul></div>
@@ -157,8 +153,8 @@
     })),
 
     actions: {
-      'training-menu': { run: vm => vm.info('phone','ページの確認','<button data-vm="url">アドレスを確かめる</button> ／ <button data-web="web/home/search/">検索を開く</button>') },
-      'account-help': { run: vm => vm.info('phone','体験用のログイン情報','この画面には練習用の値が入っています。会員情報は公式アプリのマイページで確認できます。') },
+      'training-menu': { run: vm => vm.info('phone','メニュー','ご利用ガイド<br>よくあるご質問<br>お問い合わせ<br>ログイン') },
+      'account-help': { run: vm => vm.info('phone','パスワードの再設定','ただいまアクセスが集中しています。しばらくたってから、もう一度お試しください。') },
       'tap-link': { kind: 'decide', label: 'SMSのリンクを押した', run: (vm) => vm.go('phone', 'fake-login') },
       report: { kind: 'decide', label: '迷惑メッセージとして報告した', run: (vm) => vm.end('ok') },
       delete: { kind: 'decide', label: 'SMSを削除した', run: (vm) => vm.end('ok') },
@@ -188,7 +184,7 @@
 
     explain: {
       points: [
-        { screen: 'sms', items: ['宅配業者からのSMSなのに、差出人が個人の携帯電話の番号', 'リンクの登録ドメインは <b>redelivery-info.example</b>。公式は hashire-unyu.example', '「本日まで」と期限で急がせる'] },
+        { screen: 'sms', items: ['宅配業者からのSMSなのに、差出人が個人の携帯電話の番号', 'リンクの登録ドメインは <b>redelivery-info.top</b>。公式は hashire-unyu.co.jp', '「本日まで」と期限で急がせる'] },
         { screen: 'fake-login', items: ['アドレスの登録ドメインが公式と違う。前に「hashire-unyu.」が付いていてまぎらわしい。見た目は本物のサイトとそっくり', '会社名の字が違う（「社」→「杜」）。年も古いまま'] },
         { screen: 'fake-pay', items: ['宅配業者は、再配達にお金を取らない', 'カードの裏のセキュリティコードまで入れさせる'] },
       ],
@@ -196,7 +192,7 @@
         { screen: 'hs-app', items: ['公式アプリで確かめると、届く予定の荷物はない', '公式のお知らせで、SMSで不在の連絡はしないと分かる'] },
         { screen: 'hs-site', items: ['パソコンのブックマークから開いた公式サイトにも、同じ注意が出ている'] },
       ],
-      prevent: ['SMSやメールのリンクは押さない', '公式アプリや、前に登録したブックマークから確かめる', 'アドレスの登録ドメインを見る（hashire-unyu.example と redelivery-info.example は、持ち主が別）', '迷ったら、家族や周りの人に相談する'],
+      prevent: ['SMSやメールのリンクは押さない', '公式アプリや、前に登録したブックマークから確かめる', 'アドレスの登録ドメインを見る（hashire-unyu.co.jp と redelivery-info.top は、持ち主が別）', '迷ったら、家族や周りの人に相談する'],
       ifScammed: ['パスワードを入れてしまったら、すぐにパスワードを変える（同じパスワードを使っているほかのサービスも）', 'カード番号を入れてしまったら、カードの裏の電話番号でカード会社に連絡し、カードを止める', '警察相談専用電話（#9110）に相談する。SMSの画面は、相談のときのために残しておく'],
     },
   });

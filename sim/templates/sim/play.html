@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% load static %}
-{% block title %}練習中：{{ sc.number }} {{ sc.title }}｜詐欺シミュ{% endblock %}
+{% block title %}{{ sc.number }} {{ sc.title }}｜詐欺シミュ{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'sim/css/devices.css' %}"><link rel="stylesheet" href="{% static 'sim/css/vm.css' %}"><link rel="stylesheet" href="{% static 'sim/css/web.css' %}"><link rel="stylesheet" href="{% static 'sim/css/sites.css' %}">{% endblock %}
 {% block body_class %}playing{% endblock %}
 {% block content %}<noscript><div class="wrap"><div class="notice">体験には JavaScript が必要です。ブラウザの設定で JavaScript を有効にしてください。</div></div></noscript>{% endblock %}

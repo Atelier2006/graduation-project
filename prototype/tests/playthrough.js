@@ -67,7 +67,7 @@ async function finish(p, expect) {
   // ③ だまされる道（電話 → 遠隔操作 → 電子マネー）
   await start(p, 'support-scam'); await act(p, 'tap-ad'); await wait(p, 300);
   await p.screenshot({ path: `${OUT}/p3-warning.png` });
-  await p.click('.vm-phone [data-vm="unlock"]'); await p.click('.vm-phone [data-app="tel"]'); await act(p, 'type-number'); await p.screenshot({ path: `${OUT}/p3-dialer.png` }); await act(p, 'call');
+  await p.click('.vm-phone [data-vm="unlock"]'); await p.click('.vm-phone [data-app="tel"]'); for (const d of '05038526417') await act(p, 'key-' + d); await p.screenshot({ path: `${OUT}/p3-dialer.png` }); await act(p, 'call');
   await wait(p, 6200); await p.screenshot({ path: `${OUT}/p3-call1.png` });
   await act(p, 'obey'); await wait(p, 300); await p.screenshot({ path: `${OUT}/p3-remote.png` });
   await act(p, 'allow'); await wait(p, 2200); await wait(p, 4600);

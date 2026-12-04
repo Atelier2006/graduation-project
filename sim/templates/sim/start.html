@@ -7,15 +7,11 @@
     <ul class="list-dot"><li>パソコンやタブレットでは、仮想パソコンと仮想スマホが並んで出ます。スマホでは、下のボタンで切り替えます。</li>
     <li>スマホの下の白い線を押すと、ホーム画面に戻ります。</li>
     <li>迷ったら上の「ヒント」で、見るとよい場所が光ります。いつでも「やめる」でやめられます。</li></ul></section>
-  {% if talk.ready %}<section class="panel talk-info"><h2 class="h5 fw-bold">電話の相手と、自由に話せます</h2>
-    <p class="mb-2">警告の番号に電話すると、相手（詐欺師の役）と文字で話せます。相手のセリフは、このパソコンの中で動く AI（<span translate="no">{{ talk.model }}</span>）が作ります。インターネットには送りません。</p>
-    <ul class="list-dot mb-0"><li>本当の名前・住所・電話番号・カード番号は書かないでください。</li>
-    <li>話した中身は保存しません。電話を切るときや、言われたとおりにするときは、画面のボタンを押します。</li></ul></section>{% endif %}
   <section class="panel"><h2 class="h5 fw-bold">音</h2><p class="mb-2">警告音などを出すかどうかを選んでください。</p>
     <div class="sound" role="radiogroup" aria-label="音">
       <label><input type="radio" name="sound" value="off" checked>音を出さない</label>
       <label><input type="radio" name="sound" value="on">音を出す</label></div></section>
-  <div class="notice"><b>これは練習用です。</b>出てくる会社・サイト・電話番号はすべて架空で、本物の情報は入力しません。体験した行動の記録（どこを調べ、何を選んだか）だけを保存します。{% if not user.is_authenticated %}ログインすると、記録をマイページに残せます。{% endif %}</div>
+  {% if not user.is_authenticated %}<div class="notice">ログインすると、体験の結果をマイページに残せます。</div>{% endif %}
   <div class="btn-row"><button type="button" class="btn btn-main btn-lg" id="start" data-href="{% url 'sim:play' sc.slug %}">はじめる</button><a class="btn btn-sub" href="{% url 'sim:mode' %}">ほかの詐欺を選ぶ</a></div></div>
 {% endblock %}
 {% block extra_js %}<script src="{% static 'sim/js/engine.js' %}"></script><script>SagiSim.page.start();</script>{% endblock %}

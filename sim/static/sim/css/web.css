@@ -19,10 +19,15 @@
 .vw-results .vw-search button { align-self:stretch; border-radius:0; background:#1a5fd6; color:#fff; padding:0 20px; font-size:15px; }
 .vw-results .vw-search button:hover { background:#154fb4; }
 .vw-top .vw-logo { font-size:26px; }
-.vw-shortcuts, .vw-suggest, .vw-previous { display:flex; justify-content:center; flex-wrap:wrap; align-items:center; gap:8px; margin:18px auto 0; }
-.vw-shortcuts button, .vw-suggest button, .vw-previous button { padding:7px 12px; border-radius:4px; font-size:13px; background:#f5f6f8; }
-.vw-shortcuts button:hover, .vw-suggest button:hover { background:#e9edf0; }
-.vw-suggest { font-size:12px; color:#59616a; }
+.vw-shortcuts { display:flex; justify-content:center; flex-wrap:wrap; align-items:center; gap:8px; margin:18px auto 0; }
+.vw-shortcuts button { padding:7px 12px; border-radius:4px; font-size:13px; background:#f5f6f8; }
+.vw-shortcuts button:hover { background:#e9edf0; }
+/* 検索サイトのトップの「急上昇ワード」：番号つきの細い一覧 */
+.vw-suggest { max-width:420px; margin:22px auto 0; text-align:left; counter-reset:tr; }
+.vw-suggest h4 { margin:0 0 4px; font-size:13px; font-weight:700; color:#202124; }
+.vw-suggest button { display:flex; align-items:center; gap:10px; width:100%; padding:8px 2px; border-bottom:1px solid #ebedf0; font-size:14px; color:#1a0dab; text-align:left; background:none; }
+.vw-suggest button::before { counter-increment:tr; content:counter(tr); width:16px; flex:none; color:#70757a; font-size:12px; font-weight:700; text-align:center; }
+.vw-suggest button:hover { text-decoration:underline; }
 .vw-tabs { display:flex; gap:22px; padding:0 24px 0 150px; border-bottom:1px solid #dadce0; }
 .vw-tabs span { padding:8px 2px; color:#5f6368; font-size:14px; }
 .vw-tabs button { padding:8px 4px; color:#4d5156; font-size:14px; border-bottom:3px solid transparent; }
@@ -61,6 +66,12 @@
 .vw-account .vw-primary,.vw-article .vw-primary { display:block; background:#235548; color:white; border-radius:5px; padding:10px 16px; margin:14px 0; }
 .vw-secondary { display:block; margin-top:20px; text-decoration:underline; }
 .vw-profile { padding:12px 16px; border:1px solid #dce0dd; border-radius:5px; }
+.vw-login label { display:block; margin:10px 0; font-weight:700; font-size:13px; }
+.vw-login input { display:block; width:100%; margin-top:4px; padding:9px 10px; border:1px solid #c8ccd0; border-radius:4px; font:inherit; font-weight:400; }
+/* ブラウザの自動入力で入った欄の色 */
+/* ブラウザが自動で入力した欄の色：パソコン（Chrome系）は薄い青、スマホ（Safari）は薄い黄色 */
+.vm-pc input.af { background-color:#e8f0fe !important; }
+.vm-phone input.af { background-color:#fbfcd9 !important; }
 .vw-photo { width:min(100%,360px); max-height:210px; object-fit:cover; }
 .vw-article input { display:block; padding:7px 10px; border:1px solid #777; border-radius:4px; }
 .vw-find { position:absolute; z-index:38; right:8px; top:76px; display:flex; align-items:center; gap:4px; background:white; border:1px solid #b5bdc7; border-radius:8px; padding:7px; box-shadow:0 3px 12px #0002; color:#202124; font:13px/1.35 var(--web); }

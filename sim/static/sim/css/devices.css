@@ -125,7 +125,6 @@
 .call-head { text-align: center; padding: 8px 0 12px; }
 .call-head .num { font: 400 30px/1.2 var(--ios); letter-spacing: .5px; }
 .call-head .st { font: 400 16px var(--ios); color: rgba(255,255,255,.65); margin-top: 4px; }
-.call-cap { font: 500 11px var(--ios); color: rgba(255,255,255,.45); text-align: center; letter-spacing: .04em; margin-bottom: 6px; }
 .call-log { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding: 0 14px 4px; display: flex; flex-direction: column; gap: 8px; }
 .call-log::-webkit-scrollbar { display: none; }
 .cl-in, .cl-out { max-width: 86%; padding: 9px 12px; border-radius: 16px; font: 400 15px/1.45 var(--ios); overflow-wrap: anywhere; }
@@ -134,8 +133,6 @@
 .call-choices { flex: none; padding: 10px 14px 4px; display: grid; gap: 8px; }
 /* 相手と自由に話す欄（Django 版で AI が使えるときだけ出る）：メッセージアプリの入力欄の形 */
 .call-talk { flex: none; padding: 10px 14px 0; border-top: 1px solid rgba(255,255,255,.1); margin-top: 6px; }
-.ct-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 2px 6px; font: 600 13px var(--ios); color: rgba(255,255,255,.82); }
-.ct-label small { font: 400 11px var(--ios); color: rgba(255,255,255,.55); }
 .ct-row { display: flex; gap: 8px; align-items: center; }
 .ct-row input { flex: 1; min-width: 0; height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.08); color: #fff; padding: 0 14px; font: 400 16px var(--ios); }
 .ct-row input::placeholder { color: rgba(255,255,255,.45); }
@@ -163,13 +160,17 @@
 .dial { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px 0 0; background: #fff; font-family: var(--ios); }
 .dial-num { height: 46px; font: 400 32px var(--ios); letter-spacing: 1px; color: #000; }
 .dial-help { min-height: 24px; margin-bottom: 8px; }
-.dial-help button { color: #007aff; font: 400 14px var(--ios); }
+.dial-help span { color: #007aff; font: 400 15px var(--ios); }
 .dial-pad { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px 24px; }
-.dial-pad span { width: 76px; height: 76px; border-radius: 50%; background: #e5e5ea; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #000; }
-.dial-pad span b { font: 400 32px/1 var(--ios); }
-.dial-pad span small { font: 600 9px var(--ios); letter-spacing: 1.5px; margin-top: 1px; }
-.dial-call { margin-top: 14px; width: 76px; height: 76px; border-radius: 50%; background: #34c759; display: flex; align-items: center; justify-content: center; color: #fff; }
-.dial-call.off { opacity: .45; }
+.dial-pad button { width: 76px; height: 76px; border-radius: 50%; background: #e5e5ea; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #000; }
+.dial-pad button b { font: 400 32px/1 var(--ios); }
+.dial-pad button small { font: 600 9px var(--ios); letter-spacing: 1.5px; margin-top: 1px; }
+.dial-pad button:active { background: #c7c7cc; }
+.dial-num { max-width: 100%; overflow: hidden; white-space: nowrap; }
+.dial-row { display: grid; grid-template-columns: repeat(3, 76px); gap: 24px; margin-top: 14px; align-items: center; justify-items: center; }
+.dial-call { width: 76px; height: 76px; border-radius: 50%; background: #34c759; display: flex; align-items: center; justify-content: center; color: #fff; }
+.dial-call:active { background: #2aa94a; }
+.dial-del { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; color: #8e8e93; }
 .dial-tabs { margin-top: auto; width: 100%; display: flex; justify-content: space-around; padding: 8px 0 0; border-top: .5px solid #c6c6c8; font: 400 10px var(--ios); color: #8e8e93; }
 .dial-tabs .on { color: #007aff; }
 

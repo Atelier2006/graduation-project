@@ -79,7 +79,7 @@
       <div class="image"><img src="img/desk.jpg" width="1200" height="800" alt="机の上でパソコンとスマートフォンを使う人"></div>
       </section><div class="wrap home-sections">
       <section><h2 class="section-title">どの場面を体験しますか？</h2>${scenarioCards()}</section>
-      <aside class="notice"><b>体験の前に</b>検索欄に好きな言葉を入力できます。サイトへのログインは体験用会員を選ぶだけです。だまされた場合は、その後に何が起きるかも体験できます。最後に、自分が選んだ行動と見抜くポイントを確認しましょう。</aside></div>`;
+      <aside class="notice"><b>体験の前に</b>検索欄には好きな言葉を入力できます。だまされた場合は、その後に何が起きるかも体験できます。最後に、自分が選んだ行動と見抜くポイントを確認しましょう。</aside></div>`;
   }
 
   function renderMode() {
@@ -101,7 +101,6 @@
         <div class="sound" role="radiogroup" aria-label="音">
           <label><input type="radio" name="sound" value="off" ${sound !== 'on' ? 'checked' : ''}>音を出さない</label>
           <label><input type="radio" name="sound" value="on" ${sound === 'on' ? 'checked' : ''}>音を出す</label></div></section>
-      <div class="notice"><b>これは練習用です。</b>出てくる会社・サイト・電話番号はすべて架空で、本物の情報は入力しません。</div>
       <div class="btn-row"><button type="button" class="btn btn-main btn-lg" id="start">はじめる</button><a class="btn btn-sub" href="#/mode">ほかの詐欺を選ぶ</a></div></div>`;
     document.getElementById('start').addEventListener('click', () => {
       const v = (page.querySelector('input[name=sound]:checked') || {}).value || 'off';
@@ -113,7 +112,7 @@
 
   /* ===== 仮想環境 ===== */
   function play(sc) {
-    document.title = `練習中：${sc.no} ${sc.title}｜詐欺シミュ`;
+    document.title = `${sc.no} ${sc.title}｜詐欺シミュ`;
     document.body.classList.add('playing');
     page.innerHTML = '';
     vm = new S.VM(vmRoot, sc, {

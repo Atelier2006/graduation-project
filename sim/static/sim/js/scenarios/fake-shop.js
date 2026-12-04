@@ -3,7 +3,7 @@
   'use strict';
   const S = window.SagiSim;
   const L = S.logo; const I = S.ico;
-  const SHOP = 'kutsuyasu-market.example';
+  const SHOP = 'kutsuyasu-market.shop';
   const ITEM = '定番キャンバススニーカー ローカット（男女兼用）';
 
   /* 検索結果：国内の大手検索サイトの検索結果ページ（四角い検索窓と青い検索ボタン、タブ、件数、ファビコン付きの1件、フッター） */
@@ -72,25 +72,25 @@
 
     screens: Object.assign({
       search1: {
-        dev: 'pc', url: 'https://www.sagashimo.example/search?q=人気スニーカー+激安', title: '人気スニーカー 激安 - サガシモ', favColor: '#4285f4',
+        dev: 'pc', url: 'https://www.sagashimo.co.jp/search?q=人気スニーカー+激安', title: '人気スニーカー 激安 - サガシモ', favColor: '#4285f4',
         html: serp('人気スニーカー 激安', 3, `
           <article class="vw-hit">${src('KUTSU-YASU MARKET', `https://${SHOP} › sale`, fc.market)}
             <h3 class="clue" data-n="1" data-tip="「公式」「最大70%OFF」…ほかの店とくらべて安すぎないかな？"><button type="button" data-act="open-shop">【公式】人気スニーカーが最大70%OFF｜KUTSU-YASU MARKET</button></h3>
             <p>人気ブランドのスニーカーが今だけ最大70%OFF！全品送料無料・即日発送。在庫限りの閉店セールを開催中…</p></article>
-          <article class="vw-hit">${src('ポチッと通販', 'https://www.pochitto.example › shoes', fc.shop)}
+          <article class="vw-hit">${src('ポチッと通販', 'https://www.pochitto.co.jp › shoes', fc.shop)}
             <h3><button type="button" data-act="open-pochitto">スニーカー 人気ランキング｜ポチッと通販</button></h3>
             <p>メンズ・レディースの人気スニーカーを毎日更新。レビュー 4.5以上の商品だけを集めました…</p></article>
-          <article class="vw-hit clue good" data-n="2">${src('そよかぜ市', 'https://www.city.soyokaze.example › kurashi › shohi', fc.city)}
+          <article class="vw-hit clue good" data-n="2">${src('そよかぜ市', 'https://www.city.soyokaze.lg.jp › kurashi › shohi', fc.city)}
             <h3><button type="button" data-act="open-city">偽の通販サイトにご注意ください｜そよかぜ市</button></h3>
             <p>極端に安い値段、銀行振込だけの支払い、会社の住所や電話番号がない、などに当てはまるサイトは…</p></article>`),
       },
       'search-home': {
-        dev: 'pc', url: 'https://www.sagashimo.example/', title: 'サガシモ', favColor: '#4285f4',
+        dev: 'pc', url: 'https://www.sagashimo.co.jp/', title: 'サガシモ', favColor: '#4285f4',
         html: vm => S.web.searchPage(vm,''),
       },
       /* 市の注意喚起：都の消費生活のサイト（左上のロゴと右上の小さなリンク・検索、紺のメニューと青い説明の札、パンくず、見出しの帯、右の相談窓口） */
       city: {
-        dev: 'pc', url: 'https://www.city.soyokaze.example/kurashi/shohi/1004321.html', title: '偽の通販サイトにご注意ください｜そよかぜ市', favColor: '#2f6f4f',
+        dev: 'pc', url: 'https://www.city.soyokaze.lg.jp/kurashi/shohi/1004321.html', title: '偽の通販サイトにご注意ください｜そよかぜ市', favColor: '#2f6f4f',
         html: `<div class="city"><div class="city-in"><div class="city-head"><span class="city-logo"><i></i><span><b>そよかぜ市</b><small>くらしの安全・消費生活の情報</small></span></span>
             <div class="city-tools"><nav><u>音声読み上げ</u><u>文字サイズ・色合い変更</u><u>Language</u><button type="button" data-web="web/results/city/">サイトマップ</button></nav>${S.web.form('', 'city')}</div></div></div>
           <div class="city-gnav"><div class="city-in"><button type="button" class="home" data-web="web/results/city/">${S.svg('<path d="M4 11l8-6.5 8 6.5"/><path d="M6 10v9.5h12V10"/>', { s: 20, w: 2 })}トップ</button>
@@ -102,12 +102,12 @@
               <li>ほかの店とくらべて、値段が極端に安い</li><li>支払い方法が銀行振込（前払い）だけ。振込先が個人の名前の口座</li>
               <li>「特定商取引法に基づく表記」に、住所・電話番号がない、またはおかしい</li><li>日本語が少し不自然。残り時間などで急がせる</li></ol></div>
             <p>あてはまるときは買わずに、店の名前で検索して評判を確かめましょう。困ったときは、消費者ホットライン（188）に相談してください。</p>
-            <div class="city-contact"><b>このページに関するお問い合わせ</b>そよかぜ市 消費生活センター　電話：0XX-XXX-XXXX（平日 9:00〜16:00）</div></div>
+            <div class="city-contact"><b>このページに関するお問い合わせ</b>そよかぜ市 消費生活センター　電話：0478-52-3196（平日 9:00〜16:00）</div></div>
             <aside class="city-side"><div class="tel"><b>消費生活の相談</b><span>消費者ホットライン</span><strong>188</strong><small>いやや！と覚えてください</small></div>
               <h4>関連情報</h4><ul><li><button type="button" data-doc="scams">相談が多い通販サイトの一覧</button></li><li><button type="button" data-doc="alert">偽のセキュリティ警告に注意</button></li><li><span>定期購入のトラブル</span></li></ul></aside></div></div></div>`,
       },
       pochitto: {
-        dev: 'pc', url: 'https://www.pochitto.example/search?q=スニーカー', title: '【楽しくお買い物】スニーカーの通販｜ポチッと通販', favColor: '#f08300',
+        dev: 'pc', url: 'https://www.pochitto.co.jp/search?q=スニーカー', title: '【楽しくお買い物】スニーカーの通販｜ポチッと通販', favColor: '#f08300',
         html: `<div class="pt"><div class="pt-util"><span>はじめての方へ</span><span>ヘルプ</span><span>ポイント</span><span class="r">${S.web.accountBtn('shop')}</span></div>
           <div class="pt-head"><span class="pt-mark">ポチッと<i>通販</i></span>${S.web.form('スニーカー', 'shop')}<span class="pt-ic">${I.heart}お気に入り</span><span class="pt-ic">${I.bag}買い物かご</span></div>
           <div class="pt-cats"><button data-web="web/results/shop/">すべて</button><button data-web="web/results/shop/メンズ">メンズ</button><button data-web="web/results/shop/レディース">レディース</button><button data-web="web/results/shop/キッズ">キッズ</button><button data-go="pc:pochitto" class="on">ランキング</button></div>
@@ -122,7 +122,6 @@
       },
       shop: {
         dev: 'pc', url: `https://${SHOP}/products/canvas-low-red`, title: '【閉店セール】KUTSU-YASU MARKET', fav: kyFav,
-        urlNote: '<br>はじめて見るお店のアドレスです。アドレスだけでは安全かどうか分からないので、会社の情報や評判も確かめましょう。',
         onEnter: (vm) => { vm.flags.shopSeen = true; },
         html: vm => `<div class="ky">${kyHead(vm, true)}<div class="ky-crumb"><u>靴（シューズ・スニーカー等）の激安通販 KUTSU-YASU MARKET ホーム</u> ＞ <u>スニーカー</u> ＞ <u>ローカットスニーカー</u> ＞ <b>${ITEM}</b></div>
           <div class="ky-prod"><div class="ky-thumbs">${['red','navy','shelf'].map(key=>`<button data-shoe="photo" data-value="${key}" aria-label="${key==='shelf'?'売り場':colors[key][0]}の写真" aria-pressed="${(vm.flags.shoePhoto || colorOf(vm))===key}"><img src="${S.IMG}sneaker-${key}.jpg" alt=""></button>`).join('')}</div>
@@ -145,7 +144,7 @@
             <tr><th>販売業者</th><td>クツヤス商事株式会社</td></tr>
             <tr><th>所在地</th><td><span class="clue" data-n="1" data-tip="住所は、番地まで書いてあるかな？">東京都中央区銀座1丁目</span></td></tr>
             <tr><th>電話番号</th><td><span class="clue" data-n="2" data-tip="電話番号は書いてあるかな？">お問い合わせはメールのみ受け付けております</span></td></tr>
-            <tr><th>メールアドレス</th><td><span class="clue" data-n="3" data-tip="会社のメールアドレスかな？">kutsuyasu.shop2026@freemail.example</span></td></tr>
+            <tr><th>メールアドレス</th><td><span class="clue" data-n="3" data-tip="会社のメールアドレスかな？">kutsuyasu.shop2026@kumomail.jp</span></td></tr>
             <tr><th>販売価格</th><td>各商品ページに記載しております（消費税込み）</td></tr>
             <tr><th>お支払い方法</th><td><span class="clue" data-n="4" data-tip="支払い方法は何が選べるかな？">銀行振込のみ（前払い）</span></td></tr>
             <tr><th>商品の引渡し時期</th><td>ご入金の確認後、3〜5営業日以内に発送</td></tr>
@@ -153,13 +152,13 @@
           <button type="button" class="ky-back law-back" data-back>${I.back}商品ページに戻る</button></div>${kyFoot}</div>`,
       },
       search2: {
-        dev: 'pc', url: 'https://www.sagashimo.example/search?q=KUTSU-YASU+MARKET+評判', title: 'KUTSU-YASU MARKET 評判 - サガシモ', favColor: '#4285f4',
+        dev: 'pc', url: 'https://www.sagashimo.co.jp/search?q=KUTSU-YASU+MARKET+評判', title: 'KUTSU-YASU MARKET 評判 - サガシモ', favColor: '#4285f4',
         html: serp('KUTSU-YASU MARKET 評判', 3, `
-          <article class="vw-hit clue good" data-n="1">${src('しつもん広場', 'https://qa-hiroba.example › question › 88213', fc.forum)}
+          <article class="vw-hit clue good" data-n="1">${src('しつもん広場', 'https://qa-hiroba.jp › question › 88213', fc.forum)}
             <h3><button type="button" data-doc="question">KUTSU-YASU MARKETで注文したのに商品が届きません</button></h3><p>先週、代金を振り込みましたが、商品が届かず、メールの返事もありません。同じ人はいますか？…</p></article>
-          <article class="vw-hit">${src('通販ひょうばん帳', 'https://tsuhan-hyoban.example › shop › kutsuyasu', fc.review)}
+          <article class="vw-hit">${src('通販ひょうばん帳', 'https://tsuhan-hyoban.com › shop › kutsuyasu', fc.review)}
             <h3><button type="button" data-doc="reviews">KUTSU-YASU MARKETの口コミ・評判</button></h3><p><span class="vw-stars">★☆☆☆☆ 1.2</span>　「届かない」「連絡がつかない」という口コミが多数あります…</p></article>
-          <article class="vw-hit clue good" data-n="2">${src('そよかぜ市', 'https://www.city.soyokaze.example › kurashi › shohi', fc.city)}
+          <article class="vw-hit clue good" data-n="2">${src('そよかぜ市', 'https://www.city.soyokaze.lg.jp › kurashi › shohi', fc.city)}
             <h3><button type="button" data-doc="scams">相談が多い通販サイトの一覧｜そよかぜ市</button></h3><p>商品が届かないという相談が寄せられているサイト：KUTSU-YASU MARKET ほか…</p></article>`),
       },
       order: {
@@ -168,7 +167,7 @@
           <div class="ky-done"><div class="ky-done-l">
             <div class="ky-ok"><i>${I.check}</i><div><b>ご注文ありがとうございました</b><small>ご注文番号：KY-20261118-0413　ご注文確認メールを送信しました</small></div></div>
             <div class="ky-box"><h3>お支払いについて（銀行振込・前払い）</h3><p>下記の口座へ <b class="clue" data-n="2" data-tip="また急がせていないかな？">24時間以内</b> にお振込みください。お振込みの確認ができない場合、ご注文はキャンセルとなります。</p>
-              <table class="ky-bank"><tbody><tr><th>銀行名</th><td>コトリ銀行</td></tr><tr><th>支店名</th><td>さくら支店</td></tr><tr><th>口座種別</th><td>普通</td></tr><tr><th>口座番号</th><td>1234XXX</td></tr>
+              <table class="ky-bank"><tbody><tr><th>銀行名</th><td>コトリ銀行</td></tr><tr><th>支店名</th><td>さくら支店</td></tr><tr><th>口座種別</th><td>普通</td></tr><tr><th>口座番号</th><td>7254186</td></tr>
                 <tr><th>口座名義</th><td><span class="clue" data-n="1" data-tip="振込先は、お店（会社）の名前かな？">ヤマダ タロウ</span></td></tr><tr><th>お振込金額</th><td><b>4,290円</b></td></tr></tbody></table></div>
             <div class="ky-box"><h3>発送について</h3><p>お振込みの確認後、3〜5営業日以内に発送します。</p></div>
             <button type="button" class="ky-buy" data-act="go-bank">スマホの銀行アプリで振り込む</button></div>
@@ -177,7 +176,7 @@
       },
       'bank-home': {
         dev: 'phone', bar: { bg: '#fff', fg: '#111' },
-        html: `<div class="hb"><div class="hb-top"><span class="acc">${L.hitsuji(22, '#dff0fa')}本店 普通 76XXXXX</span><span class="eye">${S.svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>', { s: 20 })}</span></div>
+        html: `<div class="hb"><div class="hb-top"><span class="acc">${L.hitsuji(22, '#dff0fa')}本店 普通 7631052</span><span class="eye">${S.svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>', { s: 20 })}</span></div>
           <div class="hb-body"><div class="hb-bal"><small>円普通預金</small><b>128,450<span>円</span></b><button type="button" data-web="web/account/bank/">各種残高 ${I.fwd}</button></div>
             <div class="hb-grid"><button type="button" data-act="bank-transfer-menu">${B.send}振込</button><span>${B.atm}スマホATM</span><span>${B.card}デビット</span><button type="button" data-doc="deposit">${B.term}円定期預金</button>
               <button type="button" data-web="web/account/bank/">${B.list}入出金明細</button><span>${B.fx}外貨預金</span><span>${B.chart}投資信託</span><span>${B.loan}カードローン</span></div>
@@ -191,9 +190,9 @@
         dev: 'phone', bar: { bg: '#fff', fg: '#111' },
         html: `<div class="hb"><div class="hb-nav"><button type="button" data-back aria-label="戻る">${I.back}</button><b>振込内容の確認</b><span></span></div>
           <ol class="hb-steps"><li class="done">振込先</li><li class="done">金額</li><li class="on">確認</li><li>完了</li></ol>
-          <div class="hb-body"><div class="hb-card"><dl class="hb-dl"><div><dt>振込先</dt><dd>コトリ銀行 さくら支店<br>普通　1234XXX</dd></div>
+          <div class="hb-body"><div class="hb-card"><dl class="hb-dl"><div><dt>振込先</dt><dd>コトリ銀行 さくら支店<br>普通　7254186</dd></div>
               <div><dt>受取人名</dt><dd><b class="clue" data-n="1" data-tip="受取人は、お店（会社）の名前かな？">ヤマダ タロウ</b></dd></div>
-              <div><dt>振込金額</dt><dd><b class="big">4,290円</b></dd></div><div><dt>振込手数料</dt><dd>0円</dd></div><div><dt>振込指定日</dt><dd>本日（11月18日）</dd></div><div><dt>出金口座</dt><dd>本店 普通 76XXXXX</dd></div></dl></div>
+              <div><dt>振込金額</dt><dd><b class="big">4,290円</b></dd></div><div><dt>振込手数料</dt><dd>0円</dd></div><div><dt>振込指定日</dt><dd>本日（11月18日）</dd></div><div><dt>出金口座</dt><dd>本店 普通 7631052</dd></div></dl></div>
             <p class="hb-warn clue good" data-n="2">${I.warn}<span>お振込み後の取り消しはできません。振込先をよくお確かめください。</span></p>
             <button type="button" class="hb-btn" data-act="transfer">振込を実行する</button>
             <button type="button" class="hb-btn ghost" data-act="cancel-transfer">やめる</button></div></div>`,

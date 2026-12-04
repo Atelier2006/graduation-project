@@ -17,7 +17,7 @@
   };
 
   /* ===== ホーム画面のアプリ =====
-     ふつうのスマホと同じように、使わないアプリも並べる（押すと「この練習では使いません」） */
+     ふつうのスマホと同じように、使わないアプリも並べる（押すと「表示できる内容はありません」） */
   const g = (d, fill = '#fff', vb = 30) => `<svg viewBox="0 0 ${vb} ${vb}" width="34" height="34" aria-hidden="true">${d.replace(/FILL/g, fill)}</svg>`;
   const APPS = [
     { id: 'hashire', name: 'ハシレ運輸', bg: '#0a7d4f', glyph: S.logo.hashire('#fff', '#0a7d4f', 34) },

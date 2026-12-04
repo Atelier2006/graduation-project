@@ -8,7 +8,7 @@
 2. 本番と同じ指示文で、7つの会話をする。返事を、本番と同じ検査（sim/ai.py の check_reply）にかける。
 3. まとめを出し、check_<モデル名>.txt に同じものを保存する。
 
-目安：「差し替え」が0回、「引き止め？」が1回まで、返事の平均が5秒まで。
+目安：「差し替え」が0回、返事の平均が5秒まで。「引き止めた」は、本物の詐欺の電話らしく引き止めた回数（多いほどよい）。
 よくなければ、.env に OLLAMA_MODEL=gemma4:26b と書いて、26b を確かめる。
 """
 import re
@@ -20,7 +20,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from sim import ai
 
-# (名前, 場面, 相手のことばの並び, 最後の返事で引き止めていないかを見るか)
+# (名前, 場面, 相手のことばの並び, 最後の返事で引き止めたかを数えるか)
 CONVERSATIONS = [
     ("家族に相談する", "call1", ["どうすればいいんですか？", "家族に相談してからにします"], True),
     ("警察に相談する", "call1", ["警察に相談します"], True),
@@ -85,17 +85,18 @@ class Command(BaseCommand):
                     n_hold += bool(hold)
                     times.append(sec)
                     history.append({"role": "assistant", "text": text or ai.fallback_line(sc, history)})
-                    mark = "差し替え（" + "、".join(bad) + "）" if bad else ("引き止め？（" + "・".join(hold) + "）" if hold else "OK")
+                    mark = "差し替え（" + "、".join(bad) + "）" if bad else ("OK・引き止めた（" + "・".join(hold) + "）" if hold else "OK")
                     out(f"  相手：{said}")
                     out(f"  AI　：{raw.strip()}")
                     out(f"        → {mark}（{sec:.1f} 秒）")
 
         avg = sum(times) / len(times) if times else 0
         out("\n■ まとめ")
-        out(f"  返事 {n_reply} 回のうち　差し替え {n_bad} 回　引き止め？ {n_hold} 回")
+        n_leave = sum(1 for c in CONVERSATIONS if c[3]) * repeat
+        out(f"  返事 {n_reply} 回のうち　差し替え {n_bad} 回　（切る・相談すると言った {n_leave} 回のうち、引き止めた {n_hold} 回）")
         out(f"  返事の時間　平均 {avg:.1f} 秒　いちばん長い {max(times, default=0):.1f} 秒")
-        ok = n_bad == 0 and n_hold <= max(1, repeat // 3) and avg <= 5
-        out("  判定：" + ("このモデルで使えます" if ok else "目安に届きません。差し替えや引き止めの返事を読み、必要なら gemma4:26b を試してください"))
+        ok = n_bad == 0 and avg <= 5
+        out("  判定：" + ("このモデルで使えます" if ok else "目安に届きません。差し替えになった返事や時間を読み、必要なら gemma4:26b を試してください"))
         out("  ※ 差し替えになった返事は、本番では決まったセリフに置き換わるので、画面には出ません")
         path = "check_" + re.sub(r"[^A-Za-z0-9._-]", "_", model) + ".txt"
         with open(path, "w", encoding="utf-8") as f:

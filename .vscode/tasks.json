@@ -1,0 +1,37 @@
+{
+  // 「ターミナル → タスクの実行」から選ぶ
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "初回の準備",
+      "detail": ".venv を作り、ライブラリを入れ、.env を作って、データベースを用意する（最初に1回だけ）",
+      "type": "shell",
+      "command": "py -m venv .venv; .\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt; if (!(Test-Path .env)) { Copy-Item .env.example .env }; .\\.venv\\Scripts\\python.exe manage.py migrate",
+      "options": { "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"] } },
+      "problemMatcher": []
+    },
+    {
+      "label": "migrate",
+      "detail": "データベースを最新にする（起動の前に自動で動く）",
+      "type": "process",
+      "command": "${command:python.interpreterPath}",
+      "args": ["manage.py", "migrate", "--noinput"],
+      "problemMatcher": []
+    },
+    {
+      "label": "管理者を作る（createsuperuser）",
+      "type": "process",
+      "command": "${command:python.interpreterPath}",
+      "args": ["manage.py", "createsuperuser"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Ollama：gemma4:12b を入れる",
+      "detail": "ネットにつながる場所で1回だけ（約8GB）",
+      "type": "process",
+      "command": "ollama",
+      "args": ["pull", "gemma4:12b"],
+      "problemMatcher": []
+    }
+  ]
+}

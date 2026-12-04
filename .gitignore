@@ -32,8 +32,12 @@ dist/
 *.log
 logs/
 
-# エディタ・OS
-.vscode/
+# エディタ・OS（VS Code の起動の設定だけは共有する）
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/settings.json
+!.vscode/extensions.json
 .idea/
 .DS_Store
 Thumbs.db

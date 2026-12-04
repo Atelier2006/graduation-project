@@ -54,8 +54,8 @@ window.SagiSim.data = {
   },
   {
    "id": "q2",
-   "text": "「https://hashire-unyu.redelivery-info.example/login」というアドレスで、サイトの持ち主を表す部分（登録ドメイン）はどれですか。",
-   "explanation": "登録ドメインは、いちばん右の「.example」とその左の1つです。前に「hashire-unyu.」が付いていても、持ち主は別の人です。",
+   "text": "「https://hashire-unyu.redelivery-info.top/login」というアドレスで、サイトの持ち主を表す部分（登録ドメイン）はどれですか。",
+   "explanation": "登録ドメインは、いちばん右の「.top」とその左の1つです（「.co.jp」のように2つで1つの終わり方なら、その左の1つまで）。前に「hashire-unyu.」が付いていても、持ち主は別の人です。本物のハシレ運輸は hashire-unyu.co.jp です。",
    "choices": [
     {
      "id": "q2c0",
@@ -64,7 +64,7 @@ window.SagiSim.data = {
     },
     {
      "id": "q2c1",
-     "text": "redelivery-info.example",
+     "text": "redelivery-info.top",
      "correct": true
     },
     {

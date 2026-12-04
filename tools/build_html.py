@@ -5,7 +5,7 @@
 
 次のものを、Django 版から html/ にうつす（Django 版がもと。html/ のこの部分は直接直さない）。
   - 仮想環境のエンジン・シナリオ・画面の CSS・写真・Bootstrap（sim/static/sim/）
-  - シナリオの説明（sim/migrations/data/scenarios_*.json）と、テストの10問（quiz/migrations/0002_seed_questions.py）→ html/js/data.js
+  - シナリオの説明（sim/migrations/data/scenarios_*.json）と、テストの10問（quiz/migrations/0002_seed_questions.py と、それを直した 0003 から先）→ html/js/data.js
 html/index.html と html/js/app.js（HTML版の画面）は手で書いたもので、ここでは変えない。
 Django を入れていなくても動く（Python だけで動く）。
 """
@@ -30,11 +30,26 @@ def copies():
             yield rel, src, DST / rel
 
 
+def consts(path):
+    """マイグレーションのファイルから、いちばん外の「名前 = 値」を読む（Django を動かさずに）。"""
+    out = {}
+    for n in ast.parse(path.read_text(encoding="utf-8")).body:
+        if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name):
+            try:
+                out[n.targets[0].id] = ast.literal_eval(n.value)
+            except ValueError:
+                pass
+    return out
+
+
 def data_js():
     scenarios = json.loads(sorted((ROOT / "sim" / "migrations" / "data").glob("scenarios_*.json"))[-1].read_text(encoding="utf-8"))
     scenes = {s["slug"]: {k: s[k] for k in ("number", "title", "scene_title", "summary", "photo")} for s in scenarios}
-    tree = ast.parse((ROOT / "quiz" / "migrations" / "0002_seed_questions.py").read_text(encoding="utf-8"))
-    raw = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "QUESTIONS")
+    raw = consts(ROOT / "quiz" / "migrations" / "0002_seed_questions.py")["QUESTIONS"]
+    for path in sorted((ROOT / "quiz" / "migrations").glob("0*.py"))[2:]:  # 0003 から先：1問ずつ直したもの
+        c = consts(path)
+        if "ORDER" in c and "NEW" in c:
+            raw[c["ORDER"] - 1] = c["NEW"]
     questions = [{"id": f"q{i}", "text": text, "explanation": exp,
                   "choices": [{"id": f"q{i}c{j}", "text": c.lstrip("*"), "correct": c.startswith("*")} for j, c in enumerate(choices)]}
                  for i, (text, choices, exp) in enumerate(raw, start=1)]

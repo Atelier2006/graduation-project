@@ -1,7 +1,7 @@
 /*
  * 詐欺シミュ プロトタイプ：仮想環境のエンジン
  * 仮想スマホと仮想パソコンを1つのページの中に作り、シナリオのデータ（js/scenarios/*.js）のとおりに動かす。
- * 検索や荷物照会は端末内で処理する。認証情報や決済情報には練習用の値を使う。
+ * 検索や荷物照会は端末内で処理する。ID・パスワード・カード番号の欄は、ブラウザの自動入力のように最初から入っている（入力した文字は送らない）。
  */
 (function () {
   'use strict';
@@ -20,8 +20,10 @@
   /* 電話の相手と自由に話すときの上限（サーバーの sim/ai.py と同じ値） */
   S.TALK_MAX_TURNS = 8; S.TALK_MAX_INPUT = 60;
 
-  /* URLの「登録ドメイン」（持ち主を表す部分）。この練習では .example の前の1つまで */
-  S.registrable = (host) => { const p = host.split('.'); return p.slice(-2).join('.'); };
+  /* URLの「登録ドメイン」（持ち主を表す部分）。ふつうは最後の2つ（rimotte.com）。
+     .co.jp や .lg.jp のように2つで1つの終わり方のときは、最後の3つ（hashire-unyu.co.jp） */
+  const SUFFIX2 = ['co.jp', 'ne.jp', 'or.jp', 'go.jp', 'ac.jp', 'ed.jp', 'lg.jp', 'gr.jp', 'ad.jp'];
+  S.registrable = (host) => { const p = host.split('.'); return p.slice(SUFFIX2.includes(p.slice(-2).join('.')) ? -3 : -2).join('.'); };
   const splitUrl = (url) => { const m = /^https?:\/\/([^/]+)(.*)$/.exec(url || ''); return m ? { host: m[1], path: m[2] } : { host: '', path: '' }; };
 
   /* 警告音（音を出すと選んだときだけ）。ボタンを押したときに作る */
@@ -94,7 +96,7 @@
     const omni = `<span class="tune">${I.tune}</span><span class="host">${esc(u.host)}</span><span class="path">${esc(u.path)}</span><span class="star">${I.star}</span>`;
     return `<div class="b-tabs">
         <div class="b-tab on">${favHTML(scr)}<span class="tt">${esc(scr.title || '')}</span>${b('data-vm="close-tab" aria-label="タブを閉じる"', I.x, 'x')}</div>
-        ${b('data-web="web/home/search/" aria-label="教材内検索を開く"', I.plus, 'newtab')}
+        ${b('data-web="web/home/search/" aria-label="新しいタブ"', I.plus, 'newtab')}
         <span class="win"><span>${I.min}</span><span>${I.max}</span><span class="cl">${I.close}</span></span></div>
       <div class="b-bar">${b('data-back aria-label="戻る"', I.back, 'nav')}${b('data-vm="forward" aria-label="進む"', I.fwd, 'nav')}${b('data-vm="reload" aria-label="再読み込み"', I.reload, 'nav')}
         ${live ? `<button type="button" class="b-omni" data-vm="url" aria-label="アドレスを確かめる">${omni}</button>` : `<div class="b-omni">${omni}</div>`}
@@ -174,15 +176,15 @@
       this.root.innerHTML = `
       <div class="vm" role="application" aria-label="仮想環境：${esc(sc.no)} ${esc(sc.title)}">
         <div class="vm-band">
-          <span class="vm-tag">練習中</span><b class="vm-title">${esc(sc.no)} ${esc(sc.title)}</b>
+          <b class="vm-title">${esc(sc.no)} ${esc(sc.title)}</b>
           <span class="vm-mission">ミッション：${esc(sc.mission)}</span>
           <button type="button" class="vm-btn" data-vm="hint">ヒント</button>
           <button type="button" class="vm-btn quit" data-vm="quit">やめる</button>
         </div>
         <div class="vm-stage">
           <div class="vm-holder"><div class="vm-fit">
-            <div class="vm-dev vm-pc" data-dev="pc"><div class="pc-frame"></div><div class="vm-label">仮想パソコン</div></div>
-            <div class="vm-dev vm-phone" data-dev="phone"><div class="phone"></div><div class="vm-label">仮想スマホ</div></div>
+            <div class="vm-dev vm-pc" data-dev="pc"><div class="pc-frame"></div><div class="vm-label">パソコン</div></div>
+            <div class="vm-dev vm-phone" data-dev="phone"><div class="phone"></div><div class="vm-label">スマホ</div></div>
           </div></div>
           <button type="button" class="vm-zoom" data-vm="zoom" hidden>拡大する</button>
         </div>
@@ -244,8 +246,8 @@
       hist.forEach((m) => this.talkBubble(log, m.role, m.text));
       const form = document.createElement('form');
       form.className = 'call-talk after-seq'; form.dataset.talk = id; form.noValidate = true;
-      form.innerHTML = `<label class="ct-label" for="talk-${id}">相手に話す<small>相手役はAI。本当の名前や番号は書かないで</small></label>
-        <div class="ct-row"><input id="talk-${id}" name="t" type="text" maxlength="${S.TALK_MAX_INPUT}" autocomplete="off" enterkeyhint="send" placeholder="例：本当にミハリ番の人ですか？">
+      form.innerHTML = `<label class="ct-vh" for="talk-${id}">相手に話す</label>
+        <div class="ct-row"><input id="talk-${id}" name="t" type="text" maxlength="${S.TALK_MAX_INPUT}" autocomplete="off" enterkeyhint="send" placeholder="話す内容を入力">
         <button type="submit" aria-label="送る">${I.send}</button></div><p class="ct-note" aria-live="polite"></p>`;
       choices.before(form);
       this.talkLeft(form, hist);
@@ -289,7 +291,6 @@
       this.talkRecord(id);
       hist.push({ role: 'assistant', text: reply }); this.talkBubble(log, 'assistant', reply);
       if (this.talkLeft(form, hist) && document.activeElement === document.body) input.focus({ preventScroll: true });
-      if (/切り?ます|切る|相談|警察/.test(text)) this.toast('電話を切るときは、赤いボタンを押します。');
     }
     /* 記録には中身を入れず、場面ごとの回数だけを残す */
     talkRecord(id) {
@@ -321,7 +322,7 @@
     placeholderHTML(appId) {
       const a = this.appOf(appId);
       return `<div class="ios-nav"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><b>${esc(a.name || 'アプリ')}</b><span></span></div>
-        <div class="placeholder">このアプリは、この練習では使いません。</div>`;
+        <div class="placeholder">表示できる内容はありません</div>`;
     }
     renderPC() {
       const fr = this.devEl('pc'); const st = this.state.pc;
@@ -417,8 +418,11 @@
       const scr = this.screen(this.top(dev), dev); if (!scr || !scr.url) return;
       const u = splitUrl(scr.url);
       this.log('check', 'アドレスバーのURLを確かめた', dev);
-      this.info(dev, 'このページのアドレス（URL）', `<span class="url-full">${esc(scr.url)}</span>
-        持ち主を表す部分（登録ドメイン）は <b>${esc(S.registrable(u.host))}</b> です。${scr.urlNote || ''}`);
+      /* ブラウザのサイト情報の吹き出しと同じ：アドレスの全体を出し、登録ドメインだけを濃くする（説明は書かない） */
+      const reg = S.registrable(u.host); const sub = u.host.slice(0, u.host.length - reg.length);
+      const lock = /^https:/.test(scr.url);
+      this.info(dev, u.host, `<span class="url-full"><span class="dim">${lock ? 'https://' : 'http://'}${esc(sub)}</span><b>${esc(reg)}</b><span class="dim">${esc(u.path)}</span></span>
+        <span class="site-sec">${lock ? '接続は保護されています' : '保護されていない通信'}</span>`);
     }
 
     /* チャット・通話：文を1つずつ出し、最後に選択肢を出す */

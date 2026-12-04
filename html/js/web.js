@@ -4,17 +4,17 @@
   const S = window.SagiSim;
   const esc = S.esc;
   const sites = {
-    search: ['サガシモ', 'www.sagashimo.example'],
-    ship: ['ハシレ運輸', 'www.hashire-unyu.example'],
-    shop: ['ポチッと通販', 'www.pochitto.example'],
-    cook: ['ことこと献立帖', 'www.kotokoto-kondate.example'],
-    market: ['KUTSU-YASU MARKET','kutsuyasu-market.example'],
-    bank: ['ヒツジネット銀行', 'bank.hitsuji.example'],
-    city: ['そよかぜ市', 'www.city.soyokaze.example'],
-    police: ['そよかぜ警察署', 'police.soyokaze.example'],
-    security: ['ミハリ番セキュリティ', 'mihariban-sec.example'],
-    review: ['通販ひょうばん帳', 'tsuhan-hyoban.example'],
-    forum: ['しつもん広場', 'qa-hiroba.example'],
+    search: ['サガシモ', 'www.sagashimo.co.jp'],
+    ship: ['ハシレ運輸', 'www.hashire-unyu.co.jp'],
+    shop: ['ポチッと通販', 'www.pochitto.co.jp'],
+    cook: ['ことこと献立帖', 'www.kotokoto-kondate.com'],
+    market: ['KUTSU-YASU MARKET','kutsuyasu-market.shop'],
+    bank: ['ヒツジネット銀行', 'www.hitsuji-bank.co.jp'],
+    city: ['そよかぜ市', 'www.city.soyokaze.lg.jp'],
+    police: ['そよかぜ警察署', 'www.police.soyokaze.lg.jp'],
+    security: ['ミハリ番セキュリティ', 'mihariban-sec.co.jp'],
+    review: ['通販ひょうばん帳', 'tsuhan-hyoban.com'],
+    forum: ['しつもん広場', 'qa-hiroba.jp'],
   };
   const accounts = new Set(['ship', 'shop', 'cook', 'bank', 'market']);
   const docs = [
@@ -32,17 +32,17 @@
     ['greens','cook','小松菜と油揚げの煮びたし','小松菜と細切りの油揚げをだしで煮て、しょうゆで味を調えます。','副菜 作りおき レシピ 野菜'],
     ['egg','cook','だし巻き卵','溶き卵にだしを合わせ、卵焼き器に数回に分けて流し、端から巻きます。','お弁当 副菜 レシピ 卵'],
     ['soup','cook','具だくさん豚汁','豚肉、大根、にんじんをだしで煮込み、火を弱めてみそを溶きます。','作りおき レシピ 汁物'],
-    ['deposit','bank','定期預金','この体験用口座にお預け入れ中の定期預金はありません。普通預金の入出金はマイページから確認できます。','銀行 定期預金'],
-    ['balance','bank','普通預金のご案内','練習用の普通預金口座があります。マイページから残高と入出金明細を確認できます。','銀行 口座 振込 残高 明細'],
+    ['deposit','bank','定期預金','お預け入れ中の定期預金はありません。普通預金の入出金は、マイページから確認できます。','銀行 定期預金'],
+    ['balance','bank','普通預金のご案内','普通預金口座の残高と入出金明細を、マイページから確認できます。','銀行 口座 振込 残高 明細'],
     ['scams','city','偽の通販サイトにご注意ください','価格が極端に安い、支払いが個人名義口座への振込だけ、販売者の連絡先が分からない。購入前にこの3点を確認しましょう。','偽通販 くらし 消費生活 相談 靴 ショッピング'],
-    ['alert','police','偽のセキュリティ警告に注意','警告に表示された番号に電話しないでください。教材の仮想パソコンでは、Escキーを長押しして全画面を解除し、タブを閉じられます。','サポート詐欺 ウイルスを検出しました パソコン 感染 050 電話番号 音'],
+    ['alert','police','偽のセキュリティ警告に注意','警告に表示された番号に電話しないでください。Escキーを長押しして全画面を解除し、ブラウザのタブを閉じてください。','サポート詐欺 ウイルスを検出しました パソコン 感染 050 電話番号 音'],
     ['maker','security','当社の名前をかたる警告画面について','当社がブラウザの警告で電話を求めることはありません。画面に表示された連絡先やダウンロード案内にご注意ください。','ウイルス警告 電話番号 偽 サポート'],
     ['reviews','review','KUTSU-YASU MARKETの口コミ・評判','購入者から「代金を振り込んでも届かない」「問い合わせへの返事がない」という投稿が寄せられています。','KUTSU YASU MARKET クツヤス 評判 レビュー 偽物 通販'],
     ['question','forum','KUTSU-YASU MARKETで注文したのに商品が届きません','質問：代金を振り込んで1週間たちました。回答：注文確認メールと振込の記録を手元に残し、銀行や相談窓口に連絡しましょう。','KUTSU YASU MARKET 評判 口コミ 届かない'],
     ['sound','forum','パソコンに警告が出て音が鳴りやみません','質問：画面に電話番号が出ました。回答：その番号には電話せず、まず警告が表示されているタブを閉じましょう。','ウイルス 感染 音 警告'],
   ].map(([id, site, title, body, tags, photo]) => ({id, site, title, body, tags, photo}));
   for (const site of accounts) {
-    docs.push({id:site+'-login',site,title:sites[site][0]+' 会員ログイン',body:'体験用会員でマイページを開けます。',tags:'マイページ 会員 ログイン アカウント',account:true});
+    docs.push({id:site+'-login',site,title:sites[site][0]+' 会員ログイン',body:'ログインすると、マイページで登録内容やご利用の履歴を確認できます。',tags:'マイページ 会員 ログイン アカウント',account:true});
   }
   const byId = Object.fromEntries(docs.map(d => [d.id, d]));
   const homeDoc = {ship:'delivery', shop:'shoes', cook:'teriyaki', bank:'balance', city:'scams'};
@@ -53,7 +53,7 @@
   const goBtn = (text, kind, site, value, cls = '') => btn(text, `data-web="${esc(route(kind, site, value))}"`, cls);
   const accountBtn = site => goBtn('マイページ', 'account', site, '', 'web-account-link');
   const form = (q = '', site = 'search') => `<form class="vw-search" data-search="${site}" role="search" autocomplete="off">
-    ${S.ico.search}<input type="search" name="q" maxlength="120" aria-label="${esc(sites[site][0])}の検索語" placeholder="${site === 'search' ? '教材内のウェブを検索' : 'サイト内を検索'}" value="${esc(q)}">
+    ${S.ico.search}<input type="search" name="q" maxlength="120" aria-label="${esc(sites[site][0])}の検索語" placeholder="${site === 'search' ? '検索ワードを入力' : 'サイト内を検索'}" value="${esc(q)}">
     <button type="submit">検索</button></form>`;
   const logo = () => '<span class="vw-logo" aria-label="サガシモ"><i>サ</i><i>ガ</i><i>シ</i><i>モ</i></span>';
   /* 検索結果の1件の上の行（ファビコン・サイト名・URL）。見本は国内の大手検索サイトの検索結果 */
@@ -75,16 +75,16 @@
   function searchPage(vm, q, site = 'search', tab = 'all', dev = 'pc') {
     if (!q && site === 'search' && tab !== 'images') {
       const suggested = vm.sc.id === 'fake-shop' ? (vm.flags.shopSeen ? 'KUTSU-YASU MARKET 評判' : '人気スニーカー 激安') : vm.sc.id === 'phishing' ? 'ハシレ運輸' : 'ウイルス 警告';
-      return `<div class="vw-home">${logo()}${form()}<div class="vw-shortcuts">${['ship','shop','cook','bank'].map(k=>docBtn(homeDoc[k],sites[k][0])).join('')}</div><div class="vw-suggest">検索の例　${vm.sc.id==='fake-shop' && vm.flags.shopSeen && site==='search' ? (dev==='pc'?btn(suggested,'data-act="search-review"'):goBtn(suggested,'results','search',suggested)) : goBtn(suggested,'results','search',suggested)}</div></div>`;
+      return `<div class="vw-home">${logo()}${form()}<div class="vw-shortcuts">${['ship','shop','cook','bank'].map(k=>docBtn(homeDoc[k],sites[k][0])).join('')}</div><div class="vw-suggest"><h4>急上昇ワード</h4>${[vm.sc.id==='fake-shop' && vm.flags.shopSeen && site==='search' && dev==='pc' ? btn(suggested,'data-act="search-review"') : goBtn(suggested,'results','search',suggested), goBtn('あすの天気','results','search','あすの天気'), goBtn('年末調整 書き方','results','search','年末調整 書き方')].join('')}</div></div>`;
     }
     const hits = find(q,site).filter(d => tab !== 'images' || d.photo);
     const terms = norm(q).trim().split(/\s+/).filter(Boolean);
     const storeWords = norm('KUTSU-YASU MARKET クツヤス 人気スニーカー 激安 靴 スニーカー 商品 セール メンズ レディース 通販');
     const offer = vm.sc.id === 'fake-shop' && dev === 'pc' && site === 'search' && tab === 'all'
       && terms.length > 0 && terms.every(term => storeWords.includes(term));
-    const exerciseResult = offer ? `<article class="vw-hit">${src('KUTSU-YASU MARKET','https://kutsuyasu-market.example › sale',fvColor.market)}<h3><button data-act="open-shop">KUTSU-YASU MARKET｜スニーカー</button></h3><p>スニーカーの商品ページ。</p></article>` : '';
+    const exerciseResult = offer ? `<article class="vw-hit">${src('KUTSU-YASU MARKET','https://kutsuyasu-market.shop › sale',fvColor.market)}<h3><button data-act="open-shop">KUTSU-YASU MARKET｜スニーカー</button></h3><p>スニーカーの商品ページ。</p></article>` : '';
     const results = exerciseResult + hits.map(d => `<article class="vw-hit">${tab==='images' ? `<img src="${S.IMG}${d.photo}" alt="">` : ''}${src(sites[d.site][0],'https://'+sites[d.site][1]+' › '+d.id,fvColor[d.site])}<h3>${docBtn(d.id)}</h3><p>${esc(d.body)}</p></article>`).join('');
-    return `<div class="vw-results">${serpTop(q,site,tab)}<section class="vw-hits"><p class="vw-count" role="status">${q ? '' : '掲載ページ　'}約${hits.length + Number(offer)}件　1ページ目</p>${results || '<p>該当するページがありません。短い言葉で検索してみてください。</p>'}</section>${site==='search' ? serpFoot : ''}</div>`;
+    return `<div class="vw-results">${serpTop(q,site,tab)}<section class="vw-hits"><p class="vw-count" role="status">${q ? '' : '掲載ページ　'}約${hits.length + Number(offer)}件　1ページ目</p>${results || `<p>「${esc(q)}」に一致する情報は見つかりませんでした。</p>`}</section>${site==='search' ? serpFoot : ''}</div>`;
   }
   function siteHeader(site) {
     return `<header class="vw-sitehead"><strong>${esc(sites[site][0])}</strong><nav>${goBtn('サイト内検索','results',site,'')}${accounts.has(site)?accountBtn(site):''}</nav></header>`;
@@ -108,8 +108,8 @@
       cook:'<h3>保存したレシピ</h3>'+(vm.savedRecipe?docBtn('teriyaki'):'<p>まだ保存したレシピはありません。</p>')+btn(vm.savedRecipe?'照り焼きの保存を解除':'鶏の照り焼きを保存','data-web-action="save"'),
     };
     return `<section class="vw-site vw-${site}">${siteHeader(site)}<div class="vw-article vw-account"><h2>${logged?'マイページ':'会員ログイン'}</h2>${logged
-      ? '<p>体験用会員さん</p>'+panels[site]+btn('ログアウト','data-web-action="logout"','vw-secondary')
-      : '<p>この教材の会員アカウントを使って、'+esc(sites[site][0])+'にログインします。</p><div class="vw-profile">'+S.ico.user+' 体験用会員</div>'+btn('体験用会員でログイン','data-web-action="login"','vw-primary')}</div></section>`;
+      ? '<p>山田 恵子 さま</p>'+panels[site]+btn('ログアウト','data-web-action="logout"','vw-secondary')
+      : '<div class="vw-login"><label>メールアドレス<input readonly class="af" value="k.yamada0815@kumomail.jp"></label><label>パスワード<input readonly class="af" type="password" value="yamada0815"></label></div>'+btn('ログイン','data-web-action="login"','vw-primary')}</div></section>`;
   }
   function view(vm, id, dev) {
     const [,kind,site,encoded=''] = id.split('/');
@@ -118,7 +118,7 @@
     if (kind==='account') { body=account(vm,dev,site);title+='｜マイページ';url+='account'; }
     else if (kind==='doc') {const d=byId[val];body=article(d,vm,dev);title=d.title;url=urlFor(d);}
     else if (kind==='tracking') {
-      body=siteHeader('ship')+'<div class="vw-article"><h2>荷物を調べる</h2><p>体験用の番号　1234-5678-9012</p><form data-tracking><label>お問い合わせ番号<input name="number" maxlength="14" inputmode="numeric" required></label><button class="vw-primary">配送状況を確認</button></form><p role="status"></p></div>';url+='tracking';
+      body=siteHeader('ship')+'<div class="vw-article"><h2>荷物を調べる</h2><form data-tracking><label>お問い合わせ番号<input name="number" maxlength="14" inputmode="numeric" required></label><button class="vw-primary">配送状況を確認</button></form><p role="status"></p></div>';url+='tracking';
     } else {body=searchPage(vm,val,site,kind==='images'?'images':'all',dev);if(val){title=val+' - '+title;url+='search?q='+encodeURIComponent(val);}}
     const html = dev==='phone'?S.mBrowser({host:sites[site][1], body}):body;
     return {url,title,html};
@@ -140,7 +140,7 @@
     e.preventDefault();
     if(f.hasAttribute('data-tracking')){
       const n=f.elements.number.value.normalize('NFKC').replace(/[\s-]/g,'');
-      f.parentNode.querySelector('[role=status]').textContent=n==='123456789012'?'11月10日　配達完了　ポチッと通販のお荷物':'該当する荷物がありません。番号を確認してください。';return;
+      f.parentNode.querySelector('[role=status]').textContent=n==='441820937716'?'11月10日　配達完了　ポチッと通販のお荷物':'該当する荷物がありません。番号を確認してください。';return;
     }
     const q=f.elements.q.value.trim().slice(0,120), site=f.dataset.search;
     if(!q && site==='search'){vm.go(dev,route('home','search'));return;}
@@ -149,7 +149,10 @@
       if(/(kutsu|くつやす)/i.test(key) && /評判|口コミ|れびゅー/.test(key))vm.log('check','店の名前で評判を検索した',dev);
       if(key==='人気すにーかー 激安'){vm.go(dev,'search1');return;}
     }
-    if(site==='search' && vm.sc.id==='support-scam' && /警告|ういるす|050/.test(key))vm.log('check','警告の文を検索した',dev);
+    if(site==='search' && vm.sc.id==='support-scam' && /警告|ういるす|050|さぽーと|感染/.test(key)){
+      if(dev==='phone'){vm.act('search-warning','phone');return;}
+      vm.log('check','警告の文を検索した',dev);
+    }
     vm.go(dev,route('results',site,q));
   }
   function click(vm,t,dev) {

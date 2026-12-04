@@ -24,7 +24,7 @@ async function run(browser) {
   await start('phishing');
   await search(pc,'ﾊｼﾚ運輸');
   await pc.locator('[data-doc=delivery]').click();
-  await pc.locator('[name=number]').fill('1234-5678-9012');
+  await pc.locator('[name=number]').fill('4418-2093-7716');
   await pc.locator('[data-tracking] button').click();
   assert.match(await pc.locator('[role=status]').innerText(),/配達完了/);
   await pc.locator('[data-vm=find]').click();

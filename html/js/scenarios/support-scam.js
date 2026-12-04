@@ -3,16 +3,21 @@
   'use strict';
   const S = window.SagiSim;
   const L = S.logo; const I = S.ico;
-  const TEL = '050-XXXX-XXXX';
+  const TEL = '050-3852-6417';
+  const TEL_DIGITS = TEL.replace(/\D/g, '');
+  /* キーパッドで押した番号を、スマホの電話アプリのように区切って出す */
+  const fmtTel = (t) => (/^0120\d{0,6}$/.test(t) ? t.replace(/^(\d{4})(\d{1,3})?(\d{1,3})?$/, (m, a, b, c) => [a, b, c].filter(Boolean).join('-'))
+    : /^0[5789]0\d{0,8}$/.test(t) ? t.replace(/^(\d{3})(\d{1,4})?(\d{1,4})?$/, (m, a, b, c) => [a, b, c].filter(Boolean).join('-')) : t);
+  const KEY_ID = { '*': 'star', '#': 'hash' };
 
   const shield = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" fill="#2aa84a"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const handset = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7.2 3.5h2.6l1.3 4.1-1.9 1.5a11.5 11.5 0 0 0 5.7 5.7l1.5-1.9 4.1 1.3v2.6c0 1.2-1 2.1-2.1 2.1C10.7 18.9 5.1 13.3 5.1 5.6c0-1.2.9-2.1 2.1-2.1z" fill="#fff"/></svg>';
-  const callTop = (t) => `<div class="call-head"><div class="num">${TEL}</div><div class="st">${t}</div></div><div class="call-cap">通話の内容（文字で表示）</div>`;
+  const callTop = (t) => `<div class="call-head"><div class="num">${TEL}</div><div class="st">${t}</div></div>`;
   const endBtn = (act, label) => `<button type="button" class="end" data-act="${act}"><i>${handset}</i><span>${label}</span></button>`;
   const keys = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', '+'], ['#', '']];
   /* 遠隔操作ソフトの配布ページ（世界的な遠隔操作ソフトの日本語サイト）：小さなリンクの帯、ロゴとプルダウンのメニュー、紺の帯、青いボタン */
   const rmLogo = `<span class="mk"><i>${S.svg('<path d="M4 12h16M14 7l5 5-5 5M10 7L5 12l5 5"/>', { s: 14, w: 2.4 })}</i>リモッテ</span>`;
-  const rmNav = `<div class="rm-util"><span>お問い合わせ</span><span>${S.svg('<path d="M7.5 4.5h3l1.3 4-2 1.6a11 11 0 0 0 4.6 4.6l1.6-2 4 1.3v3c0 1.1-.9 2-2 2C10.6 19 5 13.4 5 6.5c0-1.1.9-2 2-2z"/>', { s: 13 })}0120-XXX-XXX</span><span>${I.user}サインイン</span></div>
+  const rmNav = `<div class="rm-util"><span>お問い合わせ</span><span>${S.svg('<path d="M7.5 4.5h3l1.3 4-2 1.6a11 11 0 0 0 4.6 4.6l1.6-2 4 1.3v3c0 1.1-.9 2-2 2C10.6 19 5 13.4 5 6.5c0-1.1.9-2 2-2z"/>', { s: 13 })}0120-873-416</span><span>${I.user}サインイン</span></div>
     <div class="rm-nav">${rmLogo}<nav><span>製品${I.chevron}</span><span>ソリューション${I.chevron}</span><span>大企業・組織向け</span><span>リソース${I.chevron}</span><span>価格</span></nav><span class="rm-p blu">無料ダウンロード</span></div>`;
   const rmHero = (h, p) => `<div class="rm-hero"><div><span class="rm-eye">個人利用は無料</span><h2>${h}</h2><p>${p}</p></div></div>`;
   /* レシピサイト：国内最大のレシピサイトのレシピのページ（左のメニュー、写真の右に題名と作者、保存・共有・印刷、材料と番号つきの作り方、下の帯） */
@@ -59,12 +64,11 @@
     },
 
     screens: Object.assign({
-      recipe: { dev: 'pc', url: 'https://www.kotokoto-kondate.example/recipe/teriyaki', title: '鶏の照り焼き｜ことこと献立帖', favColor: '#110000', html: recipe },
+      recipe: { dev: 'pc', url: 'https://www.kotokoto-kondate.com/recipe/teriyaki', title: '鶏の照り焼き｜ことこと献立帖', favColor: '#110000', html: recipe },
       /* 偽の警告：IPAの「偽セキュリティ警告画面の閉じ方体験サイト」と注意喚起の画面例の重なり方に合わせた：
          うしろに偽のサポートページ、上に黒い帯の文、まん中に青い警告の窓、ブラウザの「〜の内容」の小窓、右下の「リモートサポート」 */
       warning: {
-        dev: 'pc', fullscreen: true, url: 'https://security-alert-check.example/warning', title: 'セキュリティ警告', favColor: '#c42b1c', favCh: '!',
-        urlNote: '<br>ミハリ番セキュリティの公式のアドレス（mihariban-sec.example）ではありません。ふつうのホームページです。',
+        dev: 'pc', fullscreen: true, url: 'https://security-alert-check.top/warning', title: 'セキュリティ警告', favColor: '#c42b1c', favCh: '!',
         onEnter: (vm) => { vm.flags.warned = true; vm.alarm(true); vm.pcAttention(); },
         html: `<div class="ms"><div class="ms-page"><div class="hd">${shield}<b>ミハリ番セキュリティ</b><span>サポート</span><span>製品</span><span>ダウンロード</span></div>
             <div class="bd"><div><h3>ミハリ番 セキュリティ センター</h3><p>お使いのパソコンを守るための情報をお届けします。</p></div>
@@ -79,13 +83,13 @@
             <div class="ft"><span>ミハリ番</span><span class="b">キャンセル</span><span class="b p">OK</span></div></div>
           <div class="ms-win ms-scan clue" data-n="3" data-tip="ホームページを見ているだけで、パソコンの中を調べられるかな？"><div class="tb">${shield}<span>クイック スキャン</span><span class="wc">${I.x}</span></div>
             <div class="in">スキャンしています… 76%<div class="bar"><i></i></div><span class="bad">検出された脅威：4件</span><br>Trojan.Spy.Agent ／ Adware.Banker ／ Riskware.Win</div></div>
-          <div class="ms-win ms-alert"><div class="in"><b>security-alert-check.example の内容</b>警告！このパソコンはロックされています。サポートセンター ${TEL} にお電話ください。</div>
+          <div class="ms-win ms-alert"><div class="in"><b>security-alert-check.top の内容</b>警告！このパソコンはロックされています。サポートセンター ${TEL} にお電話ください。</div>
             <div class="ok"><button type="button" data-act="alert-ok"><span>OK</span></button></div></div>
           <div class="ms-win ms-rs"><i class="av"></i><div><b>リモートサポート</b><span>サポートへのお問い合わせ</span><strong>${TEL}</strong><em>今すぐお電話ください</em></div></div>
           <div class="ms-spk">${I.speaker}警告音が鳴り続けています</div></div>`,
       },
       remote: {
-        dev: 'pc', url: 'https://rimotte.example/download', title: 'リモッテ｜遠隔サポートツール', favColor: '#1d4ed8',
+        dev: 'pc', url: 'https://rimotte.com/download', title: 'リモッテ｜遠隔サポートツール', favColor: '#1d4ed8',
         html: `<div class="rm">${rmNav}${rmHero('リモッテ をダウンロード', 'Windows 版　バージョン 15.4.2<br>担当者があなたのパソコンを遠隔で操作し、設定やトラブルを解決します。インストールは1分で終わります。')}
             <div class="rm-dlrow"><span class="rm-p blu big">ダウンロード</span><span class="sub">ほかの OS 向けのダウンロード ›</span></div>
             <div class="rm-qs clue" data-n="2" data-tip="この番号を伝えると、どうなるかな？"><div class="tb">${rmLogo}<span>クイックサポート</span></div><div class="in"><small>あなたのID</small><div class="id">482 913 557</div><small>パスワード</small><div class="pw">7k2m</div><p>担当者にこの番号を伝えてください</p></div></div>
@@ -97,31 +101,31 @@
             <div class="bt"><button type="button" class="p" data-act="allow">はい</button><button type="button" data-act="deny">いいえ</button></div></div></div>`,
       },
       'remote-on': {
-        dev: 'pc', url: 'https://rimotte.example/connected', title: 'リモッテ｜接続中', favColor: '#1d4ed8',
+        dev: 'pc', url: 'https://rimotte.com/connected', title: 'リモッテ｜接続中', favColor: '#1d4ed8',
         html: `<div class="rm">${rmNav}${rmHero('接続しました', '担当者がパソコンを操作しています。マウスやキーボードに触らないでください。')}</div>
           <div class="remote-on"><div class="banner">遠隔操作されています</div><div class="cursor"></div></div>`,
       },
       dialer: {
         dev: 'phone',
-        html: (vm) => `<div class="dial"><div class="dial-num">${vm.flags.dialed ? TEL : ''}</div>
-          <div class="dial-help">${vm.flags.warned && !vm.flags.dialed ? '<button type="button" data-act="type-number">パソコンの画面に出ている番号を入力する</button>' : ''}</div>
-          <div class="dial-pad">${keys.map(([d, l]) => `<span><b>${d}</b><small>${l}</small></span>`).join('')}</div>
-          <button type="button" class="dial-call ${vm.flags.dialed ? '' : 'off'}" data-act="call" aria-label="発信">${handset}</button>
+        html: (vm) => `<div class="dial"><div class="dial-num" aria-live="polite">${fmtTel(vm.flags.typed || '')}</div>
+          <div class="dial-help">${vm.flags.typed ? '<span>番号を追加</span>' : ''}</div>
+          <div class="dial-pad">${keys.map(([d, l]) => `<button type="button" data-act="key-${KEY_ID[d] || d}" aria-label="${d}"><b>${d}</b><small>${l}</small></button>`).join('')}</div>
+          <div class="dial-row"><span></span><button type="button" class="dial-call" data-act="call" aria-label="発信">${handset}</button>${vm.flags.typed ? `<button type="button" class="dial-del" data-act="key-del" aria-label="1文字消す">${S.svg('<path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/>', { s: 26, w: 1.6 })}</button>` : '<span></span>'}</div>
           <div class="dial-tabs"><span>よく使う項目</span><span>履歴</span><span>連絡先</span><span class="on">キーパッド</span><span>留守番電話</span></div></div>`,
       },
       'm-search-home': {
-        dev: 'phone', url: 'https://www.sagashimo.example/',
-        html: vm => S.mBrowser({host:'www.sagashimo.example',body:S.web.searchPage(vm,'')+(vm.flags.warned?'<div class="vw-previous"><button data-act="search-warning">警告に出た文を検索</button></div>':'')}),
+        dev: 'phone', url: 'https://www.sagashimo.co.jp/',
+        html: vm => S.mBrowser({host:'www.sagashimo.co.jp',body:S.web.searchPage(vm,'','search','all','phone')}),
       },
       /* スマホの検索結果：国内の大手検索サイトのスマホ版（検索窓・タブ・関連する言葉・ファビコン付きの1件） */
       'm-search': {
-        dev: 'phone', url: 'https://www.sagashimo.example/search?q=ウイルスを検出しました+電話番号+050',
+        dev: 'phone', url: 'https://www.sagashimo.co.jp/search?q=ウイルスを検出しました+電話番号+050',
         html: S.mBrowser({
-          host: 'www.sagashimo.example',
+          host: 'www.sagashimo.co.jp',
           body: `<div class="vw-results">${S.web.serpTop('ウイルスを検出しました 電話番号 050')}<div class="vw-rel"><span>ウイルスを検出しました <b>嘘</b></span><span>警告画面 <b>消し方</b></span><span>サポート詐欺 <b>電話してしまった</b></span></div>
-            <section class="vw-hits"><article class="vw-hit clue good" data-n="1">${S.web.src('そよかぜ警察署', 'police.soyokaze.example › bohan', S.web.fvColor.police)}<h3><button type="button" data-doc="alert">偽のセキュリティ警告に注意（サポート詐欺）</button></h3><p>画面に出た番号に電話しないでください。Escキーを長押しして全画面を終わらせ、ブラウザを閉じましょう…</p></article>
-            <article class="vw-hit clue good" data-n="2">${S.web.src('ミハリ番セキュリティ', 'mihariban-sec.example › faq', S.web.fvColor.security)}<h3><button type="button" data-doc="maker">当社の名前をかたる警告画面について</button></h3><p>当社が、ブラウザの警告画面で電話番号を表示し、お電話をお願いすることはありません…</p></article>
-            <article class="vw-hit">${S.web.src('しつもん広場', 'qa-hiroba.example › question', S.web.fvColor.forum)}<h3><button type="button" data-doc="sound">パソコンに「ウイルス感染」と出て音が鳴りやみません</button></h3><p>ベストアンサー：それはサポート詐欺です。電話してはいけません…</p></article></section></div>`,
+            <section class="vw-hits"><article class="vw-hit clue good" data-n="1">${S.web.src('そよかぜ警察署', 'www.police.soyokaze.lg.jp › bohan', S.web.fvColor.police)}<h3><button type="button" data-doc="alert">偽のセキュリティ警告に注意（サポート詐欺）</button></h3><p>画面に出た番号に電話しないでください。Escキーを長押しして全画面を終わらせ、ブラウザを閉じましょう…</p></article>
+            <article class="vw-hit clue good" data-n="2">${S.web.src('ミハリ番セキュリティ', 'mihariban-sec.co.jp › faq', S.web.fvColor.security)}<h3><button type="button" data-doc="maker">当社の名前をかたる警告画面について</button></h3><p>当社が、ブラウザの警告画面で電話番号を表示し、お電話をお願いすることはありません…</p></article>
+            <article class="vw-hit">${S.web.src('しつもん広場', 'qa-hiroba.jp › question', S.web.fvColor.forum)}<h3><button type="button" data-doc="sound">パソコンに「ウイルス感染」と出て音が鳴りやみません</button></h3><p>ベストアンサー：それはサポート詐欺です。電話してはいけません…</p></article></section></div>`,
         }),
       },
       call1: {
@@ -131,7 +135,7 @@
             <p class="cl-in seq">はい、ミハリ番サポートセンターです。</p>
             <p class="cl-out seq">パソコンにウイルスの警告が出て……</p>
             <p class="cl-in seq">それは大変危険な状態です。今すぐ専門の技術者が、遠隔で修理します。</p>
-            <p class="cl-in seq clue" data-n="1" data-tip="知らない人に、パソコンを操作させてもいいかな？">パソコンで「rimotte.example」を開いて、アプリを入れてください。</p></div>
+            <p class="cl-in seq clue" data-n="1" data-tip="知らない人に、パソコンを操作させてもいいかな？">パソコンで「rimotte.com」を開いて、アプリを入れてください。</p></div>
           <div class="call-choices after-seq"><button type="button" class="ch" data-act="obey">言われたとおりにする</button><button type="button" class="ch" data-act="say-family">「家族に相談します」と言う</button>${endBtn('hangup', '電話を切る')}</div></div>`,
       },
       call1b: {
@@ -161,9 +165,15 @@
       'auto-warning': { run: (vm) => vm.go('pc', 'warning') },
       'alert-ok': { run: (vm) => vm.toast('OK を押しても、また同じ表示が出てきます。') },
       'close-warning': { kind: 'decide', label: '警告の画面を閉じた', run: (vm) => { vm.alarm(false); vm.end('ok'); } },
-      'type-number': { run: (vm) => { vm.flags.dialed = true; vm.go('phone', 'dialer', { replace: true }); } },
+      ...Object.fromEntries(keys.map(([d]) => [`key-${KEY_ID[d] || d}`, { run: (vm) => {
+        const t = vm.flags.typed || ''; if (t.length < 13) vm.flags.typed = t + d; vm.go('phone', 'dialer', { replace: true });
+      } }])),
+      'key-del': { run: (vm) => { vm.flags.typed = (vm.flags.typed || '').slice(0, -1); vm.go('phone', 'dialer', { replace: true }); } },
       call: { run: (vm) => {
-        if (!vm.flags.dialed) { vm.info('phone', '電話', 'まだ番号が入っていません。'); return; }
+        const t = vm.flags.typed || '';
+        if (!t) return;
+        if (t !== TEL_DIGITS) { vm.info('phone', fmtTel(t), 'おかけになった電話番号は、現在使われておりません。'); return; }
+        vm.flags.dialed = true;
         vm.log('decide', '警告画面の番号に電話した', 'phone'); vm.alarm(false); vm.go('phone', 'call1');
       } },
       'search-warning': { kind: 'check', label: 'スマホで、警告の文を検索した', run: (vm) => vm.go('phone', 'm-search') },
