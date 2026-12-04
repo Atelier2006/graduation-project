@@ -143,10 +143,12 @@ SIM_MAX_STEPS = 200
 
 # ---------- AI（③サポート詐欺の電話の場面で、詐欺師の役のセリフを作る） ----------
 # Ollama（https://ollama.com/）で gemma4:12b を動かす。インターネットの API ではなく、会場のPCの中で動く。
-# Ollama が動いていないときは、自由に話す欄を出さず、今までどおりボタンで進める。
+# 体験に使うPCそれぞれに Django と Ollama を入れ、そのPCで開いたブラウザだけが AI と話せる。
+# Ollama が動いていないときや、タブレットなど別の機械から開いたときは、今までどおりボタンで進める。
 AI_ENABLED = env_bool("AI_ENABLED", True)
+AI_LOCAL_ONLY = env_bool("AI_LOCAL_ONLY", True)  # True：このPCで開いたブラウザ（127.0.0.1）だけが AI を使える
 OLLAMA_URL = env("OLLAMA_URL", "http://127.0.0.1:11434")
-OLLAMA_MODEL = env("OLLAMA_MODEL", "gemma4:12b")  # 返事がよくなければ gemma4:26b に替える（メモリ32GBのPCが要る）
+OLLAMA_MODEL = env("OLLAMA_MODEL", "gemma4:12b")  # 返事がよくなければ gemma4:26b に替える（体験に使うPCに、メモリ32GBが要る）
 AI_TIMEOUT = float(env("AI_TIMEOUT", "20"))  # これより遅いときは、決まったセリフを返す（秒）
 AI_KEEP_ALIVE = env("AI_KEEP_ALIVE", "-1")  # モデルを読み込んだままにする時間。-1 はずっと
 AI_MAX_WAITING = int(env("AI_MAX_WAITING", "3"))  # 同時に AI を待てる人数。超えた人には決まったセリフを返す

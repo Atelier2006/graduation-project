@@ -1,8 +1,11 @@
 """電話の場面で、詐欺師の役のセリフを AI に作らせる（Ollama で動かす gemma4:12b）。
 
 しくみ
-- ブラウザ → Django（/api/talk/）→ Ollama（ふつうは同じPCの http://127.0.0.1:11434）。
+- ブラウザ → Django（/api/talk/）→ Ollama（同じPCの http://127.0.0.1:11434）。
   Ollama はインターネットの API ではなく、会場のPCの中で動く。APIキーも要らない。
+- AI を使うのはPCだけ。体験に使うPCそれぞれに Django と Ollama を入れ、そのPCで開いたブラウザ
+  （http://127.0.0.1:8000/）だけが AI と話せる（AI_LOCAL_ONLY）。DB（MySQL）はサーバーPCのものを共有する。
+  タブレットなど、ほかの機械から開いたときは、今までどおりボタンだけで進む。
 - AI が作るのは相手のセリフだけ。話の進み方と結末は、今までどおりボタン（シナリオの JS）で決まる。
 - AI への指示文（きまり・教材の中の事実）はサーバーに置く。ブラウザからは変えられない。
 - AI の返事は check_reply() で調べる。本物の番号・アドレス・会社名などが入っていたら、決まったセリフに差し替える。
@@ -10,6 +13,7 @@
 - 入力された文字は、DBにもログにも残さない。
 """
 import http.client
+import ipaddress
 import json
 import logging
 import re
@@ -118,6 +122,26 @@ def scene(scenario, scene_id):
 
 def has_talk(scenario):
     return any(s == scenario for s, _ in SCENES)
+
+
+def is_local(request):
+    """このPCで開いたブラウザからか（送ってきた相手が 127.0.0.1 や ::1 か）。
+
+    REMOTE_ADDR は接続の相手のアドレスで、ブラウザからは書き換えられない（X-Forwarded-For は見ない）。
+    """
+    try:
+        ip = ipaddress.ip_address(request.META.get("REMOTE_ADDR", ""))
+    except ValueError:
+        return False
+    if ip.version == 6 and ip.ipv4_mapped:  # ::ffff:127.0.0.1 の形
+        ip = ip.ipv4_mapped
+    return ip.is_loopback
+
+
+def usable(request):
+    """この人が AI と話せる設定か。AI を使う設定で、AI_LOCAL_ONLY ならこのPCで開いたブラウザだけ。
+    Ollama が動いているかは status() で見る。"""
+    return settings.AI_ENABLED and (not settings.AI_LOCAL_ONLY or is_local(request))
 
 
 def system_prompt(sc):

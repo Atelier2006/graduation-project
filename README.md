@@ -31,7 +31,7 @@
 | データベース | SQLite（そのまま動く）または MySQL 8／MariaDB（`.env` で切り替え）。テーブルは教材用に10個 | テーブル3つ以上 |
 | CSSフレームワーク | Bootstrap 5.3（`sim/static/sim/vendor/` に同梱）＋ Template Party のデザイン | Bootstrap / Tailwind CSS のどちらか |
 | 仮想環境 | HTML・CSS・JavaScript（外部のライブラリなし） | |
-| AI | **Ollama ＋ gemma4:12b**（③の電話で詐欺師の役のセリフを作る）。会場のPCの中で動くので、インターネットの API もAPIキーも使わない | 「AI・生成AI」（第2階層） |
+| AI | **Ollama ＋ gemma4:12b**（③の電話で詐欺師の役のセリフを作る）。体験に使う各PCの中で動くので、インターネットの API もAPIキーも使わない。タブレットでは使わない | 「AI・生成AI」（第2階層） |
 | 外部API | 使わない（ネットにつながらない展示会場でも動かすため） | 使う場合は1つに絞る |
 
 ## 必須機能
@@ -44,7 +44,7 @@
 | ログイン認証 | Django の認証。パスワードはソルト付きの PBKDF2 でハッシュ化して保存。本名・メールアドレスは聞かない | 会員登録、ログイン |
 | レスポンシブ | パソコンでは2台を並べ、スマホの幅では1台ずつ切り替える | すべて |
 
-**AI との会話**：③サポート詐欺で警告の番号に電話すると、相手（詐欺師の役）と文字で自由に話せます。セリフは AI（gemma4:12b）が作り、本物の番号や会社名が入っていないかをサーバーで調べてから出します。結末は今までどおりボタンで決まります。AI が動いていないときは、ボタンだけで進みます。くわしくは [docs/design/07-ai-talk.md](docs/design/07-ai-talk.md)。
+**AI との会話**：③サポート詐欺で警告の番号に電話すると、相手（詐欺師の役）と文字で自由に話せます。セリフは AI（gemma4:12b）が作り、本物の番号や会社名が入っていないかをサーバーで調べてから出します。結末は今までどおりボタンで決まります。AI を使うのは、Ollama を入れたPCで開いたときだけです。AI が動いていないときやタブレットでは、ボタンだけで進みます。くわしくは [docs/design/07-ai-talk.md](docs/design/07-ai-talk.md)。
 
 ログインしなくても、すべてのシナリオとテストを体験できます。ログインすると、それまでにそのブラウザでした記録もマイページに引き継ぎます。
 
@@ -125,17 +125,29 @@ GRANT ALL PRIVILEGES ON test_sagisim.* TO 'sagisim'@'localhost';  -- テスト�
 
 `.env` の `DB_ENGINE=mysql` から下の行の `#` を外し、`DB_PASSWORD` を書いてから `python manage.py migrate` をします。MySQL への接続には PyMySQL を使うので、ビルドの道具は要りません。
 
+**ほかのPCからつなぐとき**（展示会で、体験に使うPCがサーバーPCの MySQL に記録を書くとき）：サーバーPCで、会場のネットワークからつなげる利用者を作ります（`192.168.0.%` は会場のアドレスに合わせる）。Windows のファイアウォールでは、MySQL のポート（3306）への受信を許可します（MySQL のインストーラーで「Open Windows Firewall ports」を選んでいれば済んでいます）。
+
+```sql
+CREATE USER 'sagisim'@'192.168.0.%' IDENTIFIED BY '（パスワード）';
+GRANT ALL PRIVILEGES ON sagisim.* TO 'sagisim'@'192.168.0.%';
+```
+
+体験に使うPCの `.env` は、サーバーPCと同じ中身にして、`DB_HOST` だけをサーバーPCのアドレス（例 `DB_HOST=192.168.0.10`）にします。`migrate` はサーバーPCで1回だけすれば済みます。
+
 ### AI（Ollama）を使うとき
 
-③の電話で AI と話すには、Django を動かすPCに Ollama を入れます。入れなくても、ほかはすべて動きます（電話はボタンだけで進む）。
+③の電話で AI と話すのは **PCだけ**です。**体験に使うPCそれぞれに**、Django と Ollama を入れます。AI と話せるのは、そのPCで開いたブラウザ（`http://127.0.0.1:8000/`）だけです。タブレットなど、ほかの機械から開いたときは、今までどおりボタンだけで進みます。Ollama を入れなくても、ほかはすべて動きます。
 
-1. <https://ollama.com/download> から Ollama を入れる（管理者の権限は要らない）。
-2. PowerShell で `ollama pull gemma4:12b` を実行する（約8GB。ネットにつながる場所で）。
-3. Windows の環境変数に `OLLAMA_KEEP_ALIVE=-1` を入れ、Ollama を起動し直す（モデルを読み込んだままにする）。
-4. `python manage.py ai_check --repeat 3` で、決まりを守るか・返事の速さを確かめる（結果は `check_gemma4_12b.txt`）。
-5. `python manage.py runserver` で起動し、③の開始の画面に「電話の相手と、自由に話せます」が出れば使える。
+1. 上の「セットアップ」をする。展示会では、`.env` の `DB_HOST` にサーバーPCのアドレスを書き、記録をサーバーPCの MySQL に集める（上の「ほかのPCからつなぐとき」）。
+2. <https://ollama.com/download> から Ollama を入れる（管理者の権限は要らない）。
+3. PowerShell で `ollama pull gemma4:12b` を実行する（約8GB。ネットにつながる場所で）。
+4. Windows の環境変数に `OLLAMA_KEEP_ALIVE=-1` を入れ、Ollama を起動し直す（モデルを読み込んだままにする）。
+5. `python manage.py ai_check --repeat 3` で、決まりを守るか・返事の速さを確かめる（結果は `check_gemma4_12b.txt`）。PCによって速さが違うので、全部のPCでする。
+6. `python manage.py runserver 127.0.0.1:8000` で起動し、そのPCのブラウザで <http://127.0.0.1:8000/> を開く。③の開始の画面に「電話の相手と、自由に話せます」が出れば使える。
 
-返事がよくなければ、`ollama pull gemma4:26b` をして `.env` に `OLLAMA_MODEL=gemma4:26b` と書きます（メモリ32GB のPCが要る）。設定できる値は `.env.example` にあります。エラーと警告は `logs/sagisim.log` に残ります（入力された文は書きません）。
+返事がよくなければ、`ollama pull gemma4:26b` をして `.env` に `OLLAMA_MODEL=gemma4:26b` と書きます（体験に使うPCが全部メモリ32GB でないと使えない）。設定できる値は `.env.example` にあります。エラーと警告は `logs/sagisim.log` に残ります（入力された文は書きません）。
+
+ブラウザから Ollama を直接呼ぶ形にしないのは、Chrome と Edge（141 以降）が、`http://` で開いた別のPCのページから `127.0.0.1` に送ることを止めるからです（[設計資料 7章](docs/design/07-ai-talk.md)）。
 
 ### 展示会などで公開するとき
 

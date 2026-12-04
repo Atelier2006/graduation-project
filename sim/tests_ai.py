@@ -21,8 +21,9 @@ def chat_reply(text):
     return lambda path, body=None, timeout=None: {"message": {"role": "assistant", "content": text}}
 
 
-def post(client, history, scenario="support-scam", scene="call1"):
-    return client.post(reverse(URL), json.dumps({"scenario": scenario, "scene": scene, "history": history}), content_type="application/json")
+def post(client, history, scenario="support-scam", scene="call1", **extra):
+    body = json.dumps({"scenario": scenario, "scene": scene, "history": history})
+    return client.post(reverse(URL), body, content_type="application/json", **extra)
 
 
 def said(text):
@@ -234,6 +235,53 @@ class StatusTests(TestCase):
         self.assertIn("gemma4:12b", html)
         html = self.client.get(reverse("sim:start", args=["phishing"])).content.decode()
         self.assertNotIn("自由に話せます", html)
+
+
+TABLET = {"REMOTE_ADDR": "192.168.0.20"}  # 同じ Wi-Fi のタブレットなど、ほかの機械
+
+
+@override_settings(AI_ENABLED=True, AI_LOCAL_ONLY=True, OLLAMA_MODEL="gemma4:12b")
+class LocalOnlyTests(TestCase):
+    """AI を使えるのは、Ollama を入れたPCで開いたブラウザだけ（タブレットはボタンだけ）。"""
+
+    def setUp(self):
+        cache.clear()
+        ai._slots = None
+
+    def test_is_local(self):
+        from django.test import RequestFactory
+
+        rf = RequestFactory()
+        for addr, local in [("127.0.0.1", True), ("127.0.1.1", True), ("::1", True), ("::ffff:127.0.0.1", True),
+                            ("192.168.0.20", False), ("10.0.0.5", False), ("::ffff:192.168.0.20", False), ("", False), ("unknown", False)]:
+            with self.subTest(addr=addr):
+                self.assertEqual(ai.is_local(rf.get("/", REMOTE_ADDR=addr)), local)
+
+    def test_other_machine_cannot_talk(self):
+        with mock.patch.object(ai, "_call", side_effect=AssertionError("呼ばれてはいけない")):
+            res = post(self.client, said("こんにちは"), HTTP_X_FORWARDED_FOR="127.0.0.1", **TABLET)
+            status = self.client.get(reverse("sim:api_talk_status"), **TABLET).json()
+            start = self.client.get(reverse("sim:start", args=["support-scam"]), **TABLET).content.decode()
+            play = self.client.get(reverse("sim:play", args=["support-scam"]), **TABLET).content.decode()
+        self.assertEqual(res.status_code, 403)
+        self.assertIn("Ollama を入れたPC", res.json()["error"])
+        self.assertEqual(status, {"enabled": True, "ready": False, "local_only": True})
+        self.assertNotIn("自由に話せます", start)
+        self.assertNotIn(reverse(URL), play)
+
+    def test_same_pc_can_talk(self):
+        tags = {"models": [{"name": "gemma4:12b"}]}
+        with mock.patch.object(ai, "_call", return_value=tags), mock.patch.object(ai.threading, "Thread"):
+            start = self.client.get(reverse("sim:start", args=["support-scam"])).content.decode()
+        play = self.client.get(reverse("sim:play", args=["support-scam"])).content.decode()
+        self.assertIn("自由に話せます", start)
+        self.assertIn(reverse(URL), play)
+        with mock.patch.object(ai, "_call", chat_reply("お客様、急いでください。")):
+            self.assertEqual(post(self.client, said("こんにちは"), REMOTE_ADDR="::1").status_code, 200)
+
+    def test_can_allow_other_machines(self):
+        with override_settings(AI_LOCAL_ONLY=False), mock.patch.object(ai, "_call", chat_reply("お客様、急いでください。")):
+            self.assertEqual(post(self.client, said("こんにちは"), **TABLET).status_code, 200)
 
 
 class TalkRecordTests(TestCase):

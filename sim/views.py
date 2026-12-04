@@ -2,14 +2,12 @@ import json
 from collections import Counter, defaultdict
 
 from django.conf import settings
+from django.core.cache import cache
 from django.db.models import Count
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
-from django.views.decorators.http import require_POST
-
-from django.core.cache import cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 
 from quiz.models import SurveyResponse, TestAttempt
 
@@ -47,13 +45,13 @@ def mode(request):
 
 def start(request, slug):
     sc = get_object_or_404(published(), slug=slug)
-    talk = ai.status() if ai.has_talk(sc.slug) else None
+    talk = ai.status() if ai.has_talk(sc.slug) and ai.usable(request) else None
     return render(request, "sim/start.html", {"sc": sc, "talk": talk})
 
 
 def play(request, slug):
     sc = get_object_or_404(published(), slug=slug)
-    return render(request, "sim/play.html", {"sc": sc, "talk": settings.AI_ENABLED and ai.has_talk(sc.slug)})
+    return render(request, "sim/play.html", {"sc": sc, "talk": ai.usable(request) and ai.has_talk(sc.slug)})
 
 
 @require_POST
@@ -100,7 +98,9 @@ def api_play(request):
 
 @require_GET
 def api_talk_status(request):
-    """電話の場面で、AI と自由に話せるか（Ollama が動いていて、モデルが入っているか）。"""
+    """電話の場面で、AI と自由に話せるか（このPCで開いていて、Ollama が動いていて、モデルが入っているか）。"""
+    if settings.AI_ENABLED and not ai.usable(request):
+        return JsonResponse({"enabled": True, "ready": False, "local_only": True})
     return JsonResponse(ai.status())
 
 
@@ -121,6 +121,8 @@ def api_talk(request):
     """電話の相手（詐欺師の役）のセリフを返す。入力された文字は保存しない。"""
     if not settings.AI_ENABLED:
         return JsonResponse({"error": "AI との会話は使えない設定です。"}, status=503)
+    if not ai.usable(request):
+        return JsonResponse({"error": "AI と話せるのは、Ollama を入れたPCで開いたときだけです。"}, status=403)
     try:
         data = json.loads(request.body.decode("utf-8"))
         slug = str(data["scenario"])
