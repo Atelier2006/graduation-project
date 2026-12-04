@@ -15,6 +15,9 @@
     security: ['ミハリ番セキュリティ', 'mihariban-sec.co.jp'],
     review: ['通販ひょうばん帳', 'tsuhan-hyoban.com'],
     forum: ['しつもん広場', 'qa-hiroba.jp'],
+    tv: ['テレみる', 'www.teremiru.jp'],
+    comic: ['コミックひろば', 'www.comic-hiroba.jp'],
+    celeb: ['桐島ゆうじ オフィシャルサイト', 'www.kirishima-yuji.jp'],
   };
   const accounts = new Set(['ship', 'shop', 'cook', 'bank', 'market']);
   const docs = [
@@ -39,6 +42,12 @@
     ['maker','security','当社の名前をかたる警告画面について','当社がブラウザの警告で電話を求めることはありません。画面に表示された連絡先やダウンロード案内にご注意ください。','ウイルス警告 電話番号 偽 サポート'],
     ['reviews','review','KUTSU-YASU MARKETの口コミ・評判','購入者から「代金を振り込んでも届かない」「問い合わせへの返事がない」という投稿が寄せられています。','KUTSU YASU MARKET クツヤス 評判 レビュー 偽物 通販'],
     ['question','forum','KUTSU-YASU MARKETで注文したのに商品が届きません','質問：代金を振り込んで1週間たちました。回答：注文確認メールと振込の記録を手元に残し、銀行や相談窓口に連絡しましょう。','KUTSU YASU MARKET 評判 口コミ 届かない'],
+    ['oneclick','police','ワンクリック詐欺・架空請求にご注意ください','動画や漫画のサイトで、ボタンを押しただけ（または開いただけ）で「登録完了」「料金」と表示されても、契約は成立していません。表示された番号に電話やメールをせず、「解約」のページに名前や電話番号を入れないでください。画面を閉じて無視しましょう。','ワンクリック詐欺 ゼロクリック 架空請求 登録完了 解約 退会 料金 請求 動画 漫画 無料 タブ 閉じても'],
+    ['invest','police','SNS型投資詐欺にご注意ください','SNSやマッチングアプリで知り合った人、有名人を名乗る人から、投資に誘われる被害が増えています。「元本保証」「必ずもうかる」は詐欺の決まり文句です。LINEのグループへの招待、知らないアプリ、個人名義の口座への振込、出金のための手数料や税金の請求に注意してください。','投資 詐欺 SNS 有名人 LINE 元本保証 もうかる 出金 手数料 税金 株 FX 暗号資産'],
+    ['tvdrama','tv','あの夏の約束｜見逃し配信','最新話（第10話・最終話）は、放送終了後7日間、無料で見られます（広告つき）。会員登録は不要です。','ドラマ 見逃し 無料 配信 公式 あの夏の約束 最終話'],
+    ['comic','comic','星降る町のレシピ｜無料で読む','第1巻と第2巻は無料。最新の第12巻は1話60円から読めます。','漫画 マンガ まんが 無料 全巻 読み放題 公式 星降る町のレシピ 最新刊'],
+    ['kirishima','celeb','【重要】私の名前をかたる偽アカウントにご注意ください','私や事務所が、SNSのメッセージで投資に誘うことはありません。「桐島ゆうじ【公式】」などを名乗るアカウントや、投資の勉強会・グループへの招待は、すべて偽物です。本物のアカウントは、このサイトからリンクしているものだけです。','桐島ゆうじ 桐島 経済アナリスト 投資 なりすまし 偽アカウント 有名人 勉強会 公式'],
+    ['mirai-q','forum','ミライトレードというアプリで出金できません','質問：SNSで知り合った人に誘われて入れた投資アプリで、出金しようとしたら「手数料と税金を先に振り込んで」と言われました。回答：詐欺です。それ以上振り込まず、すぐに銀行と警察に相談してください。','ミライトレード みらいとれーど アプリ 出金 できない 手数料 税金 投資 詐欺 SNS'],
     ['sound','forum','パソコンに警告が出て音が鳴りやみません','質問：画面に電話番号が出ました。回答：その番号には電話せず、まず警告が表示されているタブを閉じましょう。','ウイルス 感染 音 警告'],
   ].map(([id, site, title, body, tags, photo]) => ({id, site, title, body, tags, photo}));
   for (const site of accounts) {
@@ -57,7 +66,7 @@
     <button type="submit">検索</button></form>`;
   const logo = () => '<span class="vw-logo" aria-label="サガシモ"><i>サ</i><i>ガ</i><i>シ</i><i>モ</i></span>';
   /* 検索結果の1件の上の行（ファビコン・サイト名・URL）。見本は国内の大手検索サイトの検索結果 */
-  const fvColor = {search:'#4285f4', ship:'#0a7d4f', shop:'#f08300', cook:'#715b38', market:'#111', bank:'#1b6fa3', city:'#2f6f4f', police:'#1d3f8f', security:'#c62828', review:'#a5650a', forum:'#3b7d3b'};
+  const fvColor = {celeb:'#2f4b7c', tv:'#e4572e', comic:'#f2a900', search:'#4285f4', ship:'#0a7d4f', shop:'#f08300', cook:'#715b38', market:'#111', bank:'#1b6fa3', city:'#2f6f4f', police:'#1d3f8f', security:'#c62828', review:'#a5650a', forum:'#3b7d3b'};
   const src = (name, url, color = '#5f6368') => `<div class="vw-src"><span class="fv" style="background:${color}">${esc(name.charAt(0))}</span><span><b>${esc(name)}</b><small>${esc(url)}</small></span></div>`;
   const serpTop = (q, site = 'search', tab = 'all') => `<div class="vw-top">${site==='search' ? '<button type="button" data-web="web/home/search/" aria-label="検索ホーム">'+logo()+'</button>' : '<b>'+esc(sites[site][0])+'</b>'}${form(q,site)}</div>`
     + (site === 'search' ? `<nav class="vw-tabs" aria-label="検索の種類">${['all','images'].map(t=>btn(t==='all'?'ウェブ':'画像',`data-web="${esc(route(t==='all'?'results':'images',site,q))}" aria-pressed="${t===tab}"`)).join('')}<span>動画</span><span>ニュース</span><span>地図</span><span>ショッピング</span><span>一覧</span></nav>` : '');
@@ -74,7 +83,7 @@
   }
   function searchPage(vm, q, site = 'search', tab = 'all', dev = 'pc') {
     if (!q && site === 'search' && tab !== 'images') {
-      const suggested = vm.sc.id === 'fake-shop' ? (vm.flags.shopSeen ? 'KUTSU-YASU MARKET 評判' : '人気スニーカー 激安') : vm.sc.id === 'phishing' ? 'ハシレ運輸' : 'ウイルス 警告';
+      const suggested = vm.sc.suggest ? (typeof vm.sc.suggest === 'function' ? vm.sc.suggest(vm) : vm.sc.suggest) : vm.sc.id === 'fake-shop' ? (vm.flags.shopSeen ? 'KUTSU-YASU MARKET 評判' : '人気スニーカー 激安') : vm.sc.id === 'phishing' ? 'ハシレ運輸' : 'ウイルス 警告';
       return `<div class="vw-home">${logo()}${form()}<div class="vw-shortcuts">${['ship','shop','cook','bank'].map(k=>docBtn(homeDoc[k],sites[k][0])).join('')}</div><div class="vw-suggest"><h4>急上昇ワード</h4>${[vm.sc.id==='fake-shop' && vm.flags.shopSeen && site==='search' && dev==='pc' ? btn(suggested,'data-act="search-review"') : goBtn(suggested,'results','search',suggested), goBtn('あすの天気','results','search','あすの天気'), goBtn('年末調整 書き方','results','search','年末調整 書き方')].join('')}</div></div>`;
     }
     const hits = find(q,site).filter(d => tab !== 'images' || d.photo);
@@ -83,8 +92,9 @@
     const offer = vm.sc.id === 'fake-shop' && dev === 'pc' && site === 'search' && tab === 'all'
       && terms.length > 0 && terms.every(term => storeWords.includes(term));
     const exerciseResult = offer ? `<article class="vw-hit">${src('KUTSU-YASU MARKET','https://kutsuyasu-market.shop › sale',fvColor.market)}<h3><button data-act="open-shop">KUTSU-YASU MARKET｜スニーカー</button></h3><p>スニーカーの商品ページ。</p></article>` : '';
-    const results = exerciseResult + hits.map(d => `<article class="vw-hit">${tab==='images' ? `<img src="${S.IMG}${d.photo}" alt="">` : ''}${src(sites[d.site][0],'https://'+sites[d.site][1]+' › '+d.id,fvColor[d.site])}<h3>${docBtn(d.id)}</h3><p>${esc(d.body)}</p></article>`).join('');
-    return `<div class="vw-results">${serpTop(q,site,tab)}<section class="vw-hits"><p class="vw-count" role="status">${q ? '' : '掲載ページ　'}約${hits.length + Number(offer)}件　1ページ目</p>${results || `<p>「${esc(q)}」に一致する情報は見つかりませんでした。</p>`}</section>${site==='search' ? serpFoot : ''}</div>`;
+    const extra = site === 'search' && tab === 'all' && vm.sc.searchHits && q ? vm.sc.searchHits(vm, norm(q), dev) : [];
+    const results = exerciseResult + extra.join('') + hits.map(d => `<article class="vw-hit">${tab==='images' ? `<img src="${S.IMG}${d.photo}" alt="">` : ''}${src(sites[d.site][0],'https://'+sites[d.site][1]+' › '+d.id,fvColor[d.site])}<h3>${docBtn(d.id)}</h3><p>${esc(d.body)}</p></article>`).join('');
+    return `<div class="vw-results">${serpTop(q,site,tab)}<section class="vw-hits"><p class="vw-count" role="status">${q ? '' : '掲載ページ　'}約${hits.length + Number(offer) + extra.length}件　1ページ目</p>${results || `<p>「${esc(q)}」に一致する情報は見つかりませんでした。</p>`}</section>${site==='search' ? serpFoot : ''}</div>`;
   }
   function siteHeader(site) {
     return `<header class="vw-sitehead"><strong>${esc(sites[site][0])}</strong><nav>${goBtn('サイト内検索','results',site,'')}${accounts.has(site)?accountBtn(site):''}</nav></header>`;
@@ -118,13 +128,14 @@
     if (kind==='account') { body=account(vm,dev,site);title+='｜マイページ';url+='account'; }
     else if (kind==='doc') {const d=byId[val];body=article(d,vm,dev);title=d.title;url=urlFor(d);}
     else if (kind==='tracking') {
-      body=siteHeader('ship')+'<div class="vw-article"><h2>荷物を調べる</h2><form data-tracking><label>お問い合わせ番号<input name="number" maxlength="14" inputmode="numeric" required></label><button class="vw-primary">配送状況を確認</button></form><p role="status"></p></div>';url+='tracking';
+      body=siteHeader('ship')+'<div class="vw-article"><h2>荷物を調べる</h2><form data-tracking><label>お問い合わせ番号<input name="number" maxlength="14" inputmode="numeric" list="ship-history" autocomplete="on" placeholder="伝票番号（12桁）" required></label>'+S.web.shipHistory+'<button class="vw-primary">配送状況を確認</button></form><p role="status"></p></div>';url+='tracking';
     } else {body=searchPage(vm,val,site,kind==='images'?'images':'all',dev);if(val){title=val+' - '+title;url+='search?q='+encodeURIComponent(val);}}
     const html = dev==='phone'?S.mBrowser({host:sites[site][1], body}):body;
     return {url,title,html};
   }
   function openDoc(vm,dev,id) {
     const d=byId[id]; if(!d)return;
+    if(vm.sc.docRoutes && vm.sc.docRoutes[id])return vm.act(vm.sc.docRoutes[id],dev);
     if(d.account)return vm.go(dev,route('account',d.site));
     const action = {delivery:'open-hs-site', shoes:'open-pochitto', scams:'open-city'}[id];
     if(dev==='pc' && action && vm.sc.actions[action]){
@@ -140,7 +151,13 @@
     e.preventDefault();
     if(f.hasAttribute('data-tracking')){
       const n=f.elements.number.value.normalize('NFKC').replace(/[\s-]/g,'');
-      f.parentNode.querySelector('[role=status]').textContent=n==='441820937716'?'11月10日　配達完了　ポチッと通販のお荷物':'該当する荷物がありません。番号を確認してください。';return;
+      const out=f.parentNode.querySelector('[role=status]');
+      const known={'441820937716':'4418-2093-7716　11月10日　配達完了（ポチッと通販さまより）','552100873346':'5521-0087-3346　10月28日　配達完了（ふるさとカゴさまより）'};
+      if(known[n]){out.textContent=known[n];vm.log('check','公式で、荷物の配送状況を調べた',dev);return;}
+      const shown=n.replace(/^(\d{4})(\d{4})(\d{4})$/,'$1-$2-$3');
+      out.textContent=n?`お問い合わせ番号 ${shown} のお荷物は見つかりませんでした。番号をお確かめのうえ、もう一度入力してください。`:'お問い合わせ番号を入力してください。';
+      if(n==='412733905512'){vm.flags.numberNotFound=true;vm.log('check','SMSのお問い合わせ番号を公式で調べた（荷物は見つからなかった）',dev);}
+      return;
     }
     const q=f.elements.q.value.trim().slice(0,120), site=f.dataset.search;
     if(!q && site==='search'){vm.go(dev,route('home','search'));return;}
@@ -149,6 +166,7 @@
       if(/(kutsu|くつやす)/i.test(key) && /評判|口コミ|れびゅー/.test(key))vm.log('check','店の名前で評判を検索した',dev);
       if(key==='人気すにーかー 激安'){vm.go(dev,'search1');return;}
     }
+    if(site==='search' && vm.sc.onSearch)vm.sc.onSearch(vm,key,dev);
     if(site==='search' && vm.sc.id==='support-scam' && /警告|ういるす|050|さぽーと|感染/.test(key)){
       if(dev==='phone'){vm.act('search-warning','phone');return;}
       vm.log('check','警告の文を検索した',dev);
@@ -223,5 +241,7 @@
     show();input.focus();
   }
 
-  S.web={findInPage,view,submit,click,openDoc,form,goBtn,docBtn,accountBtn,searchPage,logo,src,serpTop,serpFoot,fvColor};
+  /* ブラウザが覚えている、前に入れた伝票番号（入力欄を押すと候補に出る） */
+  const shipHistory='<datalist id="ship-history"><option value="441820937716"><option value="552100873346"></datalist>';
+  S.web={findInPage,view,submit,click,openDoc,form,goBtn,docBtn,accountBtn,searchPage,logo,src,serpTop,serpFoot,fvColor,shipHistory};
 })();

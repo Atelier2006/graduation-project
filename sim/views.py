@@ -83,7 +83,8 @@ def api_play(request):
             n = item.get("n")
             n = n if type(n) is int and 0 < n <= ai.MAX_TURNS else 1  # True/False は回数にしない
             talks += n
-            steps.append(PlayStep(order=len(steps) + 1, kind=kind, label=f"電話の相手と自由に話した（{n}回）", device="phone"))
+            label = ai.talk_label(sc.slug, item.get("scene"))
+            steps.append(PlayStep(order=len(steps) + 1, kind=kind, label=f"{label}（{n}回）", device="phone"))
             continue
         steps.append(PlayStep(order=len(steps) + 1, kind=kind, label=str(item.get("label", ""))[:120], device=dev))
     counts = Counter(s.kind for s in steps)
@@ -99,7 +100,7 @@ def api_play(request):
 
 @require_GET
 def api_talk_status(request):
-    """電話の場面で、AI と自由に話せるか（このPCで開いていて、Ollama が動いていて、モデルが入っているか）。"""
+    """電話やチャットの場面で、AI と自由に話せるか（このPCで開いていて、Ollama が動いていて、モデルが入っているか）。"""
     if settings.AI_ENABLED and not ai.usable(request):
         return JsonResponse({"enabled": True, "ready": False, "local_only": True})
     return JsonResponse(ai.status())
@@ -119,7 +120,8 @@ def _too_many(request):
 
 @require_POST
 def api_talk(request):
-    """電話の相手（詐欺師の役）のセリフを返す。入力された文字は保存しない。"""
+    """電話やチャットの相手（詐欺師の役）のセリフを返す。入力された文字は保存しない。
+    vars（年代など、画面で選んだこと）は、場面ごとに決めた値だけを受け付ける。"""
     if not settings.AI_ENABLED:
         return JsonResponse({"error": "AI との会話は使えない設定です。"}, status=503)
     if not ai.usable(request):
@@ -141,7 +143,7 @@ def api_talk(request):
                     raise ValueError
                 text = ai.clean_input(text)
             else:
-                text = ai.check_reply(text)[0]
+                text = ai.check_reply(text, sc.kind)[0]
             if not text:
                 raise ValueError
             history.append({"role": role, "text": text})
@@ -151,7 +153,7 @@ def api_talk(request):
         return JsonResponse({"error": "送られてきた会話の形が正しくありません。"}, status=400)
     if _too_many(request):
         return JsonResponse({"error": "少し時間をおいてから、もう一度話してください。"}, status=429)
-    text, source = ai.reply(sc, history)
+    text, source = ai.reply(sc, history, ai.clean_vars(sc, data.get("vars")))
     return JsonResponse({"reply": text, "source": source})
 
 

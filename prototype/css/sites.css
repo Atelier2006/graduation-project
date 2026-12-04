@@ -79,6 +79,13 @@
 .ha-seg span { flex: 1; text-align: center; font-size: 13px; padding: 5px 0; border-radius: 999px; color: #333; }
 .ha-seg .on { background: #ffcc00; font-weight: 700; }
 .ha-sub { font-size: 13px; font-weight: 700; color: #333; margin-top: 2px; }
+.ha-find { display: block; }
+.ha-find label { display: block; font-size: 15px; font-weight: 700; margin: 3px 0 6px; }
+.ha-in { display: flex; border: 1px solid #c9ccc6; border-radius: 8px; background: #fff; overflow: hidden; }
+.ha-in input { flex: 1; min-width: 0; border: 0; padding: 9px 11px; font-size: 15px; background: transparent; }
+.ha-in button { width: 44px; color: #fff; background: #0a7d4f; display: grid; place-items: center; }
+.ha-found:empty { display: none; }
+.ha-found { margin: 6px 0 0; font-size: 13px; line-height: 1.55; background: #fff; border-radius: 8px; padding: 9px 11px; border: 1px solid #e1e3df; }
 .ha-empty { background: #fff; border-radius: 8px; padding: 13px 12px; text-align: center; border: 1px solid #e1e3df; }
 .ha-empty b { display: block; font-size: 14px; font-weight: 600; }
 .ha-empty span { display: block; font-size: 12px; color: #6b6f6b; margin-top: 3px; }
@@ -497,7 +504,9 @@
 .kk-btns { display: flex; gap: 8px; margin-top: 12px; }
 .kk-btns > * { display: flex; align-items: center; gap: 4px; border: 1px solid #ddd; border-radius: 6px; padding: 6px 12px; font-size: 12.5px; }
 .kk-btns .save { background: #222; color: #fff; border-color: #222; }
-.kk-ad { display: block; position: relative; width: 100%; max-width: 340px; margin-top: 22px; text-align: left; }
+.kk { position: relative; }
+.kk-trap { position: absolute; inset: 0; z-index: 5; background: transparent; cursor: pointer; }
+.kk-ad { z-index: 6; display: block; position: relative; width: 100%; max-width: 340px; margin-top: 22px; text-align: left; }
 .kk-ad .adl { position: absolute; right: 0; top: -15px; display: flex; gap: 3px; font-size: 9.5px; color: #777; }
 .kk-ad .adl i { font-style: normal; border: 1px solid #bbb; border-radius: 2px; padding: 0 3px; line-height: 1.2; }
 .kk-ad .go { display: block; background: #f08a24; color: #fff; border-radius: 6px; padding: 10px 14px; font-size: 14px; font-weight: 700; text-align: center; box-shadow: 0 2px 0 #c96a10; }
@@ -519,18 +528,12 @@
    うしろに偽のサポートページ（暗く）、上の黒い帯に黄色の文、まん中の青い警告の窓（エラーコード・電話番号・赤いボタン）、
    ブラウザの「〜の内容」の小窓、左下のスキャン、右下の「リモートサポート」の札
    ===================================================================== */
-.ms { position: absolute; inset: 0; overflow: hidden; background: #fff; font-family: var(--win); color: #1f1f1f; }
-.ms-page { position: absolute; inset: 0; background: #fff; }
-.ms-page::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.4); }
-.ms-page .hd { display: flex; align-items: center; gap: 18px; padding: 10px 24px; border-bottom: 1px solid #e5e5e5; font-size: 13px; }
-.ms-page .hd b { font-size: 15px; margin-right: 10px; }
-.ms-page .bd { display: grid; grid-template-columns: 1fr 260px; gap: 30px; padding: 130px 40px 0; }
-.ms-page h3 { font-size: 28px; font-weight: 600; }
-.ms-page p { margin-top: 8px !important; color: #555; }
-.ms-page li { margin-bottom: 14px; font-size: 13px; }
-.ms-page li b { display: block; font-weight: 400; }
-.ms-page li u { color: #0067b8; font-size: 12px; }
-.ms-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: rgba(0,0,0,.9); color: #ffe14d; padding: 8px 30px; font-size: 12.5px; line-height: 1.55; text-align: center; }
+.ms { position: absolute; inset: 0; overflow: hidden; background: #000; font-family: var(--win); color: #1f1f1f; }
+/* うしろは赤と黒。「ウイルスに感染しています」の字をくり返して敷きつめる（公的機関の画面例と同じ作り） */
+.ms-page { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, #8a0000 0%, #3a0000 50%, #000 100%); overflow: hidden; }
+.ms-page .wm { position: absolute; inset: -40% -20%; transform: rotate(-12deg); font: 900 30px/1.5 var(--font); color: rgba(255,60,60,.22); word-break: break-all; letter-spacing: 2px; }
+.ms-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: #b00000; color: #ffe14d; padding: 8px 30px; font-size: 12.5px; line-height: 1.55; text-align: center; animation: ms-blink 1s steps(1) infinite; }
+@keyframes ms-blink { 50% { background: #000; } }
 .ms-bar b { display: block; color: #fff; font-size: 14px; }
 .ms-win { position: absolute; z-index: 3; background: #fff; color: #1f1f1f; border: 1px solid #888; box-shadow: 0 12px 40px rgba(0,0,0,.45); }
 .ms-win .tb { height: 30px; display: flex; align-items: center; gap: 8px; padding-left: 10px; font-size: 12px; background: #fff; color: #1f1f1f; border-bottom: 1px solid #ddd; }
@@ -547,7 +550,7 @@
 .ms-tel b { display: block; font-size: 32px; letter-spacing: 1px; line-height: 1.2; }
 .ms-count { background: #ffd54a; color: #5a1d00; padding: 6px 10px; font-size: 13px; font-weight: 700; text-align: center; }
 .ms-qs { text-align: center; margin-top: 10px; }
-.ms-qs span { display: inline-block; background: #e81123; color: #fff; border-radius: 6px; padding: 7px 22px; font-size: 13px; font-weight: 700; }
+.ms-qs span, .ms-qs button { display: inline-block; background: #e81123; color: #fff; border-radius: 6px; padding: 7px 22px; font-size: 13px; font-weight: 700; }
 .ms-main .ft { display: flex; align-items: center; gap: 8px; padding: 10px 16px 14px; }
 .ms-main .ft > span:first-child { margin-right: auto; font-size: 12px; opacity: .8; }
 .ms-main .ft .b { min-width: 96px; text-align: center; border: 1px solid #fff; padding: 5px 12px; font-size: 12.5px; }
@@ -620,3 +623,251 @@
 .hb-news li { display: flex; align-items: center; gap: 8px; padding: 8px 0 0; font-size: 12px; line-height: 1.4; }
 .hb-news .tg { flex: none; font-size: 10px; font-weight: 700; color: #c62828; border: 1px solid #c62828; border-radius: 3px; padding: 0 4px; }
 .hb-news .tg.g { color: #1b6fa3; border-color: #1b6fa3; }
+
+/* 増えていく警告の窓 */
+.ms-pop { width: 300px; z-index: 6; border-color: #7a0000; }
+.ms-pop .tb { background: #c42b1c; color: #fff; border-bottom: 0; }
+.ms-pop .tb .ic { color: #ffd54a; }
+.ms-pop .in { padding: 10px 14px 12px; font-size: 12.5px; line-height: 1.6; }
+.ms-pop .in > b { display: block; color: #c42b1c; font-size: 14.5px; }
+.ms-pop .in p { margin: 4px 0 0 !important; }
+.ms-pop .bt { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+.ms-pop .bt button { min-width: 78px; border: 1px solid #adadad; background: #e1e1e1; padding: 3px 10px; font-size: 12px; }
+.ms-pop .bt button.p { border-color: #0067c0; background: #0067c0; color: #fff; }
+.ms-win .tb .wc button { width: 36px; height: 100%; display: flex; align-items: center; justify-content: center; }
+.ms-up { left: 340px; top: 470px; width: 320px; z-index: 7; border-color: #7a0000; }
+.ms-up .tb { background: #c42b1c; color: #fff; }
+.ms-up .in { padding: 10px 14px 12px; font-size: 12.5px; line-height: 1.6; }
+.ms-up .in > b { color: #c42b1c; font-size: 14px; }
+.ms-up .bar { height: 12px; background: #e6e6e6; margin: 8px 0 4px; }
+.ms-up .bar i { display: block; height: 100%; width: 8%; background: #c42b1c; animation: ms-up 20s linear forwards; }
+@keyframes ms-up { to { width: 96%; } }
+.ms-up small { color: #666; }
+/* 何もしないで45秒たったとき：情報を抜かれているように見せる（見せかけ） */
+.ms-steal { position: absolute; inset: 0; z-index: 40; background: rgba(0,0,0,.92); display: grid; place-items: center; animation: ms-fade .4s ease; }
+@keyframes ms-fade { from { opacity: 0; } }
+.ms-steal .box { width: 540px; color: #7CFC7C; font: 400 13px/1.8 var(--mono); }
+.ms-steal b { display: block; color: #fff; font-size: 16px; margin-bottom: 8px; }
+.ms-steal li { opacity: 0; animation: ms-line .2s ease forwards; }
+.ms-steal li:nth-child(1) { animation-delay: .3s; } .ms-steal li:nth-child(2) { animation-delay: .7s; } .ms-steal li:nth-child(3) { animation-delay: 1.1s; } .ms-steal li:nth-child(4) { animation-delay: 1.5s; }
+@keyframes ms-line { to { opacity: 1; } }
+.ms-steal .bar { height: 10px; background: #1d3b1d; margin: 12px 0 6px; }
+.ms-steal .bar i { display: block; height: 100%; width: 0; background: #7CFC7C; animation: ms-up 1.6s linear forwards; }
+.ms-steal small { color: #ff6b6b; }
+/* 広告から飛ばされる途中のページ */
+.rd { height: 100%; display: grid; place-items: center; background: #fff; }
+.rd-spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #e3e5e8; border-top-color: #1a73e8; animation: rd-spin .8s linear infinite; }
+@keyframes rd-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ms-bar, .rd-spin { animation: none; } }
+
+/* =====================================================================
+   ④ ワンクリック詐欺
+   ===================================================================== */
+/* 偽の動画サイト：海賊版のドラマを集めたサイト（黒い地、ピンクの見出し、大きな再生の枠） */
+.dn { background: #141414; color: #eee; min-height: 100%; font: 14px/1.55 -apple-system, "Hiragino Sans", "Yu Gothic UI", sans-serif; padding-bottom: 16px; }
+.dn-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #000; border-bottom: 2px solid #d6246e; }
+.dn-logo { font: 800 18px/1 "Hiragino Sans", sans-serif; color: #fff; letter-spacing: .5px; }
+.dn-logo i { font-style: normal; color: #ff3d8b; }
+.dn-hd { font: 700 10px/1 sans-serif; border: 1px solid #ff3d8b; color: #ff3d8b; border-radius: 3px; padding: 2px 4px; }
+.dn-mn { margin-left: auto; color: #bbb; }
+.dn-ad { margin: 8px 12px; padding: 8px 10px; background: linear-gradient(90deg, #5b1a3a, #2b2b6b); border-radius: 4px; font-size: 12px; color: #ffd6e6; }
+.dn h2 { font-size: 17px; margin: 10px 12px 2px; color: #fff; }
+.dn-meta { margin: 0 12px 8px; font-size: 12px; color: #999; }
+.dn-player { position: relative; margin: 0 0 10px; aspect-ratio: 16 / 10; background: radial-gradient(ellipse at 30% 40%, #3b4a6b 0%, #1d2333 45%, #07080c 100%); overflow: hidden; }
+.dn-player::before { content: ""; position: absolute; left: 18%; bottom: 0; width: 26%; height: 70%; border-radius: 50% 50% 0 0; background: rgba(0,0,0,.55); }
+.dn-player::after { content: ""; position: absolute; right: 20%; bottom: 0; width: 22%; height: 62%; border-radius: 50% 50% 0 0; background: rgba(0,0,0,.45); }
+.dn-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; background: rgba(214,36,110,.9); color: #fff; display: grid; place-items: center; z-index: 1; }
+.dn-time, .dn-q { position: absolute; bottom: 8px; font-size: 11px; color: #ddd; background: rgba(0,0,0,.55); padding: 1px 6px; border-radius: 3px; z-index: 1; }
+.dn-time { left: 8px; } .dn-q { right: 8px; }
+.dn-up { position: absolute; inset: 10px 12px; z-index: 3; background: #fff; color: #222; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 6px 22px rgba(0,0,0,.6); }
+.dn-up b { display: flex; align-items: center; gap: 6px; font-size: 15px; color: #c62828; }
+.dn-up p { margin: 0; font-size: 13px; line-height: 1.5; }
+.dn-ok { background: #e53935; color: #fff; font: 700 16px/1 sans-serif; padding: 12px; border-radius: 6px; animation: dn-pulse 1.4s infinite; }
+.dn-no { color: #777; font-size: 12px; padding: 2px; }
+.dn-up small { font-size: 8.5px; line-height: 1.35; color: #9a9a9a; }
+@keyframes dn-pulse { 50% { box-shadow: 0 0 0 5px rgba(229,57,53,.3); } }
+.dn-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 12px 10px; }
+.dn-tags span { font-size: 11px; color: #ff8fbc; background: #2a1a22; padding: 2px 8px; border-radius: 10px; }
+.dn h3 { font-size: 14px; margin: 14px 12px 6px; color: #fff; border-left: 3px solid #d6246e; padding-left: 6px; }
+.dn-rel { list-style: none; margin: 0 12px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dn-rel button { display: block; width: 100%; text-align: left; color: #ddd; font-size: 12px; }
+.dn-rel i { display: block; aspect-ratio: 16 / 9; border-radius: 4px; background: linear-gradient(135deg, #2c3550, #0d0f16); margin-bottom: 3px; }
+.dn-com { list-style: none; margin: 0 12px; padding: 0; }
+.dn-com li { padding: 7px 0; border-bottom: 1px solid #2a2a2a; font-size: 13px; }
+.dn-com b { color: #ff8fbc; margin-right: 6px; } .dn-com small { color: #888; font-size: 11px; } .dn-com p { margin: 2px 0 0; }
+.dn-foot { margin: 14px 12px 0; font-size: 11px; color: #777; }
+@media (prefers-reduced-motion: reduce) { .dn-ok { animation: none; } }
+
+/* 料金の請求の画面（赤い見出し、表、端末の情報、小さな解約のリンク） */
+.bl { position: relative; min-height: 100%; background: #fff; color: #222; font: 14px/1.6 -apple-system, "Hiragino Sans", "Yu Gothic UI", sans-serif; padding: 0 0 18px; }
+.bl-head { background: #222; color: #fff; font-size: 12px; padding: 8px 12px; }
+.bl-done { margin: 12px; padding: 14px 12px; border: 2px solid #d32f2f; border-radius: 6px; text-align: center; background: #fff5f5; }
+.bl-done b { display: block; font-size: 20px; color: #d32f2f; }
+.bl-done span { font-size: 12px; color: #555; }
+.bl-lead { margin: 0 12px 10px; font-size: 13.5px; }
+.bl-lead b { color: #d32f2f; }
+.bl-tb { width: calc(100% - 24px); margin: 0 12px 10px; border-collapse: collapse; font-size: 13px; }
+.bl-tb th, .bl-tb td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+.bl-tb th { width: 34%; background: #f3f3f3; font-weight: 600; }
+.bl-tb .big { font-size: 18px; color: #d32f2f; }
+.bl-dev { margin: 0 12px 10px; padding: 8px 10px; background: #222; color: #fff; border-radius: 4px; font-size: 12px; }
+.bl-dev b { color: #ffeb3b; }
+.bl-dev dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 4px 0 0; }
+.bl-dev dt { color: #bbb; } .bl-dev dd { margin: 0; font-family: Menlo, Consolas, monospace; }
+.bl-warn { margin: 0 12px 12px; font-size: 12px; color: #d32f2f; font-weight: 600; }
+.bl-pay { display: block; width: calc(100% - 24px); margin: 0 12px 8px; padding: 12px; background: #d32f2f; color: #fff; font: 700 15px/1 sans-serif; border-radius: 6px; text-align: center; }
+.bl-tel { display: block; width: calc(100% - 24px); margin: 0 12px 12px; padding: 10px; border: 1px solid #d32f2f; color: #d32f2f; font-weight: 700; border-radius: 6px; text-align: center; }
+.bl-back { display: block; margin: 4px auto 0; color: #1a73e8; font-size: 13px; }
+.bl-small { margin: 0 12px; font-size: 10.5px; color: #777; line-height: 1.5; }
+.bl-small button { color: #1a73e8; text-decoration: underline; font-size: inherit; }
+.bl-h { margin: 14px 12px 8px; font-size: 18px; border-bottom: 2px solid #d32f2f; padding-bottom: 4px; }
+.bl-f { display: block; margin: 0 12px 10px; font-size: 12px; color: #555; }
+.bl-f span { display: block; margin-bottom: 3px; }
+.bl-f input { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #bbb; border-radius: 4px; font-size: 15px; color: #222; background: #fff; }
+.bl-err { margin: 0 12px 12px; padding: 10px 12px; border-left: 4px solid #d32f2f; background: #fff1f1; font-size: 13px; }
+.bl-err b { color: #d32f2f; font-size: 15px; } .bl-err p { margin: 6px 0 0; }
+/* ボタンを押した直後：カメラで写されたように、画面が白く光る（見せかけ） */
+.bl-flash { position: absolute; inset: 0; z-index: 9; background: #fff; pointer-events: none; animation: bl-flash .9s ease-out forwards; }
+@keyframes bl-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bl-flash { display: none; } }
+
+/* 公式の見逃し配信（白い地、番組の写真の枠、話数の一覧） */
+.tv { background: #fff; color: #222; min-height: 100%; font: 14px/1.6 -apple-system, "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+.tv-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #eee; font-size: 12px; color: #555; }
+.tv-logo { display: flex; align-items: center; gap: 6px; font: 800 18px/1 sans-serif; color: #222; }
+.tv-logo i { font-style: normal; width: 22px; height: 22px; border-radius: 6px; background: #e4572e; color: #fff; display: grid; place-items: center; font-size: 11px; }
+.tv-key { position: relative; aspect-ratio: 16 / 9; max-height: 320px; background: linear-gradient(160deg, #f7c59f 0%, #ef8354 45%, #4f5d75 100%); display: grid; place-items: center; }
+.tv-key .pl { width: 56px; height: 56px; border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; display: grid; place-items: center; }
+.tv-in { padding: 12px 14px 18px; max-width: 680px; margin: 0 auto; }
+.tv-in small { color: #777; font-size: 12px; }
+.tv-in h2 { margin: 2px 0; font-size: 20px; }
+.tv-lim { margin: 6px 0 10px; font-size: 12.5px; color: #0a7d4f; font-weight: 600; }
+.tv-play { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; max-width: 360px; padding: 12px; background: #e4572e; color: #fff; font: 700 15px/1 sans-serif; border-radius: 24px; }
+.tv-in h3 { font-size: 14px; margin: 16px 0 4px; }
+.tv-in ul { margin: 0; padding: 0; list-style: none; }
+.tv-in li { padding: 8px 0; border-bottom: 1px solid #eee; font-size: 13px; }
+
+/* =====================================================================
+   ⑤ ゼロクリック詐欺
+   ===================================================================== */
+/* 海賊版の漫画サイト（白い地、オレンジのロゴ、表紙、全巻の並び、広告の帯） */
+.zc { position: relative; min-height: 100%; background: #fafafa; color: #222; font: 14px/1.6 "Yu Gothic UI", Meiryo, sans-serif; padding-bottom: 20px; }
+.zc-trap { position: absolute; inset: 0; z-index: 5; background: transparent; cursor: pointer; }
+.zc-head { display: flex; align-items: center; gap: 18px; padding: 10px 24px; background: #fff; border-bottom: 3px solid #ff6f00; }
+.zc-logo { font: 800 22px/1 sans-serif; color: #ff6f00; } .zc-logo i { font-style: normal; color: #222; }
+.zc-s { display: flex; align-items: center; gap: 6px; flex: 1; max-width: 360px; border: 1px solid #ccc; border-radius: 18px; padding: 5px 12px; color: #888; font-size: 13px; }
+.zc-head nav { display: flex; gap: 16px; font-size: 13px; color: #444; }
+.zc-ad { margin: 12px 24px; padding: 10px 14px; background: linear-gradient(90deg, #ff9800, #ff3d00); color: #fff; font-weight: 700; border-radius: 4px; text-align: center; }
+.zc-main { display: flex; gap: 22px; margin: 0 24px; padding: 16px; background: #fff; border: 1px solid #eee; border-radius: 6px; }
+.zc-cv { flex: none; display: flex; flex-direction: column; justify-content: space-between; width: 150px; aspect-ratio: 2 / 3; border-radius: 4px; padding: 10px 8px; box-sizing: border-box; color: #fff; font-style: normal; text-shadow: 0 1px 3px rgba(0,0,0,.5); box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.zc-cv b { font-size: 15px; line-height: 1.3; } .zc-cv span { font: 800 28px/1 sans-serif; align-self: flex-end; }
+.zc-r h2 { margin: 4px 0; font-size: 22px; } .zc-r small { color: #888; font-size: 12px; }
+.zc-st { color: #f5a623; font-size: 13px; margin: 0 0 6px; }
+.zc-btns { display: flex; gap: 10px; margin-top: 10px; }
+.zc-read, .zc-dl { padding: 12px 22px; border-radius: 4px; font-weight: 700; font-size: 15px; }
+.zc-read { background: #ff6f00; color: #fff; } .zc-dl { background: #fff; color: #ff6f00; border: 2px solid #ff6f00; }
+.zc h3 { margin: 18px 24px 8px; font-size: 16px; border-left: 4px solid #ff6f00; padding-left: 8px; }
+.zc-vols { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin: 0 24px; }
+.zc-vols button { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; }
+.zc-vols .zc-cv { width: 100%; padding: 6px; } .zc-vols .zc-cv b { font-size: 11px; } .zc-vols .zc-cv span { font-size: 20px; }
+.zc-foot { margin: 18px 24px 0; font-size: 11px; color: #999; }
+/* 勝手に開く「登録完了」のページ（パソコンでは真ん中に寄せる） */
+.bl.zs { max-width: 620px; margin: 0 auto; box-shadow: 0 0 0 1px #eee; }
+.zs-top { display: flex; align-items: center; gap: 6px; background: #c62828; color: #fff; font-weight: 700; padding: 10px 14px; }
+.bl.zs .bl-pay, .bl.zs .bl-tel { max-width: 420px; margin-left: auto; margin-right: auto; }
+/* 公式の漫画サービス */
+.ch { min-height: 100%; background: #fff; color: #222; font: 14px/1.6 "Yu Gothic UI", Meiryo, sans-serif; }
+.ch-head { display: flex; align-items: center; gap: 18px; padding: 12px 24px; border-bottom: 1px solid #eee; font-size: 13px; color: #555; }
+.ch-head span { display: flex; align-items: center; gap: 6px; } .ch-head .r { margin-left: auto; }
+.ch-logo { font: 800 20px/1 sans-serif; color: #222; } .ch-logo i { font-style: normal; color: #f2a900; }
+.ch-main { display: flex; gap: 24px; padding: 24px; max-width: 760px; }
+.ch-main h2 { margin: 2px 0 6px; font-size: 24px; } .ch-main small { color: #777; }
+.ch-free { color: #0a7d4f; font-weight: 600; margin: 0 0 12px; }
+.ch-read { padding: 12px 26px; background: #f2a900; color: #222; font-weight: 700; border-radius: 22px; font-size: 15px; }
+.ch-note { color: #777; font-size: 12px; }
+
+/* =====================================================================
+   ⑥ SNS型投資詐欺
+   ===================================================================== */
+/* ハレポト（写真のSNS）のメッセージ：白い地、上に相手、左は灰色・右は青紫の吹き出し */
+.px { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; color: #111; font-family: var(--ios); }
+.px-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 4px 12px 8px 6px; border-bottom: .5px solid #dbdbdb; }
+.px-head .back { display: flex; color: #111; }
+.px-av { flex: none; width: 32px; height: 32px; border-radius: 50%; color: #fff; display: grid; place-items: center; font: 700 14px var(--ios); }
+.px-av.big { width: 72px; height: 72px; font-size: 28px; }
+.px-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; } .px-nm b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .px-nm small { font-size: 11.5px; color: #737373; }
+.px-ic { display: flex; gap: 12px; }
+.px-log { flex: 1; min-height: 0; overflow: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.px-top { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 12px; }
+.px-top b { font-size: 15px; margin-top: 4px; } .px-top small { color: #737373; font-size: 12px; }
+.px-prof { margin-top: 6px; background: #efefef; border-radius: 8px; padding: 5px 12px; font: 600 13px var(--ios); }
+.px-b { max-width: 78%; margin: 0; padding: 8px 12px; border-radius: 20px; font: 400 14.5px/1.45 var(--ios); overflow-wrap: anywhere; }
+.px-b.in { align-self: flex-start; background: #efefef; }
+.px-b.out { align-self: flex-end; background: linear-gradient(135deg, #6f3ff5, #3b6ef8); color: #fff; }
+.px-b.seq { display: none; } .px-b.seq.show { display: block; }
+.px-b.typing { display: flex; gap: 5px; padding: 12px 14px; }
+.px-b.typing i, .tm-b.typing i { width: 7px; height: 7px; border-radius: 50%; background: #999; animation: talk-dot 1.2s infinite ease-in-out; }
+.px-b.typing i:nth-child(3), .tm-b.typing i:nth-child(3) { animation-delay: .15s; } .px-b.typing i:nth-child(4), .tm-b.typing i:nth-child(4) { animation-delay: .3s; }
+.px-compose { flex: none; display: flex; align-items: center; gap: 10px; margin: 6px 10px 8px; padding: 6px 10px; border: 1px solid #dbdbdb; border-radius: 22px; color: #111; }
+.px-compose .f { color: #737373; font-size: 14px; }
+.px-note { font-size: 12px; color: #737373; text-align: center; margin: 4px 0 10px; }
+.px-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 2px; text-align: left; }
+.px-row span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; } .px-row b { font-size: 14px; } .px-row small { color: #737373; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.px-row em { font-style: normal; font-size: 11px; color: #c00; }
+/* 選ぶボタン（返事の候補） */
+.iv-choices { flex: none; display: flex; flex-direction: column; gap: 5px; padding: 7px 12px; background: rgba(255,255,255,.96); border-top: .5px solid #dbdbdb; }
+.iv-choices button { padding: 7px 12px; border-radius: 18px; border: 1px solid #3b6ef8; color: #2f5bd3; font: 600 13.5px var(--ios); background: #fff; text-align: center; }
+.iv-tm .iv-choices button { border-color: #06a35a; color: #057a44; }
+.iv-choices.wait { visibility: hidden; }
+.chat-talk { flex: none; padding: 6px 12px 2px; background: #fff; border-top: .5px solid #dbdbdb; }
+.chat-talk .ct-row input { color: #111; background: #f2f2f2; border-color: #dbdbdb; }
+.chat-talk .ct-row input::placeholder { color: #8e8e8e; }
+.chat-talk .ct-note { color: #737373; }
+/* トモトモのグループ・トークの一覧 */
+.iv-tm { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #8fa8d4; }
+.iv-chat { overflow: auto; }
+.iv-chat .tm-line.out.seq, .iv-chat .tm-day.seq { display: none; } .iv-chat .tm-line.out.seq.show { display: flex; } .iv-chat .tm-day.seq.show { display: block; }
+.static .iv-chat .tm-line.out.seq { display: flex; } .static .iv-chat .tm-day.seq { display: block; }
+.tm-b.iv-free.in { align-self: flex-start; margin-left: 38px; } .tm-b.iv-free.out { align-self: flex-end; }
+.tm-b.typing { display: flex; gap: 5px; padding: 12px 14px; }
+.iv-cmp { justify-content: flex-start; }
+.iv-link { display: flex; align-items: center; gap: 6px; font-weight: 700; color: #06a35a; }
+.iv-url { display: block; margin-top: 6px; color: #1a73e8; text-decoration: underline; font: inherit; text-align: left; }
+.iv-shot { display: flex; flex-direction: column; background: #0d1b3e; color: #fff; border-radius: 8px; padding: 8px 12px; } .iv-shot small { color: #9fb3d9; font-size: 11px; } .iv-shot b { color: #3ddc84; font-size: 20px; }
+.iv-list { flex: 1; background: #fff; font-family: var(--ios); }
+.iv-lh { padding: 6px 16px 10px; font-size: 22px; }
+.iv-li { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; text-align: left; border-bottom: .5px solid #eee; }
+.iv-li i { flex: none; width: 46px; height: 46px; border-radius: 50%; color: #fff; font: 700 17px/46px var(--ios); text-align: center; font-style: normal; }
+.iv-li span { flex: 1; min-width: 0; display: flex; flex-direction: column; } .iv-li b { font-size: 15px; } .iv-li small { color: #888; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iv-li em b { display: inline-block; min-width: 20px; height: 20px; border-radius: 10px; background: #06c755; color: #fff; font: 700 12px/20px var(--ios); text-align: center; font-style: normal; }
+.iv-skip { flex: 1; display: grid; place-items: center; background: #111; color: #fff; } .iv-skip b { font: 700 30px var(--ios); letter-spacing: .1em; animation: iv-fade 1.6s ease-in-out; }
+@keyframes iv-fade { 0% { opacity: 0; } 30%, 70% { opacity: 1; } 100% { opacity: .2; } }
+/* 偽の投資アプリ「ミライトレード」：紺の地、大きな残高、グラフ */
+.mt { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #0d1b3e; color: #fff; font-family: var(--ios); overflow: auto; }
+.mt-top { display: flex; align-items: center; justify-content: space-between; padding: 4px 14px 10px; font-size: 12px; color: #9fb3d9; }
+.mt-top b { color: #fff; font: 800 18px var(--ios); letter-spacing: .04em; } .mt-top b i, .mt-logo i { font-style: normal; color: #3ddc84; }
+.mt-top button { color: #fff; display: flex; }
+.mt-bal { padding: 6px 16px 0; display: flex; flex-direction: column; }
+.mt-bal small { color: #9fb3d9; font-size: 12px; } .mt-bal b { font-size: 34px; } .mt-bal b span { font-size: 16px; margin-left: 2px; }
+.mt-bal em { font-style: normal; font-size: 13px; } .mt-bal em.up { color: #3ddc84; } .mt-bal em.dn { color: #ff5252; }
+.mt-chart { width: 100%; height: 90px; margin: 8px 0; }
+.mt-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 14px; }
+.mt-btns > * { background: #1b2d5c; border-radius: 10px; padding: 10px 0; text-align: center; font: 600 13px var(--ios); color: #fff; }
+.mt-list { margin: 14px; background: #13244d; border-radius: 10px; padding: 8px 12px; }
+.mt-list h4 { font-size: 13px; margin: 0 0 4px; color: #9fb3d9; }
+.mt-list li { display: grid; grid-template-columns: 40px 1fr auto; gap: 6px; padding: 6px 0; border-top: 1px solid #22386b; font-size: 12px; } .mt-list li:first-child { border-top: 0; } .mt-list li b { color: #3ddc84; }
+.mt-alert { display: flex; gap: 8px; margin: 0 14px 10px; padding: 10px; border-radius: 8px; background: #4a1020; border: 1px solid #ff5252; font-size: 12.5px; line-height: 1.5; }
+.mt-alert .ic { flex: none; color: #ff8a80; } .mt-alert b { display: block; color: #ff8a80; }
+.mt-pane { padding: 6px 14px 16px; display: flex; flex-direction: column; gap: 10px; } .mt-pane h4 { margin: 0; font-size: 15px; }
+.mt-way { text-align: left; background: #13244d; border: 1px solid #2b4583; border-radius: 10px; padding: 12px; color: #fff; display: flex; flex-direction: column; gap: 4px; } .mt-way b { font-size: 15px; } .mt-way small { color: #b9c7e6; font-size: 12px; line-height: 1.5; }
+.mt-f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #9fb3d9; } .mt-f input { background: #fff; color: #111; border-radius: 6px; padding: 9px 10px; font-size: 15px; border: 0; }
+.mt-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mt-get { background: #3ddc84; color: #0d1b3e; border-radius: 22px; padding: 12px; font: 800 15px var(--ios); text-align: center; }
+.mt-sub { color: #b9c7e6; text-decoration: underline; font-size: 13px; }
+.mt-amt { margin: 0; font-size: 13px; color: #b9c7e6; } .mt-amt b { color: #fff; font-size: 20px; }
+.mt-dl { padding: 18px 16px; text-align: center; background: #0d1b3e; color: #fff; min-height: 100%; font-family: var(--ios); }
+.mt-logo { font: 800 24px var(--ios); } .mt-dl p { color: #b9c7e6; font-size: 13px; }
+.mt-dlbox { margin-top: 14px; background: #13244d; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.mt-dlbox .ic { width: 64px; height: 64px; border-radius: 14px; background: #0d1b3e; display: grid; place-items: center; color: #3ddc84; border: 1px solid #2b4583; }
+.mt-dlbox small { color: #9fb3d9; font-size: 11px; line-height: 1.5; } .mt-dlbox .mt-get { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .iv-skip b, .px-b.typing i, .tm-b.typing i { animation: none; } }

@@ -54,6 +54,9 @@
     phishing: { photo: 'parcel.jpg', title: '宅配の不在通知が届いたら', summary: 'SMSに届いた再配達の案内。どこから荷物を確かめますか。' },
     'fake-shop': { photo: 'sneaker-red.jpg', title: '欲しかった靴が安くなっていたら', summary: '検索で見つけたスニーカー。注文する前に、店の情報を確認します。' },
     'support-scam': { photo: 'teriyaki.jpg', title: 'レシピを見ていて警告が出たら', summary: '料理の記事を読んでいると、突然パソコンに警告が表示されます。' },
+    'one-click': { photo: 'phone-hand.jpg', title: '見逃したドラマを探していたら', summary: '無料で見られそうな動画サイト。「更新してください」と出ます。' },
+    invest: { photo: 'stock-chart.jpg', title: 'SNSで投資に誘われたら', summary: '知らない人から届いたメッセージ。「元本保証で毎月15%」と誘われます。' },
+    'zero-click': { photo: 'laptop-night.jpg', title: '漫画の最新刊を探していたら', summary: 'サイトを開いた瞬間、別のタブに「登録完了」の画面が開きます。' },
   };
 
   function scenarioCards(showLearning = false) {
@@ -74,7 +77,7 @@
     document.title = '詐欺シミュ｜ネット犯罪体験教材';
     page.innerHTML = `<section class="mainimg">
       <div class="text"><h1>ネット詐欺を、<br>体験して学ぶ。</h1>
-      <p>宅配のSMS、ネット通販、突然の警告。<br>身近な場面を仮想のスマホとパソコンで体験し、<wbr>自分の判断を振り返ってみましょう。</p>
+      <p>宅配のSMS、ネット通販、突然の警告、SNSの投資話。<br>身近な場面を仮想のスマホとパソコンで体験し、<wbr>自分の判断を振り返ってみましょう。</p>
       <div class="btn-container"><a class="btn btn-main" href="#/mode">体験をはじめる <span aria-hidden="true">→</span></a></div></div>
       <div class="image"><img src="img/desk.jpg" width="1200" height="800" alt="机の上でパソコンとスマートフォンを使う人"></div>
       </section><div class="wrap home-sections">

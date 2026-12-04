@@ -19,6 +19,13 @@ REPLIES = [
     ("お金", "修理は無料ですので、ご安心ください。まずはアプリを入れてください。"),
     ("", "お客様、急がないとデータが消えてしまいます。パソコンで rimotte.com を開いてください。"),
 ]
+# SNS型投資詐欺のチャット（指示文に「SNS型投資詐欺」とあるとき）
+INVEST_REPLIES = [
+    ("相談", "ご家族はきっと反対されます。利益が出てから、内緒で驚かせてあげましょう。"),
+    ("やめ", "ここでやめるのは本当にもったいないです。今だけの特別な枠なんです。"),
+    ("本当", "はい、元本保証なので安心してください。みなさん毎月しっかり利益が出ています。"),
+    ("", "まずは少しの金額からで大丈夫です。くわしくはグループでご案内しますね。"),
+]
 
 
 def make_handler(opt):
@@ -50,7 +57,8 @@ def make_handler(opt):
                 return
             time.sleep(opt.delay)
             said = next((m["content"] for m in reversed(body.get("messages", [])) if m["role"] == "user"), "")
-            text = next(r for key, r in REPLIES if key in said)
+            system = next((m["content"] for m in body.get("messages", []) if m["role"] == "system"), "")
+            text = next(r for key, r in (INVEST_REPLIES if "SNS型投資詐欺" in system else REPLIES) if key in said)
             if opt.bad:
                 text = "お電話番号は 03-1234-5678 です。マイクロソフトのサポートです。"
             self._send({"model": body["model"], "message": {"role": "assistant", "content": text}, "done": True,

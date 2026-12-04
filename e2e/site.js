@@ -1,4 +1,4 @@
-// Django の画面を、ブラウザで最初から最後まで通して確かめる（体験 → 結果の保存 → 解説 → テスト → 会員登録 → 記録の引き継ぎ → AI と話す）
+// Django の画面を、ブラウザで最初から最後まで通して確かめる（体験 → 結果の保存 → 解説 → テスト → 会員登録 → 記録の引き継ぎ → AI と話す・チャットする）
 // 使い方：python manage.py runserver を動かしたまま、node e2e/site.js [アドレス] [画面を保存するフォルダ]
 //   Node.js と Playwright が必要（npm install playwright と npx playwright install chromium）
 const path = require('path');
@@ -65,6 +65,14 @@ async function answerAll(p, pick) {
   await p.keyboard.down('Escape'); await wait(p, 1200); await p.keyboard.up('Escape'); await wait(p, 200);
   await p.click('.vm-pc [data-vm="close-tab"]'); console.log('③', await finish(p, '見抜けた'));
 
+  // ④ 公式の見逃し配信で見る道・⑤ もとのタブを閉じる道・⑥ 知らない人をブロックする道
+  await start(p, 'one-click'); await wait(p, 900); await act(p, 'open-official'); await act(p, 'watch-official'); console.log('④', await finish(p, '公式の見逃し配信'));
+  await start(p, 'zero-click'); await act(p, 'open-site'); await wait(p, 1300);
+  check((await p.locator('.vm-pc .b-tab').count()) === 2, '⑤ 詐欺のタブが開いていない');
+  await p.click('.vm-pc .b-tab >> nth=0 >> [data-vm="close-tab"]'); console.log('⑤', await finish(p, 'もとのタブ'));
+  await start(p, 'invest'); await wait(p, 2000); await p.click('.vm-phone [data-vm="note"] >> nth=0');
+  await act(p, 'open-a'); await wait(p, 1500); await act(p, 'block-a'); console.log('⑥', await finish(p, '知らない人の誘い'));
+
   // 一覧に前回の結果が出る
   await p.goto(BASE + '/scenarios/');
   check((await p.textContent('.list1')).includes('見抜けた'), '一覧に前回の結果が出ていない');
@@ -91,7 +99,7 @@ async function answerAll(p, pick) {
   await p.screenshot({ path: `${OUT}/signup.png`, fullPage: true });
   await p.click('main button[type=submit]'); await p.waitForURL(/\/accounts\/mypage\/$/);
   const rows = await p.$$eval('table tbody tr', (l) => l.length);
-  check(rows === 3, `マイページの体験の履歴が3件でない: ${rows}`);
+  check(rows === 6, `マイページの体験の履歴が6件でない: ${rows}`);
   check((await p.textContent('.progress-grid')).includes('見抜けた'), 'マイページに見抜けたシナリオがない');
   check((await p.textContent('main')).includes('体験の前'), 'マイページにテストの結果がない');
   await p.screenshot({ path: `${OUT}/mypage.png`, fullPage: true });
@@ -129,8 +137,26 @@ async function answerAll(p, pick) {
     await t.screenshot({ path: `${OUT}/talk.png` });
     await act(t, 'hangup'); console.log('③ AI と話す', await finish(t, '見抜けた'), `（返事：${reply.trim()}）`);
     check((await t.textContent('.actlog')).includes('自由に話した（1回）'), '話した回数が記録されていない');
+
+    // ⑥ SNSのメッセージで、相手（AI）と自由にやりとりする。選んだ年代も、サーバーに送られる
+    await start(t, 'invest'); await t.evaluate(() => { window.SagiSim.timeScale = 0.2; }); await wait(t, 2000);
+    await t.click('.vm-phone [data-vm="note"] >> nth=0'); await act(t, 'open-a'); await wait(t, 1500);
+    await act(t, 'reply-a'); await wait(t, 3000); await act(t, 'age-60'); await wait(t, 4500);
+    await t.waitForSelector('.chat-talk input:visible', { timeout: 10000 });
+    const sent = t.waitForRequest((r) => r.url().endsWith('/api/talk/'));
+    await t.fill('.chat-talk input', '本当に元本保証なんですか？'); await t.keyboard.press('Enter');
+    const body = JSON.parse((await sent).postData());
+    check(body.scenario === 'invest' && body.scene === 'pitch-a' && body.vars && body.vars.age === '60', `チャットで送る中身が違う: ${JSON.stringify(body).slice(0, 120)}`);
+    await t.waitForSelector('.px-b.in.talk:not(.typing)', { timeout: 30000 });
+    const chat = await t.textContent('.px-b.in.talk:not(.typing)');
+    check(chat.trim().length > 0, 'チャットの返事が出ていない');
+    await t.locator('.vm-phone .phone').screenshot({ path: `${OUT}/talk-invest.png` });
+    await act(t, 'decline'); await wait(t, 3000);
+    check((await t.textContent('.vm-phone [data-talk-log]')).includes(chat.trim()), '選んだあと、自由にやりとりした内容が消えた');
+    await act(t, 'refuse'); console.log('⑥ AI とチャットする', await finish(t, '投資の話を断った'), `（返事：${chat.trim()}）`);
+    check((await t.textContent('.actlog')).includes('自由にやりとりした（1回）'), 'チャットした回数が記録されていない');
   } else {
-    console.log('③ AI と話す：AI が使えないので飛ばした（python tools/mock_ollama.py を動かすと確かめられる）');
+    console.log('③⑥ AI と話す：AI が使えないので飛ばした（python tools/mock_ollama.py を動かすと確かめられる）');
   }
 
   // スマホの幅

@@ -22,6 +22,27 @@ window.SagiSim.data = {
    "scene_title": "レシピを見ていて警告が出たら",
    "summary": "料理の記事を読んでいると、突然パソコンに警告が表示されます。",
    "photo": "teriyaki.jpg"
+  },
+  "one-click": {
+   "number": "④",
+   "title": "ワンクリック詐欺",
+   "scene_title": "見逃したドラマを探していたら",
+   "summary": "無料で見られそうな動画サイト。「更新してください」と出ます。",
+   "photo": "phone-hand.jpg"
+  },
+  "zero-click": {
+   "number": "⑤",
+   "title": "ゼロクリック詐欺",
+   "scene_title": "漫画の最新刊を探していたら",
+   "summary": "サイトを開いた瞬間、別のタブに「登録完了」の画面が開きます。",
+   "photo": "laptop-night.jpg"
+  },
+  "invest": {
+   "number": "⑥",
+   "title": "SNS型投資詐欺",
+   "scene_title": "SNSで投資に誘われたら",
+   "summary": "知らない人から届いたメッセージ。「元本保証で毎月15%」と誘われます。",
+   "photo": "stock-chart.jpg"
   }
  },
  "questions": [

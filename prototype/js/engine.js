@@ -90,14 +90,23 @@
       return inert ? `<span class="bmi">${f}${esc(b.label)}</span>` : `<button type="button" class="bmi" data-vm="bm" data-i="${i}">${f}${esc(b.label)}</button>`;
     }).join('')}</div>`;
   }
-  function pcChromeHTML(sc, scr, html, live) {
+  /* tabs：開いているタブ（[{ scr, on }]）。書かなければ、いま見ているページのタブ1つ */
+  function pcChromeHTML(sc, scr, html, live, tabs) {
     const u = splitUrl(scr.url);
     const b = (attrs, inner, cls) => (live ? `<button type="button" class="${cls}" ${attrs}>${inner}</button>` : `<span class="${cls}">${inner}</span>`);
     const omni = `<span class="tune">${I.tune}</span><span class="host">${esc(u.host)}</span><span class="path">${esc(u.path)}</span><span class="star">${I.star}</span>`;
+    const tabHTML = (t, i) => {
+      const name = esc((t.scr && t.scr.title) || '新しいタブ');
+      const head = live && !t.on ? `<button type="button" class="b-tsel" data-vm="tab" data-i="${i}" title="${name}">${favHTML(t.scr || {})}<span class="tt">${name}</span></button>`
+        : `${favHTML(t.scr || {})}<span class="tt">${name}</span>`;
+      /* tabTip：ヒントで、このタブ自体を光らせる */
+      const tip = live && t.scr && t.scr.tabTip ? ` data-tip="${esc(t.scr.tabTip)}"` : t.n ? ` data-n="${t.n}"` : '';
+      return `<div class="b-tab${t.on ? ' on' : ''}${tip ? ' clue good' : ''}"${tip}>${head}${b(`data-vm="close-tab" data-i="${i}" aria-label="タブを閉じる：${name}"`, I.x, 'x')}</div>`;
+    };
     return `<div class="b-tabs">
-        <div class="b-tab on">${favHTML(scr)}<span class="tt">${esc(scr.title || '')}</span>${b('data-vm="close-tab" aria-label="タブを閉じる"', I.x, 'x')}</div>
-        ${b('data-web="web/home/search/" aria-label="新しいタブ"', I.plus, 'newtab')}
-        <span class="win"><span>${I.min}</span><span>${I.max}</span><span class="cl">${I.close}</span></span></div>
+        ${(tabs || [{ scr, on: true }]).map(tabHTML).join('')}
+        ${b('data-vm="newtab" aria-label="新しいタブ"', I.plus, 'newtab')}
+        <span class="win"><span>${I.min}</span><span>${I.max}</span>${b('data-vm="close-win" aria-label="ブラウザを閉じる"', I.close, 'cl')}</span></div>
       <div class="b-bar">${b('data-back aria-label="戻る"', I.back, 'nav')}${b('data-vm="forward" aria-label="進む"', I.fwd, 'nav')}${b('data-vm="reload" aria-label="再読み込み"', I.reload, 'nav')}
         ${live ? `<button type="button" class="b-omni" data-vm="url" aria-label="アドレスを確かめる">${omni}</button>` : `<div class="b-omni">${omni}</div>`}
         ${b('data-vm="find" aria-label="ページ内検索"', I.search, 'nav')}</div>
@@ -115,7 +124,9 @@
       return `<div class="mini" data-w="${PHONE.w}" data-h="${PHONE.h}" data-max="0.82"><div class="mini-in reveal static" inert>
         <div class="phone ${barClass(bar)}">${sbarHTML(sc, bar)}<div class="pscreen">${html}</div><div class="home-ind"></div></div></div></div>`;
     }
-    const body = scr.fullscreen ? `<div class="pc-fs">${html}</div>` : pcChromeHTML(sc, scr, html, false);
+    /* staticTabs：解説の静止画で、ほかに開いていたタブも並べて見せる（画面の名前の並び） */
+    const tabs = scr.staticTabs && scr.staticTabs.map((t) => (t === id ? { scr, on: true } : { scr: sc.screens[t], n: (scr.staticTabN || {})[t] }));
+    const body = scr.fullscreen ? `<div class="pc-fs">${html}</div>` : pcChromeHTML(sc, scr, html, false, tabs);
     return `<div class="mini" data-w="${PC.w}" data-h="${PC.h}" data-max="0.7"><div class="mini-in reveal static" inert><div class="pc-frame">${body}</div></div></div>`;
   };
   /* 静止画を、置いた場所の幅に合わせて縮める */
@@ -137,6 +148,15 @@
     });
   };
 
+  /* パソコンのブラウザ：タブごとに履歴を持つ。stack・forward は、いま見ているタブのもの */
+  function pcState(start) {
+    const pc = { tabs: [{ stack: [start], forward: [] }], cur: 0, fullscreen: false, closed: false };
+    ['stack', 'forward'].forEach((k) => Object.defineProperty(pc, k, {
+      get() { return this.tabs[this.cur][k]; }, set(v) { this.tabs[this.cur][k] = v; }, enumerable: true,
+    }));
+    return pc;
+  }
+
   /* ===== 仮想環境 ===== */
   class VM {
     constructor(root, sc, opts = {}) {
@@ -147,7 +167,7 @@
       this.state = {
         active: sc.first || 'phone',
         phone: { stack: ['lock'], notes: [] },
-        pc: { stack: [sc.pc.start], fullscreen: false, closed: false },
+        pc: pcState(sc.pc.start),
         unseen: { phone: false, pc: false },
         log: [], ended: null, pcZoom: false,
       };
@@ -158,13 +178,17 @@
       this.enter('pc');
       this.onResize = () => this.fit();
       this.onKey = (e) => this.key(e);
+      /* 本物の全画面を、Escキーの長押しなど、ブラウザの操作で終えたとき */
+      this.onFs = () => { if (!document.fullscreenElement && this.state.pc.fullscreen && !this.dead) this.exitFullscreen(); };
+      document.addEventListener('fullscreenchange', this.onFs);
       window.addEventListener('resize', this.onResize);
       window.addEventListener('keydown', this.onKey);
       window.addEventListener('keyup', this.onKey);
       (sc.events || []).forEach((ev) => this.later(ev.at, () => ev.run(this)));
     }
     destroy() {
-      this.dead = true; this.timers.forEach(clearTimeout); this.alarm(false);
+      this.dead = true; this.timers.forEach(clearTimeout); this.alarm(false); this.realFs(false);
+      document.removeEventListener('fullscreenchange', this.onFs);
       window.removeEventListener('resize', this.onResize);
       window.removeEventListener('keydown', this.onKey);
       window.removeEventListener('keyup', this.onKey);
@@ -223,9 +247,15 @@
       const scr = this.sc.screens[id];
       if (scr && scr.talk) this.mountTalk(id, el);
     }
+    /* 自由に話せる場面の名前（talk: true なら画面の名前。関数なら、話の進み方に合わせた名前。なければ話せない） */
+    talkKey(id) {
+      const scr = this.sc.screens[id]; const t = scr && scr.talk;
+      return typeof t === 'function' ? t(this) : t === true ? id : t || null;
+    }
 
     /* ===== 電話の相手と自由に話す =====
-       Django 版で AI（Ollama の gemma4:12b）が使えるときだけ、通話の画面に入力欄を出す（opts.talk）。
+       Django 版で AI（Ollama の gemma4:12b）が使えるときだけ、通話やチャットの画面に入力欄を出す（opts.talk）。
+       画面の [data-talk-box] の中の [data-talk-log] に会話を足し、[data-talk-choices] の前に入力欄を置く（電話の画面は .call・.call-log・.call-choices）。
        AI が作るのは相手のセリフだけ。話の進み方と結末は、今までどおりボタンで決める。
        話した中身は記録に入れない（記録には「自由に話した（○回）」だけを残す）。 */
     talkOn() { const t = this.opts.talk; return !!(t && t.ready && !this.state.ended); }
@@ -233,29 +263,32 @@
       const t = this.opts.talk;
       if (t && !t.ready && t.check && !this.state.ended) {
         /* 体験を始めたときに AI が使えなかったら、電話の場面に来たときにもう一度確かめる */
-        t.check().then((ok) => { if (ok && !this.dead && this.top('phone') === id && !el.querySelector('[data-talk]')) this.mountTalk(id, el); });
+        t.check().then((ok) => { if (ok && !this.dead && this.top('phone') === id && !this.devEl('phone').querySelector('[data-talk]')) this.mountTalk(id, this.devEl('phone')); });
         return;
       }
-      if (!this.talkOn()) return;
-      const call = el.querySelector('.call'); const choices = call && call.querySelector('.call-choices');
-      if (!choices || call.querySelector('[data-talk]')) return;
-      const log = call.querySelector('.call-log');
-      log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'polite'); log.setAttribute('aria-label', '通話の内容');
-      const hist = ((this.talkLog ||= {})[id] ||= []);
+      const key = this.talkKey(id);
+      if (!this.talkOn() || !key) return;
+      const box = el.querySelector('[data-talk-box]') || el.querySelector('.call');
+      const choices = box && box.querySelector('[data-talk-choices], .call-choices');
+      if (!choices || box.querySelector('[data-talk]')) return;
+      const log = box.querySelector('[data-talk-log], .call-log');
+      log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'polite'); log.setAttribute('aria-label', box.dataset.talkLabel || '通話の内容');
+      const hist = ((this.talkLog ||= {})[key] ||= []);
       if (hist.length) log.querySelectorAll('.seq').forEach((p) => p.classList.add('show'));
       hist.forEach((m) => this.talkBubble(log, m.role, m.text));
       const form = document.createElement('form');
-      form.className = 'call-talk after-seq'; form.dataset.talk = id; form.noValidate = true;
-      form.innerHTML = `<label class="ct-vh" for="talk-${id}">相手に話す</label>
-        <div class="ct-row"><input id="talk-${id}" name="t" type="text" maxlength="${S.TALK_MAX_INPUT}" autocomplete="off" enterkeyhint="send" placeholder="話す内容を入力">
+      const chat = !!box.dataset.talkBox;
+      form.className = `call-talk after-seq${chat ? ' chat-talk' : ''}`; form.dataset.talk = key; form.dataset.screen = id; form.noValidate = true;
+      form.innerHTML = `<label class="ct-vh" for="talk-${key}">${chat ? 'メッセージを送る' : '相手に話す'}</label>
+        <div class="ct-row"><input id="talk-${key}" name="t" type="text" maxlength="${S.TALK_MAX_INPUT}" autocomplete="off" enterkeyhint="send" placeholder="${chat ? 'メッセージを入力' : '話す内容を入力'}">
         <button type="submit" aria-label="送る">${I.send}</button></div><p class="ct-note" aria-live="polite"></p>`;
       choices.before(form);
       this.talkLeft(form, hist);
       log.scrollTop = log.scrollHeight;
     }
     talkBubble(log, role, text) {
-      const p = document.createElement('p');
-      p.className = (role === 'user' ? 'cl-out' : 'cl-in') + ' talk';
+      const p = document.createElement('p'); const box = log.closest('[data-talk-box]');
+      p.className = (role === 'user' ? (box && box.dataset.talkOut) || 'cl-out' : (box && box.dataset.talkIn) || 'cl-in') + ' talk';
       p.textContent = text; log.appendChild(p); log.scrollTop = log.scrollHeight;
       return p;
     }
@@ -270,15 +303,17 @@
       const input = form.querySelector('input'); const btn = form.querySelector('button');
       const text = input.value.replace(/\s+/g, ' ').trim().slice(0, S.TALK_MAX_INPUT);
       if (!text || form.classList.contains('busy') || !this.talkOn()) return;
-      const id = form.dataset.talk; const hist = this.talkLog[id];
-      const log = form.closest('.call').querySelector('.call-log');
+      const id = form.dataset.talk; const hist = this.talkLog[id]; const screen = form.dataset.screen;
+      const box = form.closest('[data-talk-box], .call'); const log = box.querySelector('[data-talk-log], .call-log');
       hist.push({ role: 'user', text }); const mine = this.talkBubble(log, 'user', text);
       input.value = ''; btn.disabled = true; form.classList.add('busy');
       const typing = this.talkBubble(log, 'assistant', '');
       typing.classList.add('typing');
-      typing.innerHTML = '<span class="ct-vh">相手が話しています…</span><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>';
+      typing.innerHTML = `<span class="ct-vh">${box.dataset.talkBox ? '相手が入力しています…' : '相手が話しています…'}</span><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>`;
+      /* talkVars：画面で選んだこと（年代など）。サーバーは決まった値だけを受け付ける */
+      const scr = this.sc.screens[screen]; const vars = scr && scr.talkVars ? scr.talkVars(this) : undefined;
       let res = null;
-      try { res = await this.opts.talk.send({ scenario: this.sc.id, scene: id, history: hist }); } catch (e) { res = null; }
+      try { res = await this.opts.talk.send({ scenario: this.sc.id, scene: id, history: hist, vars }); } catch (e) { res = null; }
       if (this.dead) return;
       typing.remove(); btn.disabled = false; form.classList.remove('busy');
       if (!res || !res.reply) {
@@ -288,15 +323,15 @@
         return;
       }
       const reply = res.reply;
-      this.talkRecord(id);
+      this.talkRecord(id, scr && scr.talkLabel);
       hist.push({ role: 'assistant', text: reply }); this.talkBubble(log, 'assistant', reply);
       if (this.talkLeft(form, hist) && document.activeElement === document.body) input.focus({ preventScroll: true });
     }
     /* 記録には中身を入れず、場面ごとの回数だけを残す */
-    talkRecord(id) {
+    talkRecord(id, label = '電話の相手と自由に話した') {
       let e = this.state.log.find((l) => l.kind === 'talk' && l.scene === id);
       if (!e) { e = { kind: 'talk', scene: id, dev: 'phone', n: 0 }; this.state.log.push(e); }
-      e.n += 1; e.label = `電話の相手と自由に話した（${e.n}回）`;
+      e.n += 1; e.label = `${label}（${e.n}回）`;
     }
     lockHTML() {
       const notes = this.state.phone.notes;
@@ -315,7 +350,8 @@
       const unread = (id) => this.state.phone.notes.filter((n) => n.app === id && !n.read).length;
       const icon = (a) => { const u = unread(a.id);
         return `<button type="button" class="hicon" data-vm="app" data-app="${a.id}"><i style="background:${a.bg}">${a.glyph}</i><span>${esc(a.name)}</span>${u ? `<b class="badge-n">${u}</b>` : ''}</button>`; };
-      return `<div class="home-grid">${apps.filter((a) => !a.dock).map(icon).join('')}</div>
+      /* when：入れたあとだけホーム画面に出るアプリ */
+      return `<div class="home-grid">${apps.filter((a) => !a.dock && (!a.when || a.when(this))).map(icon).join('')}</div>
         <div class="home-dots"><i class="on"></i><i></i></div>
         <div class="home-dock">${apps.filter((a) => a.dock).map(icon).join('')}</div>`;
     }
@@ -328,16 +364,36 @@
       const fr = this.devEl('pc'); const st = this.state.pc;
       if (st.closed) {
         fr.innerHTML = `<div class="pc-closed"><div>ブラウザを閉じました</div><button type="button" data-vm="reopen">ブラウザをもう一度開く</button></div>`;
+        if (this.sc.onPC) this.sc.onPC(this);
         return;
       }
       const id = this.top('pc'); const scr = this.screen(id); const html = screenHTML(scr, this);
       if (st.fullscreen) {
-        fr.innerHTML = `<div class="pc-fs">${html}
-          <div class="fs-hold" data-hold role="button" tabindex="0">全画面表示を終了するには <kbd>Esc</kbd> キーを長押ししてください
-          <small>（スマホやタブレットでは、ここを長押し）</small><span class="bar"></span></div></div>`;
+        /* ブラウザの全画面の案内は、はじめの数秒だけ出て消える（画面の上の端にマウスを持っていくと、また出る）。
+           右下には、小さな字で同じことを書いておく（あわてずに対応できるように。スマホやタブレットでは、そこを長押し） */
+        fr.innerHTML = `<div class="pc-fs">${html}<div class="fs-peek"></div>
+          <div class="fs-hold" data-hold role="button" tabindex="0">全画面表示を終了するには <kbd>Esc</kbd> キーを長押ししてください<span class="bar"></span></div>
+          <div class="fs-tiny" data-hold role="button" tabindex="0">全画面表示の終了：Esc キーを長押し</div></div>`;
+        this.realFs(true);
         return;
       }
-      fr.innerHTML = pcChromeHTML(this.sc, scr, html, true);
+      const tabs = st.tabs.map((t, i) => ({ scr: i === st.cur ? scr : this.screen(t.stack[t.stack.length - 1]), on: i === st.cur }));
+      fr.innerHTML = pcChromeHTML(this.sc, scr, html, true, tabs);
+      this.realFs(false);
+      if (this.sc.onPC) this.sc.onPC(this);
+    }
+    /* 全画面の警告のときは、ブラウザも本物の全画面にする（押したあとだけ。使えないブラウザでは、仮想パソコンの中だけ全画面） */
+    realFs(on) {
+      const d = document, kb = navigator.keyboard;
+      try {
+        if (on && this.opts.realFullscreen !== false && d.fullscreenEnabled && !d.fullscreenElement && navigator.userActivation?.isActive !== false) {
+          const p = this.el.requestFullscreen({ navigationUI: 'hide' });
+          if (p && p.then) p.then(() => { if (kb && kb.lock) kb.lock(['Escape']).catch(() => {}); }).catch(() => {});
+        } else if (!on && d.fullscreenElement && d.fullscreenElement === this.el) {
+          if (kb && kb.unlock) kb.unlock();
+          d.exitFullscreen().catch(() => {});
+        }
+      } catch (e) { /* 何もしない */ }
     }
 
     /* ----- 動かす ----- */
@@ -358,6 +414,8 @@
     back(dev) {
       const st = this.state[dev];
       if (st.stack.length < 2 || (dev === 'phone' && this.top(dev) === 'home')) return;
+      /* 戻れないようにしてあるページ（詐欺のサイトの、履歴を書きかえるしかけ） */
+      const scr = this.screen(this.top(dev), dev); if (scr && scr.onBack && scr.onBack(this, dev) === false) return;
       (st.forward ||= []).push(st.stack.pop());
       this.redraw(dev);
     }
@@ -370,11 +428,11 @@
     switchTo(dev) { this.state.active = dev; this.state.unseen[dev] = false; this.updateDock(); this.fit(); }
     isVisible(dev) { return !this.el.classList.contains('narrow') || this.state.active === dev; }
 
-    act(name, dev) {
+    act(name, dev, el) {
       const a = this.sc.actions[name];
       if (!a || this.state.ended) return;
       if (a.label) this.log(a.kind || 'decide', a.label, dev);
-      if (a.run) a.run(this, dev);
+      if (a.run) a.run(this, dev, el);
     }
     log(kind, label, dev) {
       if (kind === 'check' && this.state.log.some((l) => l.kind === 'check' && l.label === label)) return;
@@ -431,9 +489,12 @@
       const items = [...box.querySelectorAll('.seq')];
       const after = [...box.querySelectorAll('.after-seq')];
       after.forEach((a) => a.classList.add('wait'));
+      /* チャットは、いちばん新しい文が見えるように下まで送る */
+      const toEnd = () => box.querySelectorAll('.chat, [data-talk-log]').forEach((c) => { c.scrollTop = c.scrollHeight; });
+      toEnd();
       let t = 400;
-      items.forEach((it) => { this.later(t, () => { it.classList.add('show'); const c = it.closest('.chat'); if (c) c.scrollTop = c.scrollHeight; }); t += gap; });
-      this.later(Math.max(400, t - gap + 600), () => after.forEach((a) => a.classList.remove('wait')));
+      items.forEach((it) => { this.later(t, () => { it.classList.add('show'); toEnd(); }); t += gap; });
+      this.later(Math.max(400, t - gap + 600), () => { after.forEach((a) => a.classList.remove('wait')); toEnd(); });
     }
 
     /* 全画面の警告：Escキーの長押し（画面の上の黒い帯の長押しでもよい） */
@@ -463,13 +524,37 @@
     }
     exitFullscreen() {
       if (!this.state.pc.fullscreen) return;
-      this.state.pc.fullscreen = false; this.renderPC();
+      this.state.pc.fullscreen = false; this.cancelHold(); this.renderPC();
       const h = this.sc.onExitFullscreen; if (h) h(this);
     }
-    closeTab() {
-      const id = this.top('pc');
-      const h = this.sc.onCloseTab; if (h && h(this, id) === false) return;
-      this.state.pc.closed = true; this.renderPC();
+    /* タブを閉じる（i：何番目のタブか。書かなければ、いま見ているタブ）。閉じたら true */
+    closeTab(i = this.state.pc.cur) {
+      const st = this.state.pc; const t = st.tabs[i]; if (!t) return false;
+      const h = this.sc.onCloseTab; if (h && h(this, t.stack[t.stack.length - 1], i) === false) return false;
+      if (st.tabs.length === 1) { st.closed = true; this.renderPC(); return true; }
+      st.tabs.splice(i, 1);
+      if (i < st.cur || st.cur >= st.tabs.length) st.cur -= 1;
+      st.fullscreen = false; this.renderPC();
+      return true;
+    }
+    /* 新しいタブを開く（background：開くだけで、切り替えない） */
+    openTab(id, o = {}) {
+      const st = this.state.pc;
+      if (st.closed) { st.closed = false; st.tabs = [{ stack: [id], forward: [] }]; st.cur = 0; }
+      else { st.tabs.push({ stack: [id], forward: [] }); if (!o.background) st.cur = st.tabs.length - 1; }
+      st.fullscreen = !o.background && !!(this.screen(id) && this.screen(id).fullscreen);
+      this.renderPC(); if (!o.background) this.enter('pc');
+      this.pcAttention();
+    }
+    switchTab(i) {
+      const st = this.state.pc; if (!st.tabs[i] || i === st.cur) return;
+      st.cur = i; st.fullscreen = false; this.renderPC();
+      if (this.sc.onSwitchTab) this.sc.onSwitchTab(this, this.top('pc'), i);
+    }
+    /* ウィンドウの × ：右のタブから順に閉じる（閉じられないタブがあれば、そこで止まる） */
+    closeWindow() {
+      const h = this.sc.onCloseWindow; if (h && h(this) === false) return;
+      for (let i = this.state.pc.tabs.length - 1; i >= 0 && !this.state.pc.closed && !this.state.ended; i--) if (!this.closeTab(i)) return;
     }
 
     /* 警告音 */
@@ -486,8 +571,30 @@
       const pick = all.find((c) => !c.dataset.hinted) || all[0];
       pick.dataset.hinted = '1';
       pick.classList.add('hint'); pick.scrollIntoView({ block: 'nearest' });
-      this.later(3200, () => pick.classList.remove('hint'));
-      if (pick.dataset.tip) this.toast(pick.dataset.tip);
+      this.later(4200, () => pick.classList.remove('hint'));
+      if (pick.dataset.tip) this.hintTip(pick);
+    }
+    /* ヒントの文は、光らせた場所のすぐ下（下に入らなければ上）に吹き出しで出す。画面の下の帯（トースト）だと、どこの話か分かりにくいため */
+    hintTip(pick) {
+      const dev = pick.closest('.phone, .pc-frame'); if (!dev) { this.toast(pick.dataset.tip); return; }
+      dev.querySelectorAll('.hint-tip').forEach((x) => x.remove());
+      const s = dev.getBoundingClientRect().width / dev.offsetWidth || 1;
+      const d = dev.getBoundingClientRect(); const r = pick.getBoundingClientRect();
+      const tip = document.createElement('div'); tip.className = 'hint-tip'; tip.setAttribute('role', 'status'); tip.textContent = pick.dataset.tip;
+      dev.appendChild(tip);
+      /* 位置は枠の内側（線の太さを引く）を基準にする */
+      const W = dev.clientWidth, H = dev.clientHeight, w = Math.min(280, W - 24);
+      const x0 = d.left + dev.clientLeft * s, y0 = d.top + dev.clientTop * s;
+      tip.style.width = w + 'px';
+      const cx = ((r.left + r.right) / 2 - x0) / s;
+      const left = Math.max(12, Math.min(W - w - 12, cx - w / 2));
+      const below = (r.bottom - y0) / s + 12; const h = tip.offsetHeight;
+      const up = below + h > H - 12;
+      tip.style.left = left + 'px';
+      tip.style.top = (up ? Math.max(8, (r.top - y0) / s - h - 12) : below) + 'px';
+      tip.classList.toggle('up', up);
+      tip.style.setProperty('--ax', Math.max(14, Math.min(w - 14, cx - left)) + 'px');
+      this.later(5200, () => tip.remove());
     }
     toast(msg) {
       const t = this.el.querySelector('.vm-toast'); t.textContent = msg; t.hidden = false;
@@ -534,7 +641,7 @@
         return;
       }
       if (t.hasAttribute('data-back')) { this.back(dev); return; }
-      if (t.dataset.act) { this.act(t.dataset.act, dev); return; }
+      if (t.dataset.act) { this.act(t.dataset.act, dev, t); return; }
       if (t.dataset.go) { const [d, id] = t.dataset.go.includes(':') ? t.dataset.go.split(':') : [dev, t.dataset.go]; this.go(d, id); return; }
       const v = t.dataset.vm;
       if (v === 'hint') this.hint();
@@ -553,8 +660,11 @@
       else if (v === 'bm') this.openBookmark(+t.dataset.i);
       else if (v === 'url') this.showUrl(dev);
       else if (v === 'info-close') { const b = t.closest('.vm-info'); if (b) b.remove(); }
-      else if (v === 'close-tab') this.closeTab();
-      else if (v === 'reopen') { this.state.pc.closed = false; this.state.pc.stack = [this.sc.pc.start]; this.state.pc.forward = []; this.state.pc.fullscreen = false; this.renderPC(); }
+      else if (v === 'close-tab') this.closeTab(t.dataset.i != null ? +t.dataset.i : undefined);
+      else if (v === 'tab') this.switchTab(+t.dataset.i);
+      else if (v === 'newtab') { if (!this.state.ended) this.openTab('web/home/search/'); }
+      else if (v === 'close-win') { if (!this.state.ended) this.closeWindow(); }
+      else if (v === 'reopen') { const st = this.state.pc; st.closed = false; st.tabs = [{ stack: [this.sc.pc.start], forward: [] }]; st.cur = 0; st.fullscreen = false; this.renderPC(); }
       else if (v === 'result' && this.opts.onResult) this.opts.onResult(this.state.ended);
     }
     openApp(id) {

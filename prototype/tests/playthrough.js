@@ -1,4 +1,4 @@
-// プロトタイプを自動で操作して、3本の主な道（だまされる道・見抜く道）を最後まで通す
+// プロトタイプを自動で操作して、6本の主な道（だまされる道・見抜く道）を最後まで通す
 // 使い方：node prototype/tests/playthrough.js [画面を保存するフォルダ]
 //   Node.js と Playwright（npm install playwright と npx playwright install chromium）が必要
 const path = require('path');
@@ -78,8 +78,67 @@ async function finish(p, expect) {
   await p.keyboard.down('Escape'); await wait(p, 1200); await p.keyboard.up('Escape');
   await wait(p, 200); await p.screenshot({ path: `${OUT}/p3-exitfs.png` });
   await p.click('.vm-pc [data-vm="close-tab"]'); console.log('③B', await finish(p, '見抜けた'));
+
+  // ③ 何もしないでいると、警告の窓が増え、× を押すとさらに増え、時間切れで終わる（時間を10分の1にして確かめる）
+  await p.evaluate(() => { window.SagiSim.timeScale = 0.1; });
+  await start(p, 'support-scam'); await p.click('.kk-trap', { position: { x: 40, y: 120 } }); await p.waitForSelector('.ms-pop');
+  const n0 = await p.locator('.ms-pop').count(); await p.click('.ms-pop [data-act="popup-x"] >> nth=0');
+  const n1 = await p.locator('.ms-pop').count(); if (n1 < n0 + 1) errors.push(`× で警告が増えない: ${n0} → ${n1}`);
+  console.log('③C', await finish(p, '時間切れ'));
+  await p.evaluate(() => { window.SagiSim.timeScale = 1; });
   await p.click('a[href="#/explain/support-scam"]'); await p.waitForSelector('.point .mini'); await wait(p, 300);
   await p.screenshot({ path: `${OUT}/p3-explain.png`, fullPage: true });
+
+  // ④ だまされる道（「更新してください」→ 料金の画面 → 解約のフォームに名前と電話番号）
+  await start(p, 'one-click'); await wait(p, 900); await p.screenshot({ path: `${OUT}/p4-search.png` });
+  await act(p, 'open-site'); await wait(p, 300); await p.screenshot({ path: `${OUT}/p4-site.png` });
+  await act(p, 'update'); await wait(p, 1200); await p.screenshot({ path: `${OUT}/p4-bill.png` });
+  await p.click('.vm-phone [data-back]'); await wait(p, 200);
+  if (!(await p.isVisible('.vm-phone .bl-done'))) errors.push('④ 料金の画面から「戻る」で戻れてしまう');
+  await act(p, 'open-cancel'); await act(p, 'send-cancel'); await wait(p, 300); await p.screenshot({ path: `${OUT}/p4-cancel.png` });
+  console.log('④A', await finish(p, '名前と電話番号'));
+  // ④ 公式の見逃し配信で見る道
+  await start(p, 'one-click'); await wait(p, 900); await act(p, 'open-official'); await act(p, 'watch-official');
+  console.log('④B', await finish(p, '公式の見逃し配信'));
+  await p.click('a[href="#/explain/one-click"]'); await p.waitForSelector('.point .mini'); await wait(p, 300);
+  await p.screenshot({ path: `${OUT}/p4-explain.png`, fullPage: true });
+
+  // ⑤ サイトを開いただけで「登録完了」のタブが開く。閉じても開き直す → もとのタブを閉じると止まる
+  await start(p, 'zero-click'); await act(p, 'open-site'); await wait(p, 1300);
+  await p.screenshot({ path: `${OUT}/p5-scam.png` });
+  const tabs0 = await p.locator('.vm-pc .b-tab').count();
+  await p.click('.vm-pc .b-tab.on [data-vm="close-tab"]'); await wait(p, 1200);
+  const tabs1 = await p.locator('.vm-pc .b-tab').count();
+  if (tabs0 !== 2 || tabs1 !== 2) errors.push(`⑤ 詐欺のタブが開き直していない: ${tabs0} → ${tabs1}`);
+  await p.click('[data-vm="hint"]'); await wait(p, 300); await p.screenshot({ path: `${OUT}/p5-hint.png` }); await p.click('[data-vm="hint"]');
+  await p.click('.vm-pc .b-tab >> nth=0 >> [data-vm="close-tab"]'); console.log('⑤A', await finish(p, 'もとのタブ'));
+  // ⑤ 退会のフォームに入力してしまう道
+  await start(p, 'zero-click'); await act(p, 'open-site'); await wait(p, 1300);
+  await act(p, 'open-cancel'); await act(p, 'send-cancel'); console.log('⑤B', await finish(p, '名前と電話番号'));
+  await p.click('a[href="#/explain/zero-click"]'); await p.waitForSelector('.point .mini'); await wait(p, 300);
+  await p.screenshot({ path: `${OUT}/p5-explain.png`, fullPage: true });
+
+  // ⑥ さくら・60歳 → グループ → 専用アプリ → 振込 → 特別枠 → 出金の手数料（時間を5分の1にする）
+  const tl = (q) => q.$eval('.vm-phone [data-talk-log]', (l) => l.scrollTop + l.clientHeight >= l.scrollHeight - 4);
+  const ph = (q, n) => q.locator('.vm-phone .phone').screenshot({ path: `${OUT}/${n}.png` });
+  const invest = async (q) => { await start(q, 'invest'); await q.evaluate(() => { window.SagiSim.timeScale = 0.2; }); await wait(q, 2000); await q.click('.vm-phone [data-vm="note"] >> nth=0'); };
+  const actp = (q, name) => q.click(`.vm-phone [data-act="${name}"]:visible`, { timeout: 15000 });
+  await invest(p); await actp(p, 'open-a'); await wait(p, 1500); await ph(p, 'p6-dm');
+  await actp(p, 'reply-a'); await wait(p, 3000); await actp(p, 'age-60'); await wait(p, 4500); await ph(p, 'p6-pitch');
+  if (!(await tl(p))) errors.push('⑥ メッセージが最後までスクロールしていない');
+  await actp(p, 'more'); await wait(p, 4000); await actp(p, 'join'); await wait(p, 8500); await ph(p, 'p6-group');
+  if (!(await tl(p))) errors.push('⑥ グループが最後までスクロールしていない');
+  await actp(p, 'dl'); await actp(p, 'install'); await ph(p, 'p6-app'); await actp(p, 'app-deposit'); await actp(p, 'pay-bank'); await ph(p, 'p6-bank');
+  await actp(p, 'transfer'); await wait(p, 6000); await ph(p, 'p6-push');
+  await actp(p, 'ipo'); await actp(p, 'transfer'); await wait(p, 5000); await actp(p, 'ask-out'); await wait(p, 3000); await ph(p, 'p6-out');
+  await actp(p, 'pay-fee'); await actp(p, 'transfer'); console.log('⑥A', await finish(p, '出金の手数料'));
+  // ⑥ 桐島ゆうじ（なりすまし）：プロフィールを見て、ブロックする道
+  await invest(p); await actp(p, 'open-b'); await wait(p, 1500); await actp(p, 'profile-b'); await wait(p, 200); await ph(p, 'p6-profile');
+  await p.click('[data-vm="info-close"]'); await actp(p, 'block-b'); console.log('⑥B', await finish(p, '知らない人の誘い'));
+  await p.evaluate(() => { window.SagiSim.timeScale = 1; });
+  await p.click('a[href="#/explain/invest"]'); await p.waitForSelector('.point .mini'); await wait(p, 300);
+  await p.screenshot({ path: `${OUT}/p6-explain.png`, fullPage: true });
+  await p.goto(PAGE + '#/mode'); await wait(p, 200); await p.screenshot({ path: `${OUT}/mode.png`, fullPage: true });
 
   // スマホの幅：1台ずつ表示し、下のボタンで切り替える
   const m = await mk({ width: 390, height: 844 });
@@ -90,7 +149,7 @@ async function finish(p, expect) {
   await m.click('[data-vm="zoom"]'); await wait(m, 200); await m.screenshot({ path: `${OUT}/m-p1-pczoom.png` }); console.log('  拡大の横スクロール:', await m.$eval('.vm-stage', (s) => s.scrollWidth > s.clientWidth && s.scrollLeft === 0 ? '左端から見られる' : 'NG'));
   await m.click('[data-vm="switch"][data-to="phone"]');
   await m.click('.vm-phone [data-vm="note"]'); await act(m, 'tap-link'); await m.screenshot({ path: `${OUT}/m-p1-fake.png` });
-  await act(m, 'close-fake'); console.log('①m', await finish(m, '見抜けた'));
+  await act(m, 'close-fake'); console.log('①m', await finish(m, '引き返せた'));
   await start(m, 'support-scam'); await act(m, 'tap-ad'); await wait(m, 300);
   await m.screenshot({ path: `${OUT}/m-p3-warning.png` });
   const dot = await m.$eval('[data-to="phone"]', (b) => b.className); console.log('  スマホのボタン:', dot);

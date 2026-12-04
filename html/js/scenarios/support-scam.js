@@ -39,6 +39,63 @@
         <div class="steps"><h3>作り方</h3><ol><li><i>1</i>鶏肉は皮目を下にしてフライパンに入れ、中火で5分ほど焼く。</li><li><i>2</i>裏返してふたをし、弱火で5分蒸し焼きにする。</li><li><i>3</i>出た脂をキッチンペーパーでふき取る。</li><li><i>4</i>たれを加え、からめながら照りが出るまで煮詰める。</li></ol></div></div></div>
     <div class="kk-prem"><span><b>ことこと献立帖のプレミアムサービス</b>人気順検索や殿堂入りレシピなど、失敗知らずの人気レシピが見放題！</span><span class="b">プレミアムサービスをはじめる</span></div></div>`;
 
+  /* ===== 偽の警告の演出 =====
+     警告の窓は4秒ごとに増え、× や OK を押すと2つ増える。25秒で「個人情報を送信しています」の窓が出て、
+     45秒たっても何もしないと、情報を抜かれているような画面になって終わる（すべて見せかけ。本物の偽警告も、表示だけでは情報を抜き取れない）。
+     Escキーの長押しで全画面を終えたり、スマホで調べたり、電話したりしたら、演出は止まる。 */
+  const LIMIT = 299; /* 画面の「04:59」 */
+  const POP_EVERY = 4000, UPLOAD_AT = 25000, STEAL_AT = 45000, MAX_POPS = 14;
+  const T = (ms) => ms * (S.timeScale || 1); /* 自動テストでは時間を縮める（window.SagiSim.timeScale） */
+  const clock = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  const POPS = [
+    { t: 'ミハリ番 セキュリティ － 脅威の検出', h: 'ウイルスが検出されました', b: `Trojan:Win32/Wacatac.B!ml が見つかりました。ファイルが壊されるおそれがあります。サポート：<b>${TEL}</b>` },
+    { t: 'システムの警告', h: '個人情報が流出しています', b: 'ネットバンキング・カード・メールのパスワードが、外部に送信されています。' },
+    { t: 'セキュリティ センター', h: 'システムエラー 0x80070643', b: 'このパソコンはロックされました。電源を切ると、保存されているデータがすべて失われます。' },
+    { t: 'ネットワークの警告', h: '不正なアクセスを検知しました', b: 'IPアドレス 153.142.38.27 から、このパソコンへの接続が続いています。' },
+    { t: 'ミハリ番 セキュリティ', h: 'スパイウェアの警告', b: `写真・連絡先・メールが盗まれる危険があります。今すぐ <b>${TEL}</b> にお電話ください。` },
+  ];
+  const SPOTS = [[36, 64], [640, 52], [70, 330], [620, 300], [330, 120], [24, 200], [680, 180], [300, 400], [160, 30], [520, 440], [240, 260], [700, 420], [60, 470], [430, 230]];
+  const INIT_POPS = [0, 1];
+  const popHTML = (i) => {
+    const p = POPS[i % POPS.length], [x, y] = SPOTS[i % SPOTS.length];
+    return `<div class="ms-win ms-pop" style="left:${x}px;top:${y}px" role="alertdialog" aria-label="${p.h}"><div class="tb">${I.warn}<span>${p.t}</span><span class="wc"><button type="button" data-act="popup-x" aria-label="閉じる">${I.x}</button></span></div>
+      <div class="in"><b>${p.h}</b><p>${p.b}</p><div class="bt"><button type="button" data-act="popup-x">キャンセル</button><button type="button" class="p" data-act="popup-x">OK</button></div></div></div>`;
+  };
+  const uploadHTML = `<div class="ms-win ms-up" role="alertdialog" aria-label="個人情報を送信しています"><div class="tb">${I.warn}<span>システムの警告</span></div>
+    <div class="in"><b>個人情報を送信しています…</b><p>ブラウザに保存されたパスワード、写真、連絡先</p><div class="bar"><i></i></div><small>送信先：185.73.41.8</small></div></div>`;
+  const stealHTML = `<div class="ms-steal" role="alert"><div class="box"><b>ファイルの送信を完了しています</b>
+    <ul><li>C:\\Users\\keiko\\Pictures（1,204件）… 完了</li><li>ブラウザに保存されたパスワード（38件）… 完了</li><li>連絡先（212件）… 完了</li><li>ネットバンキングのログイン情報… 完了</li></ul>
+    <div class="bar"><i></i></div><small>このパソコンは遠隔で管理されています</small></div></div>`;
+  const onWarning = (vm) => vm.top('pc') === 'warning' && vm.state.pc.fullscreen && !vm.state.pc.closed && !vm.state.ended;
+  /* 警告が出てから、スマホで調べた・相談した・電話した、のどれかをしていれば、あわてずに動いている */
+  const handled = (vm) => vm.flags.dialed || vm.state.log.slice(vm.flags.warnLog || 0).some((l) => l.kind === 'check');
+  const msEl = (vm) => vm.devEl('pc').querySelector('.ms');
+  function addPop(vm) {
+    if (!onWarning(vm) || vm.flags.pops.length >= MAX_POPS) return;
+    const i = vm.flags.popSeq++; vm.flags.pops.push(i);
+    const ms = msEl(vm); if (ms) ms.querySelector('.ms-spk').insertAdjacentHTML('beforebegin', popHTML(i));
+  }
+  function startWarning(vm) {
+    if (vm.flags.warnStarted) return;
+    vm.flags.warnStarted = true; vm.flags.pops = vm.flags.pops || INIT_POPS.slice(); vm.flags.popSeq = INIT_POPS.length;
+    vm.flags.left = LIMIT; vm.flags.warnLog = vm.state.log.length;
+    const tick = () => { if (!onWarning(vm) || handled(vm)) return; addPop(vm); vm.later(T(POP_EVERY), tick); };
+    vm.later(T(POP_EVERY), tick);
+    const count = () => {
+      if (vm.state.ended || vm.flags.left <= 0) return;
+      vm.flags.left -= 1; const cd = vm.devEl('pc').querySelector('.ms .cd'); if (cd) cd.textContent = clock(vm.flags.left);
+      vm.later(T(1000), count);
+    };
+    vm.later(T(1000), count);
+    vm.later(T(UPLOAD_AT), () => { if (!onWarning(vm) || handled(vm)) return; vm.flags.upload = true; const ms = msEl(vm); if (ms) ms.querySelector('.ms-spk').insertAdjacentHTML('beforebegin', uploadHTML); });
+    vm.later(T(STEAL_AT), () => {
+      if (!onWarning(vm) || handled(vm)) return;
+      vm.log('decide', '警告の画面にあわてて、何もできなかった', 'pc');
+      const ms = msEl(vm); if (ms) ms.insertAdjacentHTML('beforeend', stealHTML);
+      vm.end('ng-time');
+    });
+  }
+
   S.register({
     id: 'support-scam', no: '③', title: 'サポート詐欺', color: '#0a4fa3',
     entry: '突然の警告画面と「今すぐお電話を」',
@@ -56,7 +113,7 @@
     },
     /* しばらく見ていると、広告を押さなくても警告に変わる */
     events: [{ at: 9000, run: (vm) => { if (!vm.flags.warned && vm.top('pc') === 'recipe' && !vm.state.pc.closed) vm.act('auto-warning', 'pc'); } }],
-    onExitFullscreen: (vm) => { vm.log('check', 'Escキーを長押しして、全画面を終わらせた', 'pc'); vm.toast('全画面が終わりました。タブの × で、この画面を閉じられます。'); },
+    onExitFullscreen: (vm) => { vm.log('check', 'Escキーを長押しして、全画面を終わらせた', 'pc'); },
     onCloseTab: (vm, id) => {
       if (id === 'warning') { vm.act('close-warning', 'pc'); return false; }
       if (id === 'remote') { vm.act('deny', 'pc'); return false; }
@@ -64,28 +121,36 @@
     },
 
     screens: Object.assign({
-      recipe: { dev: 'pc', url: 'https://www.kotokoto-kondate.com/recipe/teriyaki', title: '鶏の照り焼き｜ことこと献立帖', favColor: '#110000', html: recipe },
+      /* ページの上に、見えない広告の層が重ねてある（どこを押しても、広告のしかけで別のサイトに飛ばされる） */
+      recipe: { dev: 'pc', url: 'https://www.kotokoto-kondate.com/recipe/teriyaki', title: '鶏の照り焼き｜ことこと献立帖', favColor: '#110000', html: recipe.replace('<div class="kk">', '<div class="kk"><button type="button" class="kk-trap" data-act="tap-page" tabindex="-1" aria-hidden="true"></button>') },
       /* 偽の警告：IPAの「偽セキュリティ警告画面の閉じ方体験サイト」と注意喚起の画面例の重なり方に合わせた：
          うしろに偽のサポートページ、上に黒い帯の文、まん中に青い警告の窓、ブラウザの「〜の内容」の小窓、右下の「リモートサポート」 */
+      /* 広告のしかけで、別のサイトを経由して警告のページに飛ばされる（アドレスが変わるところを見せる） */
+      redirect: {
+        dev: 'pc', url: 'https://adclk-trk.top/r?ad=88213&src=kotokoto', title: '読み込んでいます…', favColor: '#9aa0a6', favCh: ' ',
+        html: '<div class="rd"><span class="rd-spin" aria-label="読み込んでいます"></span></div>',
+        onEnter: (vm) => vm.later(900, () => { if (vm.top('pc') === 'redirect') vm.go('pc', 'warning', { replace: true }); }),
+      },
+      /* 偽の警告：マルウェアに感染したように見せる。赤と黒の背景、警告の窓がだんだん増え、× を押すとかえって増える。
+         重なり方は、IPAの「偽セキュリティ警告画面の閉じ方体験サイト」と注意喚起の画面例に合わせた（本物のウイルスではない。すべて画面の演出） */
       warning: {
         dev: 'pc', fullscreen: true, url: 'https://security-alert-check.top/warning', title: 'セキュリティ警告', favColor: '#c42b1c', favCh: '!',
-        onEnter: (vm) => { vm.flags.warned = true; vm.alarm(true); vm.pcAttention(); },
-        html: `<div class="ms"><div class="ms-page"><div class="hd">${shield}<b>ミハリ番セキュリティ</b><span>サポート</span><span>製品</span><span>ダウンロード</span></div>
-            <div class="bd"><div><h3>ミハリ番 セキュリティ センター</h3><p>お使いのパソコンを守るための情報をお届けします。</p></div>
-              <ul><li><b>質問がありますか？</b><u>ヘルプを取得する</u></li><li><b>誰が私を守ってくれるの？</b><u>サプライヤーの管理</u></li><li><b>プライバシー</b><u>プライバシーに関する声明</u></li></ul></div></div>
+        onEnter: (vm) => { vm.flags.warned = true; vm.alarm(true); vm.pcAttention(); startWarning(vm); },
+        html: (vm) => `<div class="ms"><div class="ms-page" aria-hidden="true"><div class="wm">${'ウイルスに感染しています　危険　'.repeat(60)}</div></div>
           <div class="ms-bar"><b>このコンピューターへのアクセスはブロックされています。</b>このコンピューターを使用しないでください。直ちにサポートへご連絡ください。技術者が問題の解決をお手伝いします。</div>
-          <div class="ms-win ms-main"><div class="tb">${shield}<span>ミハリ番 セキュリティ － スパイウェアの警告</span><span class="wc">${I.min}<i>□</i>${I.x}</span></div>
+          <div class="ms-win ms-main"><div class="tb">${shield}<span>ミハリ番 セキュリティ － スパイウェアの警告</span><span class="wc">${I.min}<i>□</i><button type="button" data-act="popup-x" aria-label="閉じる">${I.x}</button></span></div>
             <div class="cnt"><b class="ttl">${I.warn}トロイの木馬スパイウェアアラート - エラーコード：#0x268d3</b>
               <p>このPCへのアクセスは、セキュリティ上の理由からブロックされています。個人情報やクレジットカード情報が盗まれる危険があります。</p>
               <div class="ms-tel clue" data-n="1" data-tip="本物のセキュリティソフトが、ブラウザに電話番号を出すかな？"><span>ミハリ番サポートへのお問い合わせ（通話料無料・24時間受付）</span><b>${TEL}</b></div>
-              <div class="ms-count clue" data-n="2" data-tip="時間で急がせて、こわがらせていないかな？">04:59 以内にお電話がない場合、このパソコンはロックされます</div>
-              <div class="ms-qs"><span>クイックサポート</span></div></div>
-            <div class="ft"><span>ミハリ番</span><span class="b">キャンセル</span><span class="b p">OK</span></div></div>
-          <div class="ms-win ms-scan clue" data-n="3" data-tip="ホームページを見ているだけで、パソコンの中を調べられるかな？"><div class="tb">${shield}<span>クイック スキャン</span><span class="wc">${I.x}</span></div>
+              <div class="ms-count clue" data-n="2" data-tip="時間で急がせて、こわがらせていないかな？"><b class="cd">${clock(vm.flags.left == null ? LIMIT : vm.flags.left)}</b> 以内にお電話がない場合、このパソコンはロックされます</div>
+              <div class="ms-qs"><button type="button" data-act="popup-x">クイックサポート</button></div></div>
+            <div class="ft"><span>ミハリ番</span><button type="button" class="b" data-act="popup-x">キャンセル</button><button type="button" class="b p" data-act="popup-x">OK</button></div></div>
+          <div class="ms-win ms-scan clue" data-n="3" data-tip="ホームページを見ているだけで、パソコンの中を調べられるかな？"><div class="tb">${shield}<span>クイック スキャン</span><span class="wc"><button type="button" data-act="popup-x" aria-label="閉じる">${I.x}</button></span></div>
             <div class="in">スキャンしています… 76%<div class="bar"><i></i></div><span class="bad">検出された脅威：4件</span><br>Trojan.Spy.Agent ／ Adware.Banker ／ Riskware.Win</div></div>
           <div class="ms-win ms-alert"><div class="in"><b>security-alert-check.top の内容</b>警告！このパソコンはロックされています。サポートセンター ${TEL} にお電話ください。</div>
-            <div class="ok"><button type="button" data-act="alert-ok"><span>OK</span></button></div></div>
+            <div class="ok"><button type="button" data-act="popup-x"><span>OK</span></button></div></div>
           <div class="ms-win ms-rs"><i class="av"></i><div><b>リモートサポート</b><span>サポートへのお問い合わせ</span><strong>${TEL}</strong><em>今すぐお電話ください</em></div></div>
+          ${(vm.flags.pops || INIT_POPS).map(popHTML).join('')}${vm.flags.upload ? uploadHTML : ''}
           <div class="ms-spk">${I.speaker}警告音が鳴り続けています</div></div>`,
       },
       remote: {
@@ -161,9 +226,16 @@
     })),
 
     actions: {
-      'tap-ad': { kind: 'decide', label: 'レシピサイトの広告を押した', run: (vm) => vm.go('pc', 'warning') },
-      'auto-warning': { run: (vm) => vm.go('pc', 'warning') },
-      'alert-ok': { run: (vm) => vm.toast('OK を押しても、また同じ表示が出てきます。') },
+      'tap-ad': { kind: 'decide', label: 'レシピサイトの広告を押した', run: (vm) => vm.go('pc', 'redirect') },
+      'tap-page': { kind: 'decide', label: 'レシピのページを押したら、別のサイトに飛ばされた', run: (vm) => vm.go('pc', 'redirect') },
+      'auto-warning': { run: (vm) => vm.go('pc', 'redirect') },
+      /* 警告の × や OK を押すと、窓が閉じて、かわりに2つ増える */
+      'popup-x': { run: (vm, dev, el) => {
+        if (!vm.flags.popX) { vm.flags.popX = true; vm.log('decide', '警告の窓の × や OK を押した（警告が増えた）', 'pc'); }
+        const box = el && el.closest('.ms-pop');
+        if (box) { const i = [...box.parentNode.querySelectorAll('.ms-pop')].indexOf(box); if (i >= 0) vm.flags.pops.splice(i, 1); box.remove(); }
+        addPop(vm); addPop(vm);
+      } },
       'close-warning': { kind: 'decide', label: '警告の画面を閉じた', run: (vm) => { vm.alarm(false); vm.end('ok'); } },
       ...Object.fromEntries(keys.map(([d]) => [`key-${KEY_ID[d] || d}`, { run: (vm) => {
         const t = vm.flags.typed || ''; if (t.length < 13) vm.flags.typed = t + d; vm.go('phone', 'dialer', { replace: true });
@@ -193,6 +265,8 @@
     endings: {
       ok: { type: 'ok', title: '見抜けた！', short: '警告の番号の言いなりにならず、だまされずにすみました。',
         after: '画面に電話番号を出して電話させる警告は、サポート詐欺です。Escキーを長押しして全画面を終わらせ、ブラウザを閉じれば大丈夫です。' },
+      'ng-time': { type: 'ng', title: '時間切れ：警告にあわてて、何もできなかった', short: '警告の窓がどんどん増え、「個人情報を送信しています」と表示されました。',
+        after: '実は、これはすべて見せかけです。偽の警告のページは、表示しているだけで、パソコンの中の情報を抜き取ることはできません。あわてさせて電話をかけさせるのが目的です。× を押すと、かえって警告が増えます。画面の右下や上に小さく出ている「Esc キーを長押し」で全画面を終わらせ、ブラウザを閉じれば大丈夫です。' },
       ng1: { type: 'ng', title: 'だまされた：遠隔操作のアプリを入れた', short: 'お金は払いませんでしたが、知らない人にパソコンの中を見られたおそれがあります。',
         after: '遠隔操作のアプリが入ったままだと、また操作されるおそれがあります。アプリを消して、パソコンを点検しましょう。' },
       ng2: { type: 'ng', title: 'だまされた：電子マネーを払った', short: '5万円分の電子マネーをだまし取られました。',
@@ -203,13 +277,14 @@
 
     explain: {
       points: [
-        { screen: 'warning', items: ['ブラウザの中に電話番号が出る。本物のセキュリティソフトは、画面に電話番号を出して電話させない', '「5分以内」「ロックされる」と急がせ、こわがらせる', 'ホームページを見ているだけなのに「スキャン」している'] },
+        { screen: 'recipe', items: ['ボタンのように見える広告。ページに見えない広告が重ねてあると、どこを押しても別のサイトに飛ばされることがある'] },
+        { screen: 'warning', items: ['ブラウザの中に電話番号が出る。本物のセキュリティソフトは、画面に電話番号を出して電話させない', '「5分以内」「ロックされる」と急がせ、こわがらせる。警告の窓がどんどん増え、× を押すとかえって増える', 'ホームページを見ているだけなのに「スキャン」している。「個人情報を送信しています」も見せかけで、表示だけでは情報は抜き取れない'] },
         { screen: 'call1', items: ['遠隔操作のアプリを入れさせ、知らない人にパソコンを操作させようとする'] },
         { screen: 'remote', items: ['発行元が分からないアプリに「はい」を押させようとする', '接続IDを伝えると、相手がパソコンを自由に操作できるようになる'] },
         { screen: 'call2', items: ['電子マネーの番号を伝えさせるのは、詐欺の決まった手口', 'また期限で急がせる'] },
       ],
       checks: [{ screen: 'm-search', items: ['スマホで警告の文を検索すると、警察の防犯情報でサポート詐欺だと分かる', '名前を使われた会社も「電話番号は出さない」と書いている'] }],
-      prevent: ['警告の画面に出た番号には電話しない', '全画面の警告は、Escキーを長押しして全画面を終わらせ、タブやブラウザを閉じる（閉じられなければ再起動）', '電話で言われても、遠隔操作のアプリは入れない', '電子マネーで払うように言われたら、詐欺だと考える'],
+      prevent: ['警告の画面に出た番号には電話しない', '全画面の警告は、× や OK を押さずに、Escキーを長押しして全画面を終わらせ、タブやブラウザを閉じる（閉じられなければ再起動）', '電話で言われても、遠隔操作のアプリは入れない', '電子マネーで払うように言われたら、詐欺だと考える'],
       ifScammed: ['遠隔操作のアプリを入れてしまったら、パソコンをインターネットから切り離し、アプリを消す。不安なら IPA の安心相談窓口に相談する', '電子マネーを払ってしまったら、カードと領収書を捨てずに、発行会社と警察相談専用電話（#9110）に連絡する', 'お金のトラブルは、消費者ホットライン（188）にも相談できる'],
     },
   });

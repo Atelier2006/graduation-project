@@ -56,6 +56,14 @@ async function answerAll(p, pick) {
   await p.keyboard.down('Escape'); await wait(p, 1200); await p.keyboard.up('Escape'); await wait(p, 200);
   await p.click('.vm-pc [data-vm="close-tab"]'); console.log('③', await finish(p, '見抜けた'));
 
+  // ④ 公式の見逃し配信で見る道・⑤ もとのタブを閉じる道・⑥ 知らない人をブロックする道
+  await start(p, 'one-click'); await wait(p, 900); await act(p, 'open-official'); await act(p, 'watch-official'); console.log('④', await finish(p, '公式の見逃し配信'));
+  await start(p, 'zero-click'); await act(p, 'open-site'); await wait(p, 1300);
+  check((await p.locator('.vm-pc .b-tab').count()) === 2, '⑤ 詐欺のタブが開いていない');
+  await p.click('.vm-pc .b-tab >> nth=0 >> [data-vm="close-tab"]'); console.log('⑤', await finish(p, 'もとのタブ'));
+  await start(p, 'invest'); await wait(p, 2000); await p.click('.vm-phone [data-vm="note"] >> nth=0');
+  await act(p, 'open-a'); await wait(p, 1500); await act(p, 'block-a'); console.log('⑥', await finish(p, '知らない人の誘い'));
+
   await go(p, '#/mode'); check((await p.textContent('.list1')).includes('前回の結果'), '一覧に前回の結果が出ていない');
 
   // テスト：答えていない問題があると止まる → 全部答える
@@ -82,7 +90,7 @@ async function answerAll(p, pick) {
   check((await p.textContent('.stat-grid')).includes('1回'), 'みんなの結果に体験の回数が出ていない');
   check((await p.textContent('.survey-avg')).includes('4.0'), 'アンケートの平均が出ていない');
   await p.reload(); await go(p, '#/records'); await p.screenshot({ path: `${OUT}/records.png`, fullPage: true });
-  check((await p.$$eval('table tbody tr', (l) => l.length)) === 3, '自分の記録の履歴が3件でない');
+  check((await p.$$eval('table tbody tr', (l) => l.length)) === 6, '自分の記録の履歴が6件でない');
   p.once('dialog', (d) => d.accept()); await p.click('#clear'); await wait(p, 200);
   check((await p.textContent('main')).includes('まだ体験していません'), '記録を消せていない');
 

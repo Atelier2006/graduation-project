@@ -49,7 +49,7 @@
       .finally(() => clearTimeout(timer));
   };
 
-  /* 電話の相手（AI）と話す。サーバーが Ollama に聞いて、相手のセリフを返す。
+  /* 電話やチャットの相手（AI）と話す。サーバーが Ollama に聞いて、相手のセリフを返す。
      send は { reply } か { error }（サーバーからの、次にすることを書いた文）を返す */
   function talkClient(urls) {
     if (!urls) return null;
@@ -57,7 +57,7 @@
       ready: false,
       check: () => fetch(urls.status, { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null))
         .then((j) => (t.ready = !!(j && j.ready))).catch(() => (t.ready = false)),
-      send: ({ scenario, scene, history }) => postJSON(urls.api, { scenario, scene, history }, 40000)
+      send: ({ scenario, scene, history, vars }) => postJSON(urls.api, { scenario, scene, history, vars }, 40000)
         .then((j) => (j.reply ? { reply: j.reply } : {}), (j) => ({ error: (j && j.error) || '' })),
     };
     t.check();
@@ -72,7 +72,7 @@
     const go = () => { location.href = saved ? saved.result_url : fallback; };
     const save = (r) => postJSON(api, {
       scenario: id, ending: r.ending,
-      log: r.log.map((l) => (l.kind === 'talk' ? { kind: 'talk', n: l.n, dev: 'phone' } : { kind: l.kind, label: l.label, dev: l.dev || '' })),
+      log: r.log.map((l) => (l.kind === 'talk' ? { kind: 'talk', scene: l.scene, n: l.n, dev: 'phone' } : { kind: l.kind, label: l.label, dev: l.dev || '' })),
     }, 60000);
     new S.VM(root, sc, {
       talk: talkClient(talk),

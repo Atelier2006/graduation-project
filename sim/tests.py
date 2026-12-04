@@ -17,12 +17,14 @@ def post_play(client, **data):
 class PagesTests(TestCase):
     def test_pages_open(self):
         for name, args in [("sim:home", []), ("sim:mode", []), ("sim:stats", []), ("sim:help", []),
-                           ("sim:start", ["phishing"]), ("sim:play", ["fake-shop"]), ("sim:explain", ["support-scam"])]:
+                           ("sim:start", ["phishing"]), ("sim:play", ["fake-shop"]), ("sim:explain", ["support-scam"]),
+                           ("sim:start", ["one-click"]), ("sim:play", ["zero-click"]), ("sim:explain", ["invest"])]:
             with self.subTest(name=name):
                 self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 200)
 
     def test_seeded_scenarios(self):
-        self.assertEqual(Scenario.objects.count(), 3)
+        self.assertEqual(list(Scenario.objects.values_list("slug", flat=True)),
+                         ["phishing", "fake-shop", "support-scam", "one-click", "zero-click", "invest"])
         for sc in Scenario.objects.all():
             self.assertEqual(set(sc.endings.values_list("kind", flat=True)), {"ok", "ng", "quit"})
 

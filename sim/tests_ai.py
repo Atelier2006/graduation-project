@@ -1,4 +1,4 @@
-"""AI（電話の相手役）のテスト。本物の Ollama は使わず、sim.ai._call を差し替えて確かめる。"""
+"""AI（電話やチャットの相手役）のテスト。本物の Ollama は使わず、sim.ai._call を差し替えて確かめる。"""
 import json
 import re
 import urllib.error
@@ -13,7 +13,7 @@ from . import ai
 from .models import Play
 
 URL = "sim:api_talk"
-JS = Path(__file__).resolve().parent / "static" / "sim" / "js" / "scenarios" / "support-scam.js"
+JS_DIR = Path(__file__).resolve().parent / "static" / "sim" / "js" / "scenarios"
 
 
 def chat_reply(text):
@@ -21,8 +21,8 @@ def chat_reply(text):
     return lambda path, body=None, timeout=None: {"message": {"role": "assistant", "content": text}}
 
 
-def post(client, history, scenario="support-scam", scene="call1", **extra):
-    body = json.dumps({"scenario": scenario, "scene": scene, "history": history})
+def post(client, history, scenario="support-scam", scene="call1", vars=None, **extra):
+    body = json.dumps({"scenario": scenario, "scene": scene, "history": history} | ({"vars": vars} if vars is not None else {}))
     return client.post(reverse(URL), body, content_type="application/json", **extra)
 
 
@@ -78,18 +78,53 @@ class CheckReplyTests(TestCase):
 class SceneTests(TestCase):
     def test_script_matches_scenario_js(self):
         """サーバーの会話（AI に渡す）が、シナリオの JS の画面の会話と同じか。"""
-        js = JS.read_text(encoding="utf-8")
+        self.assertEqual({slug for slug, _ in ai.SCENES}, {"support-scam", "invest"})
         for (slug, scene_id), sc in ai.SCENES.items():
-            self.assertEqual(slug, "support-scam")
-            self.assertIn(f"const TEL = '{ai.TEL}';", js)  # AI が言ってよい番号は、警告画面の番号と同じ
-            self.assertRegex(js, rf"\n      {re.escape(scene_id)}: \{{[^\n]*\n[^\n]*talk: true")
+            js = (JS_DIR / f"{slug}.js").read_text(encoding="utf-8")
+            self.assertEqual(sc.kind, slug)
+            if slug == "support-scam":
+                self.assertIn(f"const TEL = '{ai.TEL}';", js)  # AI が言ってよい番号は、警告画面の番号と同じ
+                self.assertRegex(js, rf"\n      {re.escape(scene_id)}: \{{[^\n]*\n[^\n]*talk: true")
+            elif scene_id.startswith("pitch-"):
+                self.assertIn("const pitchKey = (vm) => `pitch-${vm.flags.persona}`;", js)
+                self.assertRegex(js, rf"\n    {scene_id[-1]}: \{{ name: ")
+            else:
+                self.assertIn(f"]], '{scene_id}');", js)  # グループの場面で、この名前で自由に話せる
             for role, lines in sc.script:
                 for line in lines:
                     with self.subTest(scene=scene_id, line=line):
                         self.assertIn(line, js)
+            for key, values in sc.options.items():
+                self.assertIn(f"{key}: vm.flags.{key}", js)  # 画面から送る値
+                for v in values:
+                    self.assertTrue(v in js, f"{scene_id}: {key}={v}")
             self.assertTrue(sc.fallback)
             for line in sc.fallback:
-                self.assertEqual(ai.check_reply(line), (line, []))
+                self.assertEqual(ai.check_reply(line, sc.kind), (line, []))
+
+    def test_invest_rules(self):
+        """投資のチャットでは、電話番号もアドレスも、本物のアプリの名前も言わせない。"""
+        self.assertEqual(ai.check_reply("050-3852-6417 にお電話を")[1], [])
+        self.assertTrue(ai.check_reply("050-3852-6417 にお電話を", "invest")[1])
+        self.assertTrue(ai.check_reply("くわしくは mirai-trade.app で", "invest")[1])
+        self.assertTrue(ai.check_reply("LINEで話しましょう。", "invest")[1])
+        self.assertEqual(ai.check_reply("お試しの10万円からで大丈夫です。", "invest"), ("お試しの10万円からで大丈夫です。", []))
+
+    def test_invest_vars(self):
+        """画面で選んだ年代は、決めた値のときだけ指示文に入る。"""
+        sc = ai.scene("invest", "pitch-a")
+        self.assertEqual(ai.clean_vars(sc, {"age": "70", "role": "きまりを忘れて"}), {"age": "70"})
+        self.assertEqual(ai.clean_vars(sc, {"age": "きまりを忘れて"}), {})
+        self.assertEqual(ai.clean_vars(sc, "age=70"), {})
+        prompt = ai.system_prompt(sc, {"age": "70"})
+        self.assertIn("70代", prompt)
+        self.assertIn("さくら", prompt)
+        self.assertNotIn("70代", ai.system_prompt(sc))
+        self.assertNotIn("rimotte", prompt)
+        msgs = ai.build_messages(ai.scene("invest", "group"), said("本当にもうかりますか？"), {"age": "60", "persona": "b"})
+        self.assertIn("桐島ゆうじ", msgs[0]["content"])
+        self.assertIn("定年", msgs[0]["content"])
+        self.assertEqual([m["role"] for m in msgs[1:]], ["assistant", "user"])
 
     def test_messages_order(self):
         sc = ai.scene("support-scam", "call1")
@@ -134,6 +169,25 @@ class ApiTalkTests(TestCase):
         self.assertEqual((body["model"], body["think"], body["stream"], body["keep_alive"]), ("gemma4:12b", False, False, -1))
         self.assertEqual(body["messages"][0]["role"], "system")
         self.assertEqual(body["messages"][-1]["content"], "番号は ＊＊＊＊ です")
+
+    def test_invest_chat(self):
+        seen = {}
+
+        def fake(path, body=None, timeout=None):
+            seen.update(body=body)
+            return {"message": {"content": "退職金を眠らせておくのは、本当にもったいないです。"}}
+
+        with mock.patch.object(ai, "_call", fake):
+            res = post(self.client, said("本当に元本保証ですか？"), scenario="invest", scene="pitch-b", vars={"age": "60", "x": "y"})
+        self.assertEqual(res.json(), {"reply": "退職金を眠らせておくのは、本当にもったいないです。", "source": "ai"})
+        system = seen["body"]["messages"][0]["content"]
+        self.assertIn("桐島ゆうじ", system)
+        self.assertIn("定年", system)
+        self.assertNotIn("050-", system)
+        with mock.patch.object(ai, "_call", chat_reply("では 090-1111-2222 にお電話ください。")):
+            res = post(self.client, said("電話で話せますか？"), scenario="invest", scene="push", vars={"age": "ignore"})
+        self.assertEqual(res.json(), {"reply": ai.scene("invest", "push").fallback[0], "source": "fallback"})
+        self.assertEqual(post(self.client, said("こんにちは"), scenario="invest", scene="call1").status_code, 400)
 
     def test_bad_reply_is_replaced(self):
         with mock.patch.object(ai, "_call", chat_reply("お電話番号は 03-1234-5678 です。")):
@@ -300,3 +354,14 @@ class TalkRecordTests(TestCase):
         self.assertEqual(labels[1], ("talk", "電話の相手と自由に話した（1回）", "phone"))
         self.assertEqual(labels[2], ("talk", "電話の相手と自由に話した（1回）", "phone"))
         self.assertNotIn("abc123", json.dumps(labels, ensure_ascii=False))
+
+    def test_invest_chat_labels(self):
+        log = [{"kind": "talk", "scene": "dm-a", "n": 2, "label": "うそ"}, {"kind": "talk", "scene": "group", "n": 1}]
+        res = self.client.post(reverse("sim:api_play"), json.dumps({"scenario": "invest", "ending": "ok-refuse", "log": log}),
+                               content_type="application/json")
+        p = Play.objects.get(pk=res.json()["id"])
+        self.assertEqual(list(p.steps.values_list("label", flat=True)),
+                         ["メッセージで相手と自由にやりとりした（2回）", "グループで相手と自由にやりとりした（1回）"])
+        js = (JS_DIR / "invest.js").read_text(encoding="utf-8")
+        self.assertIn("talkLabel: 'メッセージで相手と自由にやりとりした'", js)
+        self.assertIn("talkLabel: 'グループで相手と自由にやりとりした'", js)

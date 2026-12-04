@@ -9,7 +9,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | 作品名 | 詐欺シミュ：ネット犯罪体験教材 |
-| 一言でいうと | ブラウザの中の仮想スマホと仮想パソコンで、実際にあるネット詐欺（フィッシング・偽通販・サポート詐欺）を体験し、見抜き方と防ぎ方を学ぶ教材 |
+| 一言でいうと | ブラウザの中の仮想スマホと仮想パソコンで、実際にあるネット詐欺（フィッシング・偽通販・サポート詐欺・ワンクリック詐欺・ゼロクリック詐欺・SNS型投資詐欺の6本）を体験し、見抜き方と防ぎ方を学ぶ教材 |
 | 体験の前後 | 同じ10問の力だめしテストを体験の前と後に解き、どれだけ見抜けるようになったかを比べる |
 | 想定ユーザー | スマホやパソコンを使う一般の方（学生・社会人と、その家族） |
 
@@ -44,7 +44,7 @@
 | ログイン認証 | Django の認証。パスワードはソルト付きの PBKDF2 でハッシュ化して保存。本名・メールアドレスは聞かない | 会員登録、ログイン |
 | レスポンシブ | パソコンでは2台を並べ、スマホの幅では1台ずつ切り替える | すべて |
 
-**AI との会話**：③サポート詐欺で警告の番号に電話すると、相手（詐欺師の役）と文字で自由に話せます。セリフは AI（gemma4:12b）が作り、本物の番号や会社名が入っていないかをサーバーで調べてから出します。結末は今までどおりボタンで決まります。AI を使うのは、Ollama を入れたPCで開いたときだけです。AI が動いていないときやタブレットでは、ボタンだけで進みます。くわしくは [docs/design/07-ai-talk.md](docs/design/07-ai-talk.md)。
+**AI との会話**：③サポート詐欺で警告の番号に電話すると、相手（詐欺師の役）と文字で自由に話せます。⑥SNS型投資詐欺では、SNSのメッセージと招待制のグループで、相手と自由にやりとりできます（選んだ年代に合わせて誘ってきます）。セリフは AI（gemma4:12b）が作り、本物の番号や会社名が入っていないかをサーバーで調べてから出します。結末は今までどおりボタンで決まります。AI を使うのは、Ollama を入れたPCで開いたときだけです。AI が動いていないときやタブレットでは、ボタンだけで進みます。くわしくは [docs/design/07-ai-talk.md](docs/design/07-ai-talk.md)。
 
 **本物らしさ**：作品は学内の展示だけで使い、外には公開しません。そのため、体験の画面には「練習用」などの説明を出さず、アドレスは本物と同じ形（`hashire-unyu.co.jp`・`redelivery-info.top` など。名前は架空）、電話番号は適当な番号にしています。番号は実在の番号と重なることがあるので、体験の中の番号に本物の電話でかけないでください。練習だと分かるのは、画面の上の帯だけです。
 
@@ -86,7 +86,7 @@
 | `html/` | **HTML版**：サーバーなしで `html/index.html` をダブルクリックして使える版（記録はそのブラウザの中だけ。会員登録とランキングはなし）。くわしくは [html/README.md](html/README.md) |
 | `prototype/` | 試作品（サーバーなしで開ける）。ここで直したものは `python tools/sync_prototype.py` で `sim/static/sim/` にうつす |
 | `e2e/` | ブラウザで最初から最後まで通して確かめるテスト（Playwright） |
-| `tools/` | プロトタイプ → static のうつし（`sync_prototype.py`）、HTML版の作り直し（`build_html.py`）、Ollama のモック（`mock_ollama.py`） |
+| `tools/` | プロトタイプ → static のうつし（`sync_prototype.py`）、HTML版の作り直し（`build_html.py`）、Ollama のモック（`mock_ollama.py`）、シナリオの JS から DB に入れる説明を取り出す（`export_scenarios.js`。シナリオや結末を足したら、新しい `sim/migrations/data/scenarios_*.json` とデータの移行を作る） |
 | `docs/` | 概要説明・要件定義・計画書・検討資料 |
 
 ## HTML版（サーバーなしで動かす）
@@ -105,7 +105,7 @@ py -m venv .venv
 .venv\Scripts\Activate.ps1          # 「スクリプトの実行が無効」と出たら：Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 pip install -r requirements.txt
 copy .env.example .env             # 中身はそのままで動く（SQLite を使う）
-python manage.py migrate           # 表を作り、シナリオ3本とテストの10問を入れる
+python manage.py migrate           # 表を作り、シナリオ6本とテストの10問を入れる
 python manage.py createsuperuser   # 管理画面（/admin/）に入る人を作る
 python manage.py runserver
 ```
@@ -188,9 +188,9 @@ python tools/sync_prototype.py --check   # プロトタイプと static が同�
 
 ```powershell
 python manage.py runserver               # 別のターミナルで動かしたまま
-node e2e/site.js                         # 3本の体験 → 結果の保存 → 解説 → テスト → 会員登録 → 記録の引き継ぎ → みんなの結果 → AI と話す
+node e2e/site.js                         # 6本の体験 → 結果の保存 → 解説 → テスト → 会員登録 → 記録の引き継ぎ → みんなの結果 → AI と話す（③電話・⑥チャット）
 node e2e/html.js                         # HTML版（サーバーは要らない）
-node prototype/tests/playthrough.js      # プロトタイプの3本の主な道
+node prototype/tests/playthrough.js      # プロトタイプの6本の主な道
 ```
 
 AI と話す道は、AI が使えるときだけ確かめます。Ollama がなくても、モック（`python tools/mock_ollama.py`）を動かしてから `runserver` すれば確かめられます。

@@ -42,7 +42,12 @@ body.playing { overflow: hidden; }
 .pc-fs { position: absolute; inset: 0; }
 .fs-hold { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 30; background: rgba(32,33,36,.94); color: #fff; font: 400 13px var(--win); padding: 9px 18px 11px; border-radius: 8px; text-align: center; user-select: none; touch-action: none; cursor: pointer; overflow: hidden; }
 .fs-hold kbd { background: #fff; color: #202124; border-radius: 4px; padding: 1px 6px; font: 600 12px var(--win); }
-.fs-hold small { display: block; font-size: 11px; opacity: .75; margin-top: 3px; }
+.fs-hold { animation: fs-toast 7s ease forwards; }
+@keyframes fs-toast { 0%, 80% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+.fs-peek { position: absolute; top: 0; left: 0; right: 0; height: 26px; z-index: 31; }
+.fs-peek:hover + .fs-hold, .fs-hold:hover, .fs-hold.holding { animation: none; opacity: 1; visibility: visible; }
+.fs-tiny { position: absolute; right: 10px; bottom: 6px; z-index: 30; font: 400 10.5px var(--win); color: rgba(255,255,255,.55); user-select: none; touch-action: none; cursor: default; }
+.vm:fullscreen { width: 100vw; height: 100vh; }
 .fs-hold .bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: #8ab4f8; }
 .fs-hold.holding .bar { width: 100%; transition: width 1s linear; }
 .pc-closed { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #2b3a4d; color: #fff; font-size: 15px; }
@@ -71,6 +76,10 @@ body.playing { overflow: hidden; }
 @keyframes glow { 50% { box-shadow: 0 0 0 10px rgba(251,188,4,.15); } }
 
 /* 下に出るお知らせ */
+/* ヒントの吹き出し（光らせた場所の近くに出す） */
+.hint-tip { position: absolute; z-index: 65; background: #fbbc04; color: #202124; border-radius: 10px; padding: 9px 13px; font: 700 14px/1.55 var(--font); box-shadow: 0 6px 18px rgba(0,0,0,.28); pointer-events: none; }
+.hint-tip::before { content: ''; position: absolute; left: var(--ax, 50%); top: -7px; margin-left: -8px; border: 8px solid transparent; border-top: 0; border-bottom-color: #fbbc04; }
+.hint-tip.up::before { top: auto; bottom: -7px; border-bottom: 0; border-top: 8px solid #fbbc04; }
 .vm-toast { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 70; background: #202124; color: #fff; border-radius: 10px; padding: 10px 16px; font-size: 14px; max-width: min(560px, 92vw); text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
 
 /* 体験の終わりのシート */

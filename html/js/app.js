@@ -100,7 +100,7 @@
     document.title = '詐欺シミュ｜ネット犯罪体験教材';
     page.innerHTML = `<section class="mainimg">
       <div class="text"><h1>ネット詐欺を、<br>体験して学ぶ。</h1>
-      <p>宅配のSMS、ネット通販、突然の警告。<br>身近な場面を仮想のスマホとパソコンで体験し、<wbr>自分の判断を振り返ってみましょう。</p>
+      <p>宅配のSMS、ネット通販、突然の警告、SNSの投資話。<br>身近な場面を仮想のスマホとパソコンで体験し、<wbr>自分の判断を振り返ってみましょう。</p>
       <div class="btn-container"><a class="btn btn-main" href="#/mode">体験をはじめる <span aria-hidden="true">→</span></a></div></div>
       <div class="image"><img src="${S.IMG}desk.jpg" width="1200" height="800" alt="机の上でパソコンとスマートフォンを使う人"></div></section>
       <div class="wrap home-sections">
@@ -206,7 +206,7 @@
       <p class="page-lead">同じ${D.questions.length}問を、体験の<b>前</b>と<b>後</b>に解きます。点数を比べると、体験でどれだけ見抜けるようになったかが分かります。問題と選択肢の順番は、受けるたびに入れ替わります。</p>
       <div class="quiz-steps">
         <a class="panel qstep" href="#/test/pre"><span class="qnum">1</span><div><b>体験の前のテスト</b><small>${last(pre)}</small></div><span class="go">受ける →</span></a>
-        <a class="panel qstep" href="#/mode"><span class="qnum">2</span><div><b>3つのシナリオを体験する</b><small>フィッシング・偽通販・サポート詐欺</small></div><span class="go">選ぶ →</span></a>
+        <a class="panel qstep" href="#/mode"><span class="qnum">2</span><div><b>6つのシナリオを体験する</b><small>フィッシング・偽通販・サポート詐欺・ワンクリック詐欺など</small></div><span class="go">選ぶ →</span></a>
         <a class="panel qstep" href="#/test/post"><span class="qnum">3</span><div><b>体験の後のテスト</b><small>${last(post)}</small></div><span class="go">受ける →</span></a>
         <a class="panel qstep" href="#/survey"><span class="qnum">4</span><div><b>アンケートに答える</b><small>${surveyed ? '答えてくれてありがとうございます' : '1分で終わります'}</small></div><span class="go">答える →</span></a>
       </div>${localNote}</div>`;

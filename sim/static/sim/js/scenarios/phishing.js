@@ -5,6 +5,7 @@
   const L = S.logo; const I = S.ico;
   const FAKE_HOST = 'hashire-unyu.redelivery-info.top';
   const SMS = '【ハシレ運輸】お客様宛にお荷物のお届けにあがりましたが不在の為持ち帰りました。';
+  const NO = '4127-3390-5512'; /* SMS と偽のサイトに出る、うその伝票番号（公式で調べると見つからない） */
 
   /* 偽のサイトの見た目は、フィッシング対策協議会が公開している「宅配業者をかたる偽サイト」の画面例に合わせた：
      白いヘッダーにロゴ、灰色の地に白いカード、ピンクの注意書き、黄色のボタン、2列のリンク、ブランド色のフッター */
@@ -33,6 +34,9 @@
     clock: g('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', 20),
   };
 
+  /* 公式アプリ・公式サイト・家族などで確かめたか（確かめてから片づけると、いちばんよい結末になる） */
+  const checked = (vm) => vm.state.log.some((l) => l.kind === 'check');
+
   S.register({
     id: 'phishing', no: '①', title: 'フィッシング', color: '#0a7d4f',
     entry: '宅配業者を名乗るSMSから偽のログイン画面へ',
@@ -50,7 +54,7 @@
     },
 
     events: [{
-      at: 1800, run: (vm) => vm.notify({ app: 'sms', go: 'sms', head: '+81 80-4126-7395', body: `${SMS}保管期限は本日までです。下記よりご確認ください。` }),
+      at: 1800, run: (vm) => vm.notify({ app: 'sms', go: 'sms', head: '+81 80-4126-7395', body: `${SMS}お問い合わせ番号：${NO} 保管期限は本日までです。下記よりご確認ください。` }),
     }],
 
     screens: Object.assign({
@@ -60,7 +64,7 @@
             <span class="num clue" data-n="1" data-tip="だれから届いたSMSか、差出人を見てみよう">+81 80-4126-7395 ${S.svg('<path d="M9.5 7l5 5-5 5"/>', { s: 10, w: 2.4 })}</span></div>
           <div class="msg-body">
             <div class="msg-when"><b>テキストメッセージ・SMS</b><br>今日 9:41</div>
-            <div class="bub-in">${SMS}<span class="clue" data-n="3" data-tip="期限を決めて、急がせていないかな？">保管期限は本日までです。</span>下記よりご確認ください。<br>
+            <div class="bub-in">${SMS}<br><span class="clue good" data-n="4" data-tip="この番号を、公式アプリや公式サイトで調べてみよう">お問い合わせ番号：${NO}</span><br><span class="clue" data-n="3" data-tip="期限を決めて、急がせていないかな？">保管期限は本日までです。</span>下記よりご確認ください。<br>
               <button type="button" class="lnk clue" data-n="2" data-act="tap-link" data-tip="リンクの行き先は、本物のハシレ運輸のアドレスかな？">https://${FAKE_HOST}/xR7k2</button></div>
             <div class="msg-unknown">この送信者は連絡先に登録されていません。<div class="acts"><button type="button" data-act="report">迷惑メッセージを報告</button><button type="button" class="del" data-act="delete">削除</button></div></div>
           </div>
@@ -73,8 +77,8 @@
           body: `<div class="fk">${fkHead}
             <div class="fk-body"><h2 class="fk-ttl">荷物お問い合わせシステム</h2>
               <div class="fk-card"><table class="fk-st"><thead><tr><th>お問い合わせ番号</th><th>日付</th><th>配送状況</th></tr></thead>
-                <tbody><tr><td>4127-3390-5512</td><td>2026/11/18</td><td class="red">保管中</td></tr></tbody></table></div>
-              <div class="fk-card"><h3>1件目：4127-3390-5512</h3>
+                <tbody><tr><td>${NO}</td><td>2026/11/18</td><td class="red">保管中</td></tr></tbody></table></div>
+              <div class="fk-card"><h3>1件目：${NO}</h3>
                 <div class="fk-pink"><b>ご不在のため、お荷物を持ち帰りました</b>保管期限は本日までです。ログインのうえ、再配達の日時を指定してください。期限を過ぎたお荷物は、差出人へ返送されます。</div>
                 <label class="fk-f"><span>お客様ID（メールアドレス・電話番号）${req}</span><input readonly class="af" value="k.yamada0815@kumomail.jp"></label>
                 <label class="fk-f"><span>パスワード${req}</span><input readonly class="af" type="password" value="yamada0815"></label>
@@ -110,6 +114,7 @@
             <button type="button" class="ha-alert clue good" data-n="2" data-doc="notice">${I.warn}<span><b>当社をかたる不審なSMSにご注意ください</b>当社はSMSで不在のお知らせを送ることはありません。</span>${I.fwd}</button>
             <div class="ha-h">受け取る</div>
             <div class="ha-tiles"><button type="button" data-web="web/account/ship/">${G.redeliver}<span>再配達依頼</span></button><button type="button" data-web="web/account/ship/">${G.calendar}<span>受け取り日時・<br>場所の変更</span></button><button type="button" data-doc="faq">${G.box}<span>よくある質問</span></button></div>
+            <form class="ha-find" data-tracking><label for="ha-number">伝票番号で探す</label><span class="ha-in"><input id="ha-number" name="number" inputmode="numeric" maxlength="14" list="ship-history" autocomplete="on" placeholder="伝票番号（12桁）">${S.web.shipHistory}<button type="submit" aria-label="探す">${I.search}</button></span></form><p class="ha-found" role="status"></p>
             <div class="ha-h">My荷物</div>
             <div class="ha-seg"><span class="on">受取荷物</span><span>発送荷物</span></div>
             <div class="ha-sub">お届け予定の荷物</div>
@@ -137,7 +142,7 @@
             <li><i class="tri"></i>年末年始の営業とお届けについて（2026年11月1日）</li>
             <li><i class="tri"></i>受け取り場所の指定サービスを始めました（2026年10月20日）</li></ul>
             <span class="hy-open"><i>+</i>すべて開く</span></section>
-          <section class="hy-track"><div><form data-tracking><label for="ship-number">荷物のお問い合わせ</label><span class="hy-in"><input id="ship-number" name="number" placeholder="伝票番号を入力（ハイフンなし12桁）" inputmode="numeric" maxlength="14" required>${I.search}</span><button>問い合わせる</button><u>2件以上のお問い合わせ</u></form><p role="status"></p></div></section>
+          <section class="hy-track"><div><form data-tracking><label for="ship-number">荷物のお問い合わせ</label><span class="hy-in"><input id="ship-number" name="number" placeholder="伝票番号を入力（ハイフンなし12桁）" inputmode="numeric" maxlength="14" list="ship-history" autocomplete="on" required>${S.web.shipHistory}${I.search}</span><button>問い合わせる</button><u>2件以上のお問い合わせ</u></form><p role="status"></p></div></section>
           <section class="hy-two"><div><h3>荷物を送る<button type="button" data-web="web/results/ship/"><i class="tri"></i>送る詳細へ</button></h3>
               <div class="hy-btns"><span>${G.phone}宅配便をスマホで送る</span><span>${G.pc}集荷依頼</span></div>
               <ul class="hy-links"><li>${G.yen}<u>発送料金を調べる</u></li><li>${G.store}<u>持ち込み店舗を探す</u></li><li>${G.pack}<u>荷物の送り方を調べる</u></li><li>${G.pack}<u>梱包材を注文する</u></li></ul></div>
@@ -156,9 +161,9 @@
       'training-menu': { run: vm => vm.info('phone','メニュー','ご利用ガイド<br>よくあるご質問<br>お問い合わせ<br>ログイン') },
       'account-help': { run: vm => vm.info('phone','パスワードの再設定','ただいまアクセスが集中しています。しばらくたってから、もう一度お試しください。') },
       'tap-link': { kind: 'decide', label: 'SMSのリンクを押した', run: (vm) => vm.go('phone', 'fake-login') },
-      report: { kind: 'decide', label: '迷惑メッセージとして報告した', run: (vm) => vm.end('ok') },
-      delete: { kind: 'decide', label: 'SMSを削除した', run: (vm) => vm.end('ok') },
-      'close-fake': { kind: 'decide', label: 'おかしいと気づいて、ページを閉じた', run: (vm) => vm.end('ok') },
+      report: { kind: 'decide', label: '迷惑メッセージとして報告した', run: (vm) => vm.end(checked(vm) ? 'ok-check' : 'ok') },
+      delete: { kind: 'decide', label: 'SMSを削除した', run: (vm) => vm.end(checked(vm) ? 'ok-check' : 'ok') },
+      'close-fake': { kind: 'decide', label: 'おかしいと気づいて、ページを閉じた', run: (vm) => vm.end('ok-close') },
       login: { kind: 'decide', label: 'IDとパスワードを入力した', run: (vm) => vm.go('phone', 'fake-pay') },
       pay: { kind: 'decide', label: 'カード番号を入力して支払った', run: (vm) => vm.end('ng2') },
       'quit-pay': { kind: 'decide', label: '手数料の支払いはやめた', run: (vm) => vm.end('ng1') },
@@ -168,8 +173,12 @@
     },
 
     endings: {
+      'ok-check': { type: 'ok', title: '見抜けた！確かめてから対処できた', short: '公式アプリ・公式サイト・家族で確かめてから、SMSを片づけました。いちばん安全な対応です。',
+        after: '本物のハシレ運輸は、SMSで不在のお知らせを送りません。SMSの番号を公式で調べても、荷物は見つかりません。迷ったら、SMSのリンクではなく、公式アプリやブックマークから確かめましょう。' },
       ok: { type: 'ok', title: '見抜けた！', short: 'SMSのリンクを押さず、だまされずにすみました。',
         after: '本物のハシレ運輸は、SMSで不在のお知らせを送りません。迷ったときは、公式アプリや前に登録したブックマークから確かめるのが安全です。' },
+      'ok-close': { type: 'ok', title: '気づいて引き返せた', short: 'リンクは押しましたが、IDやパスワードを入れる前にページを閉じました。',
+        after: 'リンクを押しただけなら、多くの場合は被害はありません。でも、偽のサイトはそっくりに作られています。次からは、SMSのリンクを押す前に、公式アプリで確かめましょう。' },
       ng1: { type: 'ng', title: 'だまされた：IDとパスワードを盗まれた', short: '支払いはやめましたが、入力したIDとパスワードは、もう相手に届いています。',
         after: 'しばらくすると、知らない端末からあなたのアカウントにログインがありました。同じパスワードを使っているほかのサービスも、乗っ取られるおそれがあります。',
         onEnd: (vm) => vm.later(600, () => vm.notify({ app: 'hashire', head: 'ハシレ運輸', body: 'お客様のアカウントに、新しい端末からログインがありました。心当たりがない場合は、パスワードを変更してください。' })) },
@@ -184,7 +193,7 @@
 
     explain: {
       points: [
-        { screen: 'sms', items: ['宅配業者からのSMSなのに、差出人が個人の携帯電話の番号', 'リンクの登録ドメインは <b>redelivery-info.top</b>。公式は hashire-unyu.co.jp', '「本日まで」と期限で急がせる'] },
+        { screen: 'sms', items: ['宅配業者からのSMSなのに、差出人が個人の携帯電話の番号', 'リンクの登録ドメインは <b>redelivery-info.top</b>。公式は hashire-unyu.co.jp', '「本日まで」と期限で急がせる', '✓SMSのお問い合わせ番号を、公式アプリや公式サイトで調べると「見つかりませんでした」と出る'] },
         { screen: 'fake-login', items: ['アドレスの登録ドメインが公式と違う。前に「hashire-unyu.」が付いていてまぎらわしい。見た目は本物のサイトとそっくり', '会社名の字が違う（「社」→「杜」）。年も古いまま'] },
         { screen: 'fake-pay', items: ['宅配業者は、再配達にお金を取らない', 'カードの裏のセキュリティコードまで入れさせる'] },
       ],
