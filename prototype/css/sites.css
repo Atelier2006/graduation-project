@@ -800,6 +800,17 @@
 .px-log { flex: 1; min-height: 0; overflow: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
 .px-top { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 12px; }
 .px-top b { font-size: 15px; margin-top: 4px; } .px-top small { color: #737373; font-size: 12px; }
+.px-top small + small { font-size: 11.5px; line-height: 1.35; }
+/* メッセージリクエストの下の帯（承認するかどうか）：灰色の説明と、赤い「ブロック」「削除」、黒い「承認」 */
+.px-req { flex: none; border-top: .5px solid #dbdbdb; padding: 10px 14px 12px; background: #fff; text-align: center; }
+.px-req p { margin: 0 0 8px; font-size: 11.5px; line-height: 1.45; color: #737373; } .px-req p b { display: block; color: #000; font-size: 13px; margin-bottom: 2px; }
+.px-req div { display: flex; border-top: .5px solid #dbdbdb; }
+.px-req button { flex: 1; padding: 9px 0 0; font: 600 14.5px var(--ios); color: #000; }
+.px-req button + button { border-left: .5px solid #dbdbdb; }
+.px-req button.red { color: #ed4956; }
+.px-row small { display: flex; } .px-row small .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .px-row small span:last-child { flex: none; }
+.px-req p b { overflow-wrap: anywhere; }
+.px-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #0095f6; }
 .px-prof { margin-top: 6px; background: #efefef; border-radius: 8px; padding: 5px 12px; font: 600 13px var(--ios); }
 .px-b { max-width: 78%; margin: 0; padding: 8px 12px; border-radius: 20px; font: 400 14.5px/1.45 var(--ios); overflow-wrap: anywhere; }
 .px-b.in { align-self: flex-start; background: #efefef; }
@@ -861,7 +872,7 @@
 .mt-pane { padding: 6px 14px 16px; display: flex; flex-direction: column; gap: 10px; } .mt-pane h4 { margin: 0; font-size: 15px; }
 .mt-way { text-align: left; background: #13244d; border: 1px solid #2b4583; border-radius: 10px; padding: 12px; color: #fff; display: flex; flex-direction: column; gap: 4px; } .mt-way b { font-size: 15px; } .mt-way small { color: #b9c7e6; font-size: 12px; line-height: 1.5; }
 .mt-f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #9fb3d9; } .mt-f input { background: #fff; color: #111; border-radius: 6px; padding: 9px 10px; font-size: 15px; border: 0; }
-.mt-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mt-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; } .mt-two .mt-f, .mt-f input { min-width: 0; width: 100%; box-sizing: border-box; }
 .mt-get { background: #3ddc84; color: #0d1b3e; border-radius: 22px; padding: 12px; font: 800 15px var(--ios); text-align: center; }
 .mt-sub { color: #b9c7e6; text-decoration: underline; font-size: 13px; }
 .mt-amt { margin: 0; font-size: 13px; color: #b9c7e6; } .mt-amt b { color: #fff; font-size: 20px; }
@@ -970,7 +981,7 @@ button.ha-card { display: block; width: 100%; text-align: left; }
 .city-en h2 { background: none !important; border: 0 !important; padding: 0 !important; font-size: 18px !important; } .city-en small { color: #777; }
 .city-gnav button { font: inherit; }
 .city-contact button, .city-side li button { color: #0b4fa3; text-decoration: underline; text-align: left; }
-.hb-grid > button, .hb-tab > button { font: inherit; }
+.hb-grid > button, .hb-tab > button { font-family: inherit; }
 .hb-news li button { display: flex; align-items: center; gap: 6px; text-align: left; width: 100%; }
 .rm-uac-more { display: inline-block; margin-top: 6px; color: #0067c0; font-size: 12.5px; text-decoration: underline; }
 .rm-uac-d { margin-top: 8px; background: #f3f3f3; border: 1px solid #ddd; padding: 6px 8px; font-size: 12px; line-height: 1.5; word-break: break-all; }
@@ -995,3 +1006,38 @@ button.ha-card { display: block; width: 100%; text-align: left; }
 .mt-note { margin: 0; font-size: 11.5px; line-height: 1.6; color: #b7c3e0; }
 .mt-dl { margin: 0; font-size: 12px; } .mt-dl div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid #1f3466; } .mt-dl dt { color: #9fb0d6; } .mt-dl dd { margin: 0; }
 .mt-empty { margin: 30px 0; text-align: center; color: #9fb0d6; font-size: 13px; line-height: 1.8; }
+
+/* ===== コミックひろば（公式）の作品ページ：出版社の漫画アプリの作品ページを見本に（作者・ジャンルのタグ・お気に入り・あらすじ・単行本の格子） ===== */
+.ch-head button { color: #555; }
+.ch-au { margin: 0 0 8px; font-size: 13px; color: #555; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ch-au span { font-size: 11.5px; color: #8a6d00; background: #fff4d6; border-radius: 10px; padding: 1px 8px; }
+.ch-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ch-fav { padding: 11px 18px; border: 1.5px solid #f2a900; color: #8a6d00; font-weight: 700; border-radius: 22px; font-size: 14px; }
+.ch-fav.on { background: #fff4d6; }
+.ch-syn { margin: 12px 0 4px; font-size: 13px; line-height: 1.75; color: #333; max-width: 520px; }
+.ch-vols { padding: 4px 24px 26px; max-width: 760px; }
+.ch-vols h3 { font-size: 16px; border-left: 4px solid #f2a900; padding-left: 8px; margin: 8px 0 12px; display: flex; align-items: baseline; gap: 8px; } .ch-vols h3 small { font-size: 12px; color: #888; font-weight: 400; }
+.ch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px 12px; }
+.ch-grid button { display: flex; flex-direction: column; gap: 3px; text-align: left; font-size: 12.5px; }
+.ch-grid .zc-cv { width: 100%; height: auto; aspect-ratio: 3 / 4.2; }
+.ch-grid b { font-size: 12.5px; display: flex; align-items: center; gap: 4px; } .ch-grid em { font-style: normal; font-size: 9.5px; color: #fff; background: #e4572e; border-radius: 3px; padding: 0 4px; }
+.ch-grid small { color: #777; font-size: 11.5px; } .ch-grid small.free { color: #0a7d4f; font-weight: 700; }
+.ch-more { display: block; margin: 16px auto 0; padding: 8px 22px; border: 1px solid #ccc; border-radius: 18px; font-size: 13px; color: #444; }
+
+/* ===== テレみる（公式の見逃し配信）：民放の見逃し配信サービスの番組ページを見本に（お気に入り・説明の「もっとみる」・本編／予告のチップ・話の一覧） ===== */
+.tv-ttl { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.tv-fav { flex: none; display: flex; flex-direction: column; align-items: center; font-size: 22px; line-height: 1; color: #888; padding-top: 2px; }
+.tv-fav span { font-size: 10px; margin-top: 2px; } .tv-fav.on { color: #e4572e; }
+.tv-desc { margin: 12px 0 0; font-size: 13px; line-height: 1.7; color: #444; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tv-desc.open { display: block; }
+.tv-more { font-size: 12.5px; color: #e4572e; font-weight: 700; margin-top: 2px; }
+.tv-chips { display: flex; gap: 8px; margin: 16px 0 4px; overflow-x: auto; scrollbar-width: none; }
+.tv-chips button { flex: none; padding: 6px 14px; border-radius: 16px; background: #f1f1f1; font-size: 12.5px; color: #333; }
+.tv-chips button[aria-selected="true"] { background: #222; color: #fff; }
+.tv-in ul.tv-eps li { padding: 0; }
+.tv-eps button { display: flex; gap: 10px; width: 100%; padding: 10px 0; text-align: left; }
+.tv-eps .th { flex: none; width: 112px; aspect-ratio: 16 / 9; border-radius: 6px; background: linear-gradient(160deg, #f7c59f 0%, #ef8354 45%, #4f5d75 100%); }
+.tv-eps span { min-width: 0; display: flex; flex-direction: column; gap: 1px; } .tv-eps b { font-size: 13px; } .tv-eps small { color: #777 !important; font-size: 11.5px !important; }
+.tv-eps em { font-style: normal; font-size: 11.5px; color: #0a7d4f; font-weight: 600; }
+.tv-eps .end { opacity: .55; } .tv-eps .end em { color: #888; }
+.vm-pc .tv-key { max-width: 680px; max-height: none; margin: 14px auto 0; border-radius: 8px; overflow: hidden; }

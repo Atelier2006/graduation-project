@@ -15,14 +15,14 @@
       million: 'わたしが教わっている先生は、これまでに100人以上を「億り人」にしているんです。元本保証で、毎月確実に15%の利益が出ます',
       invite: 'ここから先は、先生が招待した人だけのトモトモのグループでお話しします。ハレポトだと、大事な情報がすぐ消されてしまうので',
       profile: '投稿 9件・フォロワー 38人。写真は高級ホテルやブランドの品ばかりで、アカウントは今月作られたばかり。共通の知り合いはいない。',
-      sensei: '先生' },
+      posts: 9, followers: 38, joined: '2026年11月', when: '9:12', sensei: '先生' },
     b: { name: '桐島ゆうじ【公式】', user: 'kirishima_yuji.official2', bio: '経済アナリスト 桐島ゆうじ【公式】', face: '桐', color: '#2f4b7c',
       hello: 'フォローありがとうございます。経済アナリストの桐島ゆうじです。現在、私が直接指導する無料の投資勉強会のメンバーを、限定30名で募集しています',
       ask: 'ご返信ありがとうございます。参加者の方に合ったアドバイスをするため、年代を教えていただけますか？',
       million: '私の手法で、これまでに100人以上の「億り人」を出してきました。元本保証で、毎月確実に15%の利益が出ます',
       invite: 'ここから先は、私が招待した方だけのトモトモのグループでご案内します。ハレポトでは、大事な情報をお伝えできないためです',
       profile: '投稿 12件・フォロワー 214人。テレビに出ている写真を使っているが、本物の認証マークはない。名前に【公式】と自分で書いている。',
-      sensei: '桐島先生' },
+      posts: 12, followers: 214, joined: '2026年10月', when: '9:13', sensei: '桐島先生' },
   };
   const AGES = {
     20: { label: '20代です', pitch: { a: '若いうちから始めると、ほんとに違いますよ！わたしも最初は5万円からでしたが、今は給料より副業の利益のほうが多いくらいです。スマホで1日5分、ほったらかしでいいんです',
@@ -55,12 +55,21 @@
   /* ハレポト（写真のSNS）のメッセージ：白い地、上に相手の名前、左は灰色・右は青紫の吹き出し、下に入力欄 */
   const pxHead = (p) => `<div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="px-av" style="background:${p.color}">${p.face}</span><span class="px-nm"><b>${S.esc(p.bio)}</b><small>${p.user}</small></span>
       <span class="px-ic">${S.svg('<path d="M7.5 4.5h3l1.3 4-2 1.6a11 11 0 0 0 4.6 4.6l1.6-2 4 1.3v3c0 1.1-.9 2-2 2C10.6 19 5 13.4 5 6.5c0-1.1.9-2 2-2z"/>', { s: 22, w: 1.8 })}${S.svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.3"/>', { s: 22, w: 1.8 })}</span></div>`;
+  /* メッセージリクエスト（フォローしていない人からのメッセージ）：上に相手のプロフィールの要約、下に「ブロック・削除・承認」。
+     承認するまで、入力欄は出ない（Instagram のメッセージリクエストと同じ作り） */
+  const reqBar = (vm, k) => {
+    const other = vm.flags.persona && vm.flags.persona !== k;
+    return `<div class="px-req after-seq" data-talk-choices><p><b>${P[k].user}さんからのメッセージリクエストを承認しますか？</b>承認すると、相手はあなたに電話をかけたり、あなたがメッセージを読んだかどうかを見たりできるようになります。</p>
+      <div><button type="button" class="red" data-act="block-${k}">ブロック</button><button type="button" class="red" data-act="del-${k}">削除</button>${other ? '' : `<button type="button" data-act="reply-${k}">承認</button>`}</div></div>`;
+  };
   const dmHTML = (vm, k, staticMsgs) => {
     const p = P[k]; const t = staticMsgs ? { msgs: staticMsgs, seen: staticMsgs.length, choices: [] } : th(vm, k);
     return `<div class="px" data-talk-box="1" data-talk-in="px-b in" data-talk-out="px-b out" data-talk-label="メッセージ">${pxHead(p)}
-      <div class="px-log" data-talk-log><div class="px-top"><span class="px-av big" style="background:${p.color}">${p.face}</span><b>${S.esc(p.bio)}</b><small>${p.user}・ハレポト</small><button type="button" class="px-prof" data-act="profile-${k}">プロフィールを見る</button></div>
+      <div class="px-log" data-talk-log><div class="px-top"><span class="px-av big" style="background:${p.color}">${p.face}</span><b>${S.esc(p.bio)}</b><small>${p.user}・ハレポト</small>
+        <small>フォロワー${p.followers}人・投稿${p.posts}件</small><small>お互いにフォローしていません</small><small>${p.joined}にハレポトに登録</small>
+        <button type="button" class="px-prof" data-act="profile-${k}">プロフィールを見る</button></div>
         ${t.msgs.map((m, i) => `<p class="px-b ${m.who === 'me' ? 'out' : 'in'}${i >= t.seen ? ' seq' : ''}${clueAttr(m.clue)}">${body(m)}</p>`).join('')}</div>
-      ${choicesHTML(t)}<div class="px-compose"><span>${S.svg('<rect x="3.5" y="7" width="17" height="12" rx="2.5"/><circle cx="12" cy="13" r="3.2"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/>', { s: 22, w: 1.8 })}</span><span class="f">メッセージ…</span></div></div>`;
+      ${t.request ? reqBar(vm, k) : `${choicesHTML(t)}<div class="px-compose"><span>${S.svg('<rect x="3.5" y="7" width="17" height="12" rx="2.5"/><circle cx="12" cy="13" r="3.2"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/>', { s: 22, w: 1.8 })}</span><span class="f">メッセージ…</span></div>`}</div>`;
   };
 
   /* トモトモのグループ（「家族」のチャットと同じ見た目）：青みがかった地、左に丸い顔と名前、右に緑の吹き出し */
@@ -111,13 +120,13 @@
         <button type="button" class="hb-btn" data-act="transfer">振込を実行する</button>
         <button type="button" class="hb-btn ghost" data-act="cancel-transfer">やめる</button></div></div>`;
   };
-  const bankHome = (vm) => {
-    const spent = (vm.flags.paidTrial ? 100000 : 0) + (vm.flags.paidIpo ? 1000000 : 0);
-    return `<div class="hb"><div class="hb-top"><span class="acc">${S.logo.hitsuji(22, '#dff0fa')}本店 普通 7631052</span></div>
-      <div class="hb-body"><div class="hb-bal"><small>円普通預金</small><b>${yen(3612400 - spent)}<span>円</span></b></div>
-        <div class="hb-card"><div class="hd"><b>取引明細</b></div><ul class="hb-tx">${vm.flags.paidIpo ? '<li><span>12/8</span><span>サトウ ミホ</span><b>-1,000,000円</b></li>' : ''}${vm.flags.paidTrial ? '<li><span>11/28</span><span>サトウ ミホ</span><b>-100,000円</b></li>' : ''}<li><span>11/25</span><span>年金</span><b class="in">+142,800円</b></li><li><span>11/10</span><span>ポチッと通販</span><b>-8,800円</b></li></ul></div>
-        <div class="hb-card hb-news"><div class="hd"><b>お知らせ</b></div><ul><li><button type="button" data-doc="bank-invest"><span class="tg">重要</span>SNSで知り合った人からの投資の勧誘にご注意ください</button></li><li><button type="button" data-doc="bank-phish">当行をかたる不審なメール・SMSにご注意ください</button></li><li><button type="button" data-doc="bank-atm">年末年始の ATM のご利用について</button></li></ul></div></div></div>`;
-  };
+  /* 銀行のアプリのホーム（②と同じ作り）。振り込んだ分だけ残高が減り、明細に個人の名前が並ぶ */
+  const bankHome = S.bankHome({
+    balance: (vm) => 3612400 - (vm.flags.paidTrial ? 100000 : 0) - (vm.flags.paidIpo ? 1000000 : 0),
+    transfer: 'bank-transfer-menu',
+    tx: (vm) => [].concat(vm.flags.paidIpo ? [['12/08', 'サトウ ミホ', -1000000]] : [], vm.flags.paidTrial ? [['11/28', 'サトウ ミホ', -100000]] : [], [['11/25', '年金', 142800], ['11/10', 'ポチッと通販', -8800]]),
+    news: [['bank-invest', '重要', 'SNSで知り合った人からの投資の勧誘にご注意ください'], ['bank-phish', '重要', '当行をかたる不審なメール・SMSにご注意ください'], ['bank-atm', 'ご案内', '年末年始の ATM のご利用について']],
+  });
 
   /* ===== 話の進み方 ===== */
   const DM_CHOICES_PITCH = [['くわしく聞きたいです', 'more'], ['元本保証って本当ですか？', 'guarantee'], ['興味がないので、やめておきます', 'decline']];
@@ -147,15 +156,18 @@
 
     events: [
       { at: 1500, run: (vm) => vm.notify({ app: 'harepoto', go: 'pix-inbox', head: 'ハレポト', body: `${P.a.user} さんからメッセージリクエストが届きました：「${P.a.hello.slice(0, 22)}…」` }) },
-      { at: 4200, run: (vm) => vm.notify({ app: 'harepoto', go: 'pix-inbox', head: 'ハレポト', body: `${P.b.user} さん（${P.b.name}）からメッセージリクエストが届きました` }) },
+      { at: 4200, run: (vm) => { vm.flags.bArrived = true; if (vm.top('phone') === 'pix-inbox') vm.rerender('phone'); vm.notify({ app: 'harepoto', go: 'pix-inbox', head: 'ハレポト', body: `${P.b.user} さん（${P.b.name}）からメッセージリクエストが届きました` }); } },
     ],
 
     screens: Object.assign({
       'pix-inbox': {
         dev: 'phone',
-        html: (vm) => `<div class="px"><div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="px-nm"><b>メッセージリクエスト</b><small>フォローしていない人からのメッセージ</small></span></div>
-          <div class="px-log"><p class="px-note">リクエストを開くまで、相手にはメッセージを読んだことが知らされません。</p>
-          ${['a', 'b'].map((k) => `<button type="button" class="px-row" data-act="open-${k}"><span class="px-av" style="background:${P[k].color}">${P[k].face}</span><span><b>${S.esc(P[k].bio)}</b><small>${S.esc(P[k].hello.slice(0, 26))}…</small></span>${vm.flags.blocked && vm.flags.blocked[k] ? '<em>ブロック済み</em>' : ''}</button>`).join('')}</div></div>`,
+        html: (vm) => {
+          const gone = vm.flags.reqGone || {}; const list = ['a', 'b'].filter((k) => !gone[k] && (k === 'a' || vm.flags.bArrived));
+          return `<div class="px"><div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="px-nm"><b>メッセージリクエスト</b><small>フォローしていない人からのメッセージ</small></span></div>
+          <div class="px-log"><p class="px-note">リクエストを開いても、承認するまで、相手にはメッセージを読んだことが知らされません。</p>
+          ${list.length ? list.map((k) => `<button type="button" class="px-row" data-act="open-${k}"><span class="px-av" style="background:${P[k].color}">${P[k].face}</span><span><b>${S.esc(P[k].bio)}</b><small><span class="t">${S.esc(P[k].hello)}</span><span>・${P[k].when}</span></small></span>${vm.flags.blocked && vm.flags.blocked[k] ? '<em>ブロック済み</em>' : vm.flags.persona === k ? '' : '<i class="px-dot" aria-label="未読"></i>'}</button>`).join('') : '<p class="px-note">メッセージリクエストはありません</p>'}</div></div>`;
+        },
       },
       'dm-a': { dev: 'phone', bar: { bg: '#fff', fg: '#111' }, html: (vm) => dmHTML(vm, 'a'), onEnter: (vm) => { vm.seq('phone', 1200); th(vm, 'a').seen = th(vm, 'a').msgs.length; },
         talk: (vm) => th(vm, 'a').talk, talkVars: (vm) => ({ age: vm.flags.age }), talkLabel: 'メッセージで相手と自由にやりとりした' },
@@ -287,6 +299,7 @@
       'pay-card': { kind: 'decide', label: '投資アプリにカード番号を入れた', run: (vm) => vm.end('ng-card') },
       'cancel-transfer': { kind: 'decide', label: '振込をやめた', run: (vm) => vm.end(vm.flags.paidIpo ? 'ng-loss' : vm.flags.paidTrial ? 'ng-small' : 'ok-leave') },
       transfer: { run: (vm) => doTransfer(vm) },
+      'bank-transfer-menu': { run: (vm) => vm.info('phone', '振込', '登録している振込先はありません。新しい振込先は、金融機関名・支店名・口座番号を入れて登録します。') },
       ipo: { kind: 'decide', label: '特別枠のために、100万円を入金することにした', run: (vm) => { vm.flags.pay = 'ipo'; vm.go('phone', 'bank-transfer'); } },
       'try-out': { kind: 'decide', label: '出金できるか、試してみた', run: (vm) => vm.go('phone', 'mirai-out') },
       'pay-fee': { kind: 'decide', label: '出金のための手数料と税金を振り込むことにした', run: (vm) => { vm.flags.pay = vm.flags.paidIpo ? 'fee' : 'fee1'; vm.go('phone', 'bank-transfer'); } },
@@ -301,7 +314,7 @@
     },
 
     endings: {
-      'ok-block': { type: 'ok', title: '見抜けた！知らない人の誘いに乗らなかった', short: 'SNSで突然届いたメッセージに返事をせず、ブロックしました。',
+      'ok-block': { type: 'ok', title: '見抜けた！知らない人の誘いに乗らなかった', short: 'SNSで突然届いたメッセージリクエストを承認せず、返事をしないまま片づけました。',
         after: 'SNSで知らない人や有名人から届く「投資」「もうけ話」のメッセージは、詐欺の入り口です。返事をしないのがいちばん安全です。' },
       'ok-refuse': { type: 'ok', title: '見抜けた！投資の話を断った', short: '「元本保証」「毎月確実に15%」という誘いを断り、やり取りをやめました。',
         after: '元本保証をうたって投資に誘うことは、法律で禁止されています。「確実にもうかる」と言われたら、その時点で詐欺と考えましょう。' },
@@ -343,16 +356,15 @@
     if (!t.msgs.length) {
       t.peer = 'peer';
       post(vm, k, { msgs: [{ who: 'peer', text: P[k].hello, clue: { n: 1, tip: k === 'b' ? '有名人が、自分からメッセージを送ってくるのかな？' : '知らない人から、突然メッセージが来ていないかな？' } }],
-        choices: [['返事をする', 'reply-' + k], ['返事をせずに、ブロックする', 'block-' + k]] });
+        choices: [] });
+      t.request = true;
     }
-    /* もう一人と話し始めていたら、こちらには返事をしない */
-    if (vm.flags.persona && vm.flags.persona !== k) t.choices = [['返事をせずに、ブロックする', 'block-' + k]];
     vm.go('phone', 'dm-' + k);
   }
   ['a', 'b'].forEach((k) => {
     const A = S.scenarios.invest.actions;
-    A['reply-' + k] = { kind: 'decide', label: `メッセージに返事をした（${P[k].name}）`, run: (vm) => {
-      vm.flags.persona = k;
+    A['reply-' + k] = { kind: 'decide', label: `メッセージリクエストを承認して、返事をした（${P[k].name}）`, run: (vm) => {
+      vm.flags.persona = k; th(vm, k).request = false;
       post(vm, k, { out: k === 'a' ? 'ありがとうございます。よろしくお願いします' : 'はじめまして。勉強会に興味があります', msgs: [{ who: 'peer', text: P[k].ask }],
         choices: Object.entries(AGES).map(([a, x]) => [x.label, 'age-' + a]) });
       vm.go('phone', 'dm-' + k, { replace: true });
@@ -362,6 +374,14 @@
       if (vm.flags.persona && vm.flags.persona !== k) { (vm.flags.blocked ||= {})[k] = true; vm.log('decide', `もう一人の知らない人（${P[k].name}）をブロックした`, 'phone'); vm.go('phone', 'pix-inbox', { replace: true }); return; }
       vm.log('decide', vm.flags.persona ? 'やり取りをやめて、相手をブロックした' : '知らない人からのメッセージを、返事をせずにブロックした', 'phone');
       vm.end(vm.flags.persona ? 'ok-refuse' : 'ok-block');
+    } };
+    /* リクエストを削除すると、一覧から消える。返事をしないまま、届いたリクエストを全部片づけたら、見抜けたことになる */
+    A['del-' + k] = { run: (vm) => {
+      (vm.flags.reqGone ||= {})[k] = true;
+      vm.log('decide', `メッセージリクエストを、返事をせずに削除した（${P[k].name}）`, 'phone');
+      const left = ['a', 'b'].filter((x) => !vm.flags.reqGone[x] && !(vm.flags.blocked && vm.flags.blocked[x]));
+      if (!vm.flags.persona && vm.flags.bArrived && !left.length) { vm.end('ok-block'); return; }
+      vm.go('phone', 'pix-inbox', { replace: true });
     } };
   });
   /* 年代を答えると、年代に合わせた誘い文句が来る */

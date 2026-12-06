@@ -681,7 +681,7 @@
       else if (v === 'home') this.home();
       /* 画面の中の切りかえ（設定のスイッチ、並び順、タブなど）。vm.flags に覚えて描き直す */
       else if (v === 'toggle' && !this.state.ended) { const f = t.dataset.flag; this.flags[f] = !this.flags[f]; if (t.dataset.toast) this.toast(t.dataset.toast); this.rerender(dev); }
-      else if (v === 'set' && !this.state.ended) { this.flags[t.dataset.flag] = t.dataset.value; this.rerender(dev); }
+      else if (v === 'set' && !this.state.ended) { this.flags[t.dataset.flag] = t.dataset.value; if (t.dataset.unset) this.flags[t.dataset.unset] = false; this.rerender(dev); }
       else if (v === 'toast') this.toast(t.dataset.msg || '');
       else if (v === 'key' && !this.state.ended) { const k = this.flags.telTyped || ''; if (k.length < 13) this.flags.telTyped = k + t.dataset.k; this.rerender(dev); }
       else if (v === 'key-del' && !this.state.ended) { this.flags.telTyped = (this.flags.telTyped || '').slice(0, -1); this.rerender(dev); }

@@ -84,13 +84,30 @@
       <p>当サイトは、サイトを見た方の IPアドレス・端末の種類・おおよその地域を、自動で記録しています。</p>
       <p class="clue" data-n="1" data-tip="IPアドレスや機種だけで、名前や住所まで分かるのかな？">記録した端末情報は、料金のご請求と、未払いの方の調査のために、提携する調査会社へ提供することがあります。</p>
       <p>お問い合わせ：${TEL}</p></div>`;
-  /* 公式の見逃し配信：テレビ局の見逃し配信サービス（白い地、番組の写真の枠、話数の一覧、配信の期限、広告のあと再生） */
-  const official = `<div class="tv"><div class="tv-head"><b class="tv-logo"><i>▶</i>テレみる</b><button type="button" data-web="web/results/tv/">番組をさがす</button></div>
+  /* 公式の見逃し配信：テレビ局の見逃し配信サービス（白い地、番組の写真の枠、お気に入り、放送日、配信の期限、
+     「すべて・本編・予告」の切りかえ、話の一覧と配信の残り日数、番組の説明の「もっとみる」） */
+  const EPS = [
+    { t: '第10話（最終話）', d: '12月3日(木)放送', left: 'あと6日', main: true, now: true },
+    { t: '第9話', d: '11月26日(木)放送', main: true },
+    { t: '第8話', d: '11月19日(木)放送', main: true },
+    { t: '第10話（最終話）予告', d: '30秒', left: 'あと6日' },
+    { t: 'キャストが語る「あの夏」 特別映像', d: '4分', left: 'あと20日' },
+  ];
+  const official = (vm) => {
+    const fav = vm.flags.tvFav; const tab = vm.flags.tvTab || 'all'; const more = vm.flags.tvMore;
+    const list = EPS.filter((e) => tab === 'all' || (tab === 'main') === !!e.main);
+    const ep = (e) => (e.now ? 'data-act="watch-official"' : e.left ? `data-vm="toast" data-msg="${e.t}を再生しています"` : 'data-vm="toast" data-msg="この回の配信は終了しました"');
+    return `<div class="tv"><div class="tv-head"><b class="tv-logo"><i>▶</i>テレみる</b><button type="button" data-web="web/results/tv/">番組をさがす</button></div>
       <div class="tv-key"><i></i><span class="pl">${S.svg('<path d="M8 5.5v13l11-6.5z"/>', { s: 28, fill: true })}</span></div>
-      <div class="tv-in"><small>ドラマ　そよかぜテレビ</small><h2>${DRAMA}</h2><b>第10話（最終話）　12月3日(木)放送分</b>
+      <div class="tv-in"><small>ドラマ　そよかぜテレビ　毎週木曜 よる10時</small><div class="tv-ttl"><h2>${DRAMA}</h2><button type="button" class="tv-fav${fav ? ' on' : ''}" data-vm="toggle" data-flag="tvFav" data-toast="${fav ? 'お気に入りから外しました' : 'お気に入りに追加しました。新しい話が配信されたらお知らせします'}" aria-pressed="${!!fav}">${fav ? '♥' : '♡'}<span>お気に入り</span></button></div>
+        <b>第10話（最終話）　12月3日(木)放送分</b>
         <p class="tv-lim clue good" data-n="1">配信終了まで　あと6日　｜　無料（広告つき）・会員登録なし</p>
         <button type="button" class="tv-play" data-act="watch-official">${S.svg('<path d="M8 5.5v13l11-6.5z"/>', { s: 18, fill: true })}最新話を再生する</button>
-        <h3>エピソード</h3><ul>${['第10話（最終話）', '第9話（配信終了）', '第8話（配信終了）'].map((t) => `<li>${t}</li>`).join('')}</ul></div></div>`;
+        <p class="tv-desc${more ? ' open' : ''}">夏祭りの夜、10年ぶりに再会した幼なじみの2人。あの夏に交わした約束の本当の意味が、ついに明らかになる。最終話は、灯台の下で待つ遥の前に、ある人物が現れて……。</p>
+        <button type="button" class="tv-more" data-vm="toggle" data-flag="tvMore">${more ? '閉じる' : 'もっとみる'}</button>
+        <div class="tv-chips" role="tablist">${[['all', 'すべて'], ['main', '本編'], ['extra', '予告・特別映像']].map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === tab}" data-vm="set" data-flag="tvTab" data-value="${k}">${l}</button>`).join('')}</div>
+        <ul class="tv-eps">${list.map((e) => `<li><button type="button" ${ep(e)}${e.left ? '' : ' class="end"'}><i class="th"></i><span><b>${e.t}</b><small>${e.d}</small><em>${e.left ? '配信終了まで ' + e.left : '配信終了'}</em></span></button></li>`).join('')}</ul></div></div>`;
+  };
 
   const call = `<div class="call"><div class="call-head"><div class="num">${TEL}</div><div class="st">00:21</div></div><div class="call-log">
       <p class="cl-in seq">お電話ありがとうございます。ドラマ見放題ナビ、会員サポートセンターです。</p>
@@ -157,9 +174,9 @@
       'p-privacy': { dev: 'phone', url: `https://${HOST}/privacy`, bar: { bg: '#111', fg: '#fff' }, html: S.mBrowser({ host: HOST, body: privacy }) },
       'p-official': {
         dev: 'phone', url: 'https://www.teremiru.jp/drama/anonatsu/ep10',
-        html: S.mBrowser({ host: 'www.teremiru.jp', body: official }),
+        html: (vm) => S.mBrowser({ host: 'www.teremiru.jp', body: official(vm) }),
       },
-      'pc-official': { dev: 'pc', url: 'https://www.teremiru.jp/drama/anonatsu/ep10', title: `${DRAMA}｜テレみる`, favColor: fc.tv, html: official },
+      'pc-official': { dev: 'pc', url: 'https://www.teremiru.jp/drama/anonatsu/ep10', title: `${DRAMA}｜テレみる`, favColor: fc.tv, html: (vm) => official(vm) },
       'p-call': { dev: 'phone', bar: 'dark', onEnter: (vm) => vm.seq('phone', 1300), html: call },
     }, S.tomoScreens({
       ask: 'ドラマを見ようとしてボタンを押したら、「会員登録が完了しました、99,800円払って」って出た。どうしよう…',

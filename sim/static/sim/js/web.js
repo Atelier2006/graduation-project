@@ -43,7 +43,7 @@
     ['reviews','review','KUTSU-YASU MARKETの口コミ・評判','購入者から「代金を振り込んでも届かない」「問い合わせへの返事がない」という投稿が寄せられています。','KUTSU YASU MARKET クツヤス 評判 レビュー 偽物 通販'],
     ['question','forum','KUTSU-YASU MARKETで注文したのに商品が届きません','質問：代金を振り込んで1週間たちました。回答：注文確認メールと振込の記録を手元に残し、銀行や相談窓口に連絡しましょう。','KUTSU YASU MARKET 評判 口コミ 届かない'],
     ['oneclick','police','ワンクリック詐欺・架空請求にご注意ください','動画や漫画のサイトで、ボタンを押しただけ（または開いただけ）で「登録完了」「料金」と表示されても、契約は成立していません。表示された番号に電話やメールをせず、「解約」のページに名前や電話番号を入れないでください。画面を閉じて無視しましょう。','ワンクリック詐欺 ゼロクリック 架空請求 登録完了 解約 退会 料金 請求 動画 漫画 無料 タブ 閉じても'],
-    ['invest','police','SNS型投資詐欺にご注意ください','SNSやマッチングアプリで知り合った人、有名人を名乗る人から、投資に誘われる被害が増えています。「元本保証」「必ずもうかる」は詐欺の決まり文句です。LINEのグループへの招待、知らないアプリ、個人名義の口座への振込、出金のための手数料や税金の請求に注意してください。','投資 詐欺 SNS 有名人 LINE 元本保証 もうかる 出金 手数料 税金 株 FX 暗号資産'],
+    ['invest','police','SNS型投資詐欺にご注意ください','SNSやマッチングアプリで知り合った人、有名人を名乗る人から、投資に誘われる被害が増えています。「元本保証」「必ずもうかる」は詐欺の決まり文句です。チャットアプリのグループへの招待、知らないアプリ、個人名義の口座への振込、出金のための手数料や税金の請求に注意してください。','投資 詐欺 SNS 有名人 チャット グループ 元本保証 もうかる 出金 手数料 税金 株 FX 暗号資産'],
     ['tvdrama','tv','あの夏の約束｜見逃し配信','最新話（第10話・最終話）は、放送終了後7日間、無料で見られます（広告つき）。会員登録は不要です。','ドラマ 見逃し 無料 配信 公式 あの夏の約束 最終話'],
     ['comic','comic','星降る町のレシピ｜無料で読む','第1巻と第2巻は無料。最新の第12巻は1話60円から読めます。','漫画 マンガ まんが 無料 全巻 読み放題 公式 星降る町のレシピ 最新刊'],
     ['kirishima','celeb','【重要】私の名前をかたる偽アカウントにご注意ください','私や事務所が、SNSのメッセージで投資に誘うことはありません。「桐島ゆうじ【公式】」などを名乗るアカウントや、投資の勉強会・グループへの招待は、すべて偽物です。本物のアカウントは、このサイトからリンクしているものだけです。','桐島ゆうじ 桐島 経済アナリスト 投資 なりすまし 偽アカウント 有名人 勉強会 公式'],
@@ -178,17 +178,33 @@
   function tabPage(vm, q, tab, dev) {
     const words = norm(q).trim().split(/\s+/).filter(Boolean);
     const shell = (inner, n) => `<div class="vw-results">${serpTop(q,'search',tab)}<section class="vw-hits vw-${tab}">${n != null ? `<p class="vw-count" role="status">約${n}件</p>` : ''}${inner}</section>${serpFoot}</div>`;
+    /* 絞り込みのボタン（選んだものは黒）：[フラグ, [値, 文字]...] */
+    const chips = (flag, list, cur) => `<div class="vw-chips" role="group">${list.map(([v,l]) => `<button type="button" aria-pressed="${v===cur}" data-vm="set" data-flag="${flag}" data-value="${v}">${l}</button>`).join('')}</div>`;
     if (tab === 'videos') {
       const vids = (q ? find(q,'search') : docs).filter((d) => d.type === 'video');
-      const list = vids.length ? vids : docs.filter((d) => d.type === 'video');
-      return shell((vids.length || !q ? '' : `<p>「${esc(q)}」に一致する動画は見つかりませんでした。ほかの動画：</p>`) + list.map((d) => `<article class="vw-vid"><button type="button" class="th" data-doc="${d.id}" aria-label="${esc(d.title)}を再生">${d.photo ? `<img src="${S.IMG}${d.photo}" alt="">` : ''}<i>${playIcon}</i><span class="len">${d.len}</span></button>
-        <div>${src(sites[d.site][0],'https://'+sites[d.site][1]+' › '+d.id,fvColor[d.site])}<h3>${docBtn(d.id)}</h3><p>${esc(d.body)}</p></div></article>`).join(''), vids.length);
+      const len = vm.flags.vidLen || 'all';
+      const mins = (d) => +d.len.split(':')[0];
+      const fit = (d) => len === 'all' || (len === 'short' ? mins(d) < 4 : len === 'mid' ? mins(d) >= 4 && mins(d) < 20 : mins(d) >= 20);
+      const base = vids.length ? vids : docs.filter((d) => d.type === 'video');
+      const list = base.filter(fit);
+      return shell(chips('vidLen', [['all','すべて'],['short','4分未満'],['mid','4〜20分'],['long','20分以上']], len)
+        + (vids.length || !q ? '' : `<p>「${esc(q)}」に一致する動画は見つかりませんでした。ほかの動画：</p>`)
+        + (list.length ? '' : '<p>この長さの動画はありません。</p>')
+        + list.map((d) => `<article class="vw-vid"><button type="button" class="th" data-doc="${d.id}" aria-label="${esc(d.title)}を再生">${d.photo ? `<img src="${S.IMG}${d.photo}" alt="">` : ''}<i>${playIcon}</i><span class="len">${d.len}</span></button>
+        <div>${src(sites[d.site][0],'https://'+sites[d.site][1]+' › '+d.id,fvColor[d.site])}<h3>${docBtn(d.id)}</h3><p>${esc(d.body)}</p></div></article>`).join(''), vids.length ? list.length : 0);
     }
+    /* ニュース：見出し・配信元・日付、右に写真（写真がない記事は、配信元の色の枠）。「関連度順／新着順」で並べかえ */
     if (tab === 'news') {
       const day = sceneDay(vm);
       const all = docs.filter((d) => d.date && d.date <= day).sort((a,b) => b.date.localeCompare(a.date));
       const hits = q ? find(q,'search').filter((d) => all.includes(d)) : all;
-      return shell((q && !hits.length ? `<p>「${esc(q)}」に一致するニュースは見つかりませんでした。</p><h4 class="vw-sub">最近のニュース</h4>` : '') + (hits.length ? hits : all).map((d) => `<article class="vw-news">${src(sites[d.site][0], jpDate(d.date), fvColor[d.site])}<h3>${docBtn(d.id)}</h3><p>${esc(d.body)}</p></article>`).join(''), hits.length);
+      const sort = q ? vm.flags.newsSort || 'rel' : 'new';
+      const list = (hits.length ? hits : all).slice();
+      if (sort === 'new') list.sort((a,b) => b.date.localeCompare(a.date));
+      const thumb = (d) => `<button type="button" class="nth" data-doc="${d.id}" tabindex="-1" aria-hidden="true">${d.photo ? `<img src="${S.IMG}${d.photo}" alt="">` : `<i style="background:${fvColor[d.site] || '#5f6368'}">${esc(sites[d.site][0].charAt(0))}</i>`}</button>`;
+      return shell((q ? `<div class="vw-sort">並べ替え：${[['rel','関連度順'],['new','新着順']].map(([v,l]) => `<button type="button" aria-pressed="${v===sort}" data-vm="set" data-flag="newsSort" data-value="${v}">${l}</button>`).join('')}</div>` : '')
+        + (q && !hits.length ? `<p>「${esc(q)}」に一致するニュースは見つかりませんでした。</p><h4 class="vw-sub">最近のニュース</h4>` : '')
+        + list.map((d) => `<article class="vw-nw"><div><h3>${docBtn(d.id)}</h3><p>${esc(d.body)}</p>${src(sites[d.site][0], jpDate(d.date), fvColor[d.site])}</div>${thumb(d)}</article>`).join(''), hits.length);
     }
     if (tab === 'maps') {
       const hit = PLACES.map((p,i) => [p,i]).filter(([p]) => words.some((w) => norm(p[0]+' '+p[5]).includes(w)));

@@ -45,9 +45,10 @@ async function finish(p, expect) {
   await p.screenshot({ path: `${OUT}/p1-check.png` });
   await p.click('.vm-phone [data-vm="home"]'); await p.click('.vm-phone [data-app="tomo"]'); await act(p, 'consult'); await wait(p, 2500);
   await p.click('.vm-phone [data-vm="home"]'); await p.click('.vm-phone [data-app="sms"]');
+  await p.screenshot({ path: `${OUT}/p1-sms-list.png` }); await p.click('.vm-phone [data-go="phone:sms"]');
   await p.click('[data-vm="hint"]'); await wait(p, 300); await p.screenshot({ path: `${OUT}/p1-hint.png` });
   await p.click('.vm-phone [data-vm="home"]'); await p.screenshot({ path: `${OUT}/p1-home.png` }); await p.click('.vm-phone [data-app="sms"]');
-  await act(p, 'delete'); console.log('①B', await finish(p, '見抜けた'));
+  await p.click('.vm-phone [data-go="phone:sms"]'); await act(p, 'delete'); console.log('①B', await finish(p, '見抜けた'));
   const log1 = await p.$$eval('.actlog li', (l) => l.map((x) => x.textContent));
   console.log('  行動:', log1.join(' / '));
 
@@ -135,6 +136,9 @@ async function finish(p, expect) {
   // ⑥ 桐島ゆうじ（なりすまし）：プロフィールを見て、ブロックする道
   await invest(p); await actp(p, 'open-b'); await wait(p, 1500); await actp(p, 'profile-b'); await wait(p, 200); await ph(p, 'p6-profile');
   await p.click('[data-vm="info-close"]'); await actp(p, 'block-b'); console.log('⑥B', await finish(p, '知らない人の誘い'));
+  // ⑥ 2つのメッセージリクエストを、承認しないで削除する道
+  await invest(p); await actp(p, 'open-a'); await wait(p, 800); await ph(p, 'p6-request'); await actp(p, 'del-a');
+  await actp(p, 'open-b'); await wait(p, 800); await actp(p, 'del-b'); console.log('⑥C', await finish(p, '知らない人の誘い'));
   await p.evaluate(() => { window.SagiSim.timeScale = 1; });
   await p.click('a[href="#/explain/invest"]'); await p.waitForSelector('.point .mini'); await wait(p, 300);
   await p.screenshot({ path: `${OUT}/p6-explain.png`, fullPage: true });

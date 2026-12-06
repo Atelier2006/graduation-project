@@ -33,7 +33,7 @@
     { id: 'sms', name: 'メッセージ', bg: 'linear-gradient(180deg,#5fe07a,#2fbf4f)', dock: true, glyph: g('<path d="M15 6.5c-5.5 0-10 3.5-10 7.9 0 2.5 1.4 4.7 3.7 6.1L8 24l4-2.1c1 .2 2 .3 3 .3 5.5 0 10-3.5 10-7.8S20.5 6.5 15 6.5z" fill="#fff"/>') },
     { id: 'tomo', name: 'トモトモ', bg: '#ff8a3d', dock: true, glyph: g('<path d="M12 7c-4.4 0-8 2.8-8 6.3 0 2 1.2 3.8 3.1 4.9L6.5 21l3.2-1.6c.7.2 1.5.2 2.3.2 4.4 0 8-2.8 8-6.3S16.4 7 12 7z" fill="#fff"/><circle cx="21.5" cy="17.5" r="5" fill="#fff" opacity=".85"/>') },
   ];
-  /* シナリオごとに、アプリを押したときの動きを足す：{ sms: { go: 'sms' }, ... } */
+  /* シナリオごとに、アプリを押したときの動きを足す：{ hashire: { act: 'open-hs-app' }, ... }。メッセージのアプリに並べるSMSは sc.smsThreads に書く */
   S.apps = (over) => APPS.map((a) => Object.assign({}, a, over[a.id] || {}));
 
   /* ===== iOS のような画面の上の部分（戻る・題名） ===== */

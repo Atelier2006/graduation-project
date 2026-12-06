@@ -65,24 +65,6 @@
         <h3>みんなのレビュー</h3>${PT_REV[id].map(([r, who, t]) => `<div class="pt-rv-one"><p><span>${stars(r)}</span> <small>${who}・購入者</small></p><p>${t}</p></div>`).join('')}<p class="pt-rv-more">ほか ${(parseInt(n.replace(',', ''), 10) - PT_REV[id].length).toLocaleString()}件のレビュー</p>
         <h3>このお店について：${shop}</h3><table class="pt-rv-co"><tbody><tr><th>会社名</th><td>${co[0]}</td></tr><tr><th>所在地</th><td>${co[1]}</td></tr><tr><th>お問い合わせ</th><td>電話・メール（平日 10:00〜17:00）</td></tr><tr><th>お支払い方法</th><td>クレジットカード・コンビニ払い・代金引換・ポイント</td></tr></tbody></table></div></div>` };
   };
-  /* 銀行のアプリ：ネット銀行の公式アプリ（口座番号・大きな残高・アイコンの並び・明細のカード・真ん中が丸い下のタブ） */
-  const bg = (d) => S.svg(d, { s: 24, w: 1.6 });
-  const B = {
-    send: bg('<path d="M4 12h12M12 8l4 4-4 4"/><rect x="16.5" y="5" width="4" height="14" rx="1"/>'),
-    atm: bg('<rect x="6" y="3.5" width="12" height="17" rx="2"/><path d="M9 7.5h6M9 17h6"/><circle cx="12" cy="12" r="2"/>'),
-    card: bg('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M6.5 14.5h4"/>'),
-    term: bg('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8 3.5v3M16 3.5v3M9 14h6"/>'),
-    list: bg('<path d="M7 4.5h10a1 1 0 0 1 1 1v14l-2.5-1.5L13 19.5l-2.5-1.5L8 19.5l-2-1.5v-12.5a1 1 0 0 1 1-1z"/><path d="M9 9h6M9 12.5h6"/>'),
-    fx: bg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17"/>'),
-    chart: bg('<path d="M4 19.5h16M6.5 16l4-5 3 3 4.5-6"/>'),
-    loan: bg('<circle cx="12" cy="12" r="8.5"/><path d="M9 8l3 4 3-4M12 12v5M9.5 13h5M9.5 15.5h5"/>'),
-    home: bg('<path d="M4 11l8-6.5 8 6.5"/><path d="M6 10v9.5h12V10"/>'),
-    all: bg('<rect x="4.5" y="4.5" width="6" height="6" rx="1"/><rect x="13.5" y="4.5" width="6" height="6" rx="1"/><rect x="4.5" y="13.5" width="6" height="6" rx="1"/><rect x="13.5" y="13.5" width="6" height="6" rx="1"/>'),
-    user: bg('<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/>'),
-    gift: bg('<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11M12 9c-1.5-4-6-4-5-1.5S12 9 12 9zM12 9c1.5-4 6-4 5-1.5S12 9 12 9z"/>'),
-  };
-  const hbTab = `<nav class="hb-tab"><span class="on">${B.home}ホーム</span><button type="button" data-go="phone:app:bank/all">${B.all}すべて</button><button type="button" class="pay" data-go="phone:app:bank/pay"><i>${L.hitsuji(30, '#1b6fa3')}</i>支払う</button><button type="button" data-go="phone:app:bank/perk">${B.gift}特典</button><button type="button" data-web="web/account/bank/">${B.user}アカウント</button></nav>`;
-
   S.register({
     id: 'fake-shop', no: '②', title: '偽通販', color: '#111',
     entry: '検索で見つけた激安ショッピングサイト',
@@ -216,15 +198,9 @@
       },
       'bank-home': {
         dev: 'phone', bar: { bg: '#fff', fg: '#111' },
-        html: `<div class="hb"><div class="hb-top"><span class="acc">${L.hitsuji(22, '#dff0fa')}本店 普通 7631052</span><span class="eye">${S.svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>', { s: 20 })}</span></div>
-          <div class="hb-body"><div class="hb-bal"><small>円普通預金</small><b>128,450<span>円</span></b><button type="button" data-web="web/account/bank/">各種残高 ${I.fwd}</button></div>
-            <div class="hb-grid"><button type="button" data-act="bank-transfer-menu">${B.send}振込</button><button type="button" data-go="phone:app:bank/atm">${B.atm}スマホATM</button><button type="button" data-go="phone:app:bank/debit">${B.card}デビット</button><button type="button" data-doc="deposit">${B.term}円定期預金</button>
-              <button type="button" data-web="web/account/bank/">${B.list}入出金明細</button><button type="button" data-go="phone:app:bank/fx">${B.fx}外貨預金</button><button type="button" data-go="phone:app:bank/fund">${B.chart}投資信託</button><button type="button" data-go="phone:app:bank/loan">${B.loan}カードローン</button></div>
-            <button type="button" class="hb-more" data-go="phone:app:bank/all">もっと見る${I.chevron}</button>
-            <div class="hb-card"><div class="hd"><b>取引明細</b><button type="button" data-web="web/account/bank/">もっと見る</button></div>
-              <ul class="hb-tx"><li><span>11/10</span><span>ポチッと通販</span><b>-8,800円</b></li><li><span>11/05</span><span>給与 そよかぜ商事</span><b class="in">+182,000円</b></li><li><span>10/27</span><span>電気料金</span><b>-6,412円</b></li></ul></div>
-            <div class="hb-card hb-news"><div class="hd"><b>お知らせ</b></div><ul><li><button type="button" data-doc="bank-phish"><span class="tg">重要</span>当行をかたる不審なメール・SMSにご注意ください</button></li><li><button type="button" data-doc="bank-atm"><span class="tg g">ご案内</span>年末年始の ATM のご利用について</button></li></ul></div></div>
-          ${hbTab}</div>`,
+        html: S.bankHome({ balance: 128450, transfer: 'bank-transfer-menu',
+          tx: [['11/10', 'ポチッと通販', -8800], ['11/05', '給与 そよかぜ商事', 182000], ['10/27', '電気料金', -6412]],
+          news: [['bank-phish', '重要', '当行をかたる不審なメール・SMSにご注意ください'], ['bank-atm', 'ご案内', '年末年始の ATM のご利用について']] }),
       },
       'bank-transfer': {
         dev: 'phone', bar: { bg: '#fff', fg: '#111' },

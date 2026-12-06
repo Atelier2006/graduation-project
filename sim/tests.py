@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -28,6 +29,15 @@ class PagesTests(TestCase):
                          ["phishing", "fake-shop", "support-scam", "one-click", "zero-click", "invest"])
         for sc in Scenario.objects.all():
             self.assertEqual(set(sc.endings.values_list("kind", flat=True)), {"ok", "ng", "quit"})
+
+    def test_endings_match_latest_export(self):
+        """シナリオの JS から取り出した最新の JSON と、データベースの結末が同じ（マイグレーションの入れ忘れを見つける）"""
+        data = sorted((Path(__file__).resolve().parent / "migrations" / "data").glob("scenarios_*.json"))[-1]
+        for item in json.loads(data.read_text(encoding="utf-8")):
+            for e in item["endings"]:
+                with self.subTest(scenario=item["slug"], code=e["code"]):
+                    got = Ending.objects.get(scenario__slug=item["slug"], code=e["code"])
+                    self.assertEqual((got.kind, got.title, got.short, got.after), (e["kind"], e["title"], e["short"], e["after"]))
 
     def test_unpublished_is_hidden(self):
         Scenario.objects.filter(slug="phishing").update(is_published=False)

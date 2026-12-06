@@ -63,11 +63,20 @@
       <label class="bl-f"><span>電子マネーの番号（16桁）</span><input readonly placeholder="XXXX-XXXX-XXXX-XXXX"></label>
       <button type="button" class="bl-pay" data-act="pay">番号を送って支払う</button></div>`;
 
-  /* 公式の漫画サービス（白い地、作品の表紙、無料の巻、1話ごとの値段） */
-  const official = `<div class="ch"><div class="ch-head"><b class="ch-logo">コミック<i>ひろば</i></b><button type="button" data-web="web/results/comic/">${I.search}作品をさがす</button><button type="button" class="r" data-web="web/account/comic/">ログイン</button></div>
+  /* 公式の漫画サービス（出版社の漫画アプリの作品ページ：表紙・作者・ジャンル・無料の巻・お気に入り・あらすじ・単行本の一覧） */
+  const VOLS = Array.from({ length: 12 }, (_, i) => i + 1);
+  const official = (vm) => {
+    const fav = vm.flags.chFav; const all = vm.flags.chVols; const vols = all ? VOLS : [1, 2, 3, 12];
+    return `<div class="ch"><div class="ch-head"><b class="ch-logo">コミック<i>ひろば</i></b><button type="button" data-web="web/results/comic/">${I.search}作品をさがす</button><button type="button" data-vm="toast" data-msg="ランキングは毎日12時に更新されます">ランキング</button><button type="button" class="r" data-web="web/account/comic/">ログイン</button></div>
       <div class="ch-main">${cover('1', '#ffd59e', '#e86a33')}<div><small>出版社公式　そよかぜ書房</small><h2>${TITLE}</h2>
+        <p class="ch-au">作：すずかけ ゆに　<span>グルメ</span><span>ファンタジー</span><span>連載中</span></p>
         <p class="ch-free clue good" data-n="1">第1巻・第2巻 無料　｜　最新12巻 配信中（1話60円〜）</p>
-        <button type="button" class="ch-read" data-act="read-official">第1巻を無料で読む</button><p class="ch-note">公式の配信なので、作者さんにも売上が届きます。</p></div></div></div>`;
+        <div class="ch-acts"><button type="button" class="ch-read" data-act="read-official">第1巻を無料で読む</button><button type="button" class="ch-fav${fav ? ' on' : ''}" data-vm="toggle" data-flag="chFav" data-toast="${fav ? 'お気に入りから外しました' : 'お気に入りに登録しました。新しい話が出たらお知らせします'}" aria-pressed="${!!fav}">${fav ? '★' : '☆'} お気に入り</button></div>
+        <p class="ch-syn">星が降る夜だけ開く、町はずれの小さな食堂。料理人見習いのミナは、星のかけらを使った不思議な料理で、町の人の悩みをひとつずつ解いていく。心も体もあたたまる、グルメ・ファンタジー。</p>
+        <p class="ch-note">公式の配信なので、作者さんにも売上が届きます。</p></div></div>
+      <div class="ch-vols"><h3>単行本<small>全12巻</small></h3><div class="ch-grid">${vols.map((n) => `<button type="button" ${n <= 2 ? 'data-act="read-official"' : 'data-web="web/account/comic/"'}>${cover(String(n), n <= 2 ? '#ffd59e' : '#cfe3ff', n <= 2 ? '#e86a33' : '#4f6bd0')}<b>第${n}巻${n === 12 ? '<em>NEW</em>' : ''}</b><small class="${n <= 2 ? 'free' : ''}">${n <= 2 ? '無料' : '1話60円〜'}</small></button>`).join('')}</div>
+        <button type="button" class="ch-more" data-vm="toggle" data-flag="chVols">${all ? '閉じる' : 'すべての巻を見る（全12巻）'}</button></div></div>`;
+  };
 
   /* 詐欺のページを開き直しているのは、もとのサイトを表示しているタブ（そのタブがある間は止まらない） */
   const spawning = (vm) => !vm.state.pc.closed && vm.state.pc.tabs.some((t) => t.stack[t.stack.length - 1] === 'z-site');
@@ -131,7 +140,7 @@
       },
       'z-pay': { dev: 'pc', url: `https://${SCAM}/payment?id=${ID}`, title: 'お支払い手続き', favColor: '#c62828', html: pay },
       'z-cancel': { dev: 'pc', url: `https://${SCAM}/withdraw?id=${ID}`, title: '退会のお手続き', favColor: '#c62828', html: cancel },
-      'z-official': { dev: 'pc', url: 'https://www.comic-hiroba.jp/title/hoshifuru', title: `${TITLE}｜コミックひろば`, favColor: fc.comic, html: official },
+      'z-official': { dev: 'pc', url: 'https://www.comic-hiroba.jp/title/hoshifuru', title: `${TITLE}｜コミックひろば`, favColor: fc.comic, html: (vm) => official(vm) },
     }, Object.fromEntries(SCAMS.map((k, n) => [k.id, {
       dev: 'pc', url: `https://${SCAM}/regist/complete?id=${ID}&n=${n + 1}`, title: k.title, favColor: '#c62828', staticTabs: ['z-site', k.id], staticTabN: { 'z-site': 3 },
       onBack: () => false, html: scamPage(k, n),

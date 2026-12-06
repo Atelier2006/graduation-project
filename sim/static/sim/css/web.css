@@ -105,10 +105,20 @@
 .vw-vid .th i { position:relative; width:44px; height:44px; border-radius:50%; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; }
 .vw-vid .th .len { position:absolute; right:6px; bottom:6px; background:rgba(0,0,0,.75); font-size:11.5px; padding:1px 5px; border-radius:3px; }
 .vw-vid h3 { margin:2px 0; }
-.vw-news { margin-bottom:22px; padding-bottom:14px; border-bottom:1px solid #ebedf0; }
-.vw-news h3 button { color:#1a0dab; font-size:17px; text-align:left; }
-.vw-news h3 button:hover { text-decoration:underline; }
-.vw-news p { color:#4d5156; font-size:14px; margin:2px 0 0; }
+.vw-nw { margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid #ebedf0; display:flex; gap:16px; align-items:flex-start; }
+.vw-nw > div { flex:1; min-width:0; } .vw-nw .vw-src { margin-top:8px; }
+.vw-nw .nth { flex:none; width:120px; aspect-ratio:16/10; border-radius:8px; overflow:hidden; }
+.vw-nw .nth img { width:100%; height:100%; object-fit:cover; margin:0; border-radius:0; }
+.vw-nw .nth i { width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#fff; font:700 30px/1 sans-serif; font-style:normal; opacity:.9; }
+.vw-sort { font-size:13px; color:#5f6368; margin:-6px 0 14px; display:flex; gap:12px; align-items:center; }
+.vw-sort button { color:#1a0dab; font-size:13px; } .vw-sort button[aria-pressed=true] { color:#202124; font-weight:700; }
+.vw-chips { display:flex; gap:8px; margin:-4px 0 16px; flex-wrap:wrap; }
+.vw-chips button { padding:6px 14px; border-radius:16px; border:1px solid #dadce0; font-size:13px; color:#3c4043; background:#fff; }
+.vw-chips button[aria-pressed=true] { background:#202124; color:#fff; border-color:#202124; }
+.phone .vw-nw .nth { width:86px; }
+.vw-nw h3 button { color:#1a0dab; font-size:17px; text-align:left; }
+.vw-nw h3 button:hover { text-decoration:underline; }
+.vw-nw p { color:#4d5156; font-size:14px; margin:2px 0 0; }
 .vw-mapwrap { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:16px; }
 .vw-map { position:relative; height:320px; border-radius:10px; overflow:hidden; background:#eef1e8; border:1px solid #dadce0; }
 .vw-map .rd { position:absolute; background:#fff; box-shadow:0 0 0 1px #d6d9cf; }

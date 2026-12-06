@@ -209,18 +209,86 @@
     return { bar: { bg: '#fff', fg: '#111' }, html: `<div class="ap">${S.iosNav(esc(title), { backLabel: '' })}<div class="ap-body">${html}</div></div>` };
   };
 
-  /* ===== メッセージ（シナリオで決めていないとき） ===== */
+  /* ===== 銀行のアプリのホーム（②と⑥で同じもの）：ネット銀行の公式アプリ（口座番号と、残高を隠す目のボタン・大きな残高・
+     アイコンの並び・明細とお知らせのカード・真ん中が丸い下のタブ）。opts の値は、vm を受け取る関数でもよい ===== */
+  const bi = (d) => S.svg(d, { s: 24, w: 1.6 });
+  const B = {
+    send: bi('<path d="M4 12h12M12 8l4 4-4 4"/><rect x="16.5" y="5" width="4" height="14" rx="1"/>'),
+    atm: bi('<rect x="6" y="3.5" width="12" height="17" rx="2"/><path d="M9 7.5h6M9 17h6"/><circle cx="12" cy="12" r="2"/>'),
+    card: bi('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M6.5 14.5h4"/>'),
+    term: bi('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8 3.5v3M16 3.5v3M9 14h6"/>'),
+    list: bi('<path d="M7 4.5h10a1 1 0 0 1 1 1v14l-2.5-1.5L13 19.5l-2.5-1.5L8 19.5l-2-1.5v-12.5a1 1 0 0 1 1-1z"/><path d="M9 9h6M9 12.5h6"/>'),
+    fx: bi('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17"/>'),
+    chart: bi('<path d="M4 19.5h16M6.5 16l4-5 3 3 4.5-6"/>'),
+    loan: bi('<circle cx="12" cy="12" r="8.5"/><path d="M9 8l3 4 3-4M12 12v5M9.5 13h5M9.5 15.5h5"/>'),
+    home: bi('<path d="M4 11l8-6.5 8 6.5"/><path d="M6 10v9.5h12V10"/>'),
+    all: bi('<rect x="4.5" y="4.5" width="6" height="6" rx="1"/><rect x="13.5" y="4.5" width="6" height="6" rx="1"/><rect x="4.5" y="13.5" width="6" height="6" rx="1"/><rect x="13.5" y="13.5" width="6" height="6" rx="1"/>'),
+    user: bi('<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/>'),
+    gift: bi('<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11M12 9c-1.5-4-6-4-5-1.5S12 9 12 9zM12 9c1.5-4 6-4 5-1.5S12 9 12 9z"/>'),
+  };
+  const yen = (n) => Math.abs(n).toLocaleString('ja-JP');
+  S.bankHome = (opts) => (vm) => {
+    const v = (x) => (typeof x === 'function' ? x(vm) : x);
+    const hide = vm.flags.bankHide; const L = S.logo;
+    const eye = hide ? '<path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-2.9 3.5M6.6 6.6C4 8.3 2.5 12 2.5 12S6 18.5 12 18.5c1.7 0 3.2-.5 4.5-1.2"/>' : '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>';
+    return `<div class="hb"><div class="hb-top"><span class="acc">${L.hitsuji(22, '#dff0fa')}本店 普通 7631052</span><button type="button" class="eye" data-vm="toggle" data-flag="bankHide" aria-label="${hide ? '残高を表示する' : '残高を隠す'}">${S.svg(eye, { s: 20 })}</button></div>
+      <div class="hb-body"><div class="hb-bal"><small>円普通預金</small><b>${hide ? '＊＊＊＊＊' : yen(v(opts.balance))}<span>円</span></b><button type="button" data-web="web/account/bank/">各種残高 ${I.fwd}</button></div>
+        <div class="hb-grid"><button type="button" data-act="${opts.transfer}">${B.send}振込</button><button type="button" data-go="phone:app:bank/atm">${B.atm}スマホATM</button><button type="button" data-go="phone:app:bank/debit">${B.card}デビット</button><button type="button" data-doc="deposit">${B.term}円定期預金</button>
+          <button type="button" data-web="web/account/bank/">${B.list}入出金明細</button><button type="button" data-go="phone:app:bank/fx">${B.fx}外貨預金</button><button type="button" data-go="phone:app:bank/fund">${B.chart}投資信託</button><button type="button" data-go="phone:app:bank/loan">${B.loan}カードローン</button></div>
+        <button type="button" class="hb-more" data-go="phone:app:bank/all">もっと見る${I.chevron}</button>
+        <div class="hb-card"><div class="hd"><b>取引明細</b><button type="button" data-web="web/account/bank/">もっと見る</button></div>
+          <ul class="hb-tx">${v(opts.tx).map(([d, nm, n]) => `<li><span>${d}</span><span>${esc(nm)}</span><b${n > 0 ? ' class="in"' : ''}>${hide ? '＊＊＊＊' : (n > 0 ? '+' : '-') + yen(n)}円</b></li>`).join('')}</ul></div>
+        <div class="hb-card hb-news"><div class="hd"><b>お知らせ</b></div><ul>${opts.news.map(([doc, tag, text]) => `<li><button type="button" data-doc="${doc}"><span class="tg${tag === '重要' ? '' : ' g'}">${tag}</span>${esc(text)}</button></li>`).join('')}</ul></div></div>
+      <nav class="hb-tab"><span class="on">${B.home}ホーム</span><button type="button" data-go="phone:app:bank/all">${B.all}すべて</button><button type="button" class="pay" data-go="phone:app:bank/pay"><i>${L.hitsuji(30, '#1b6fa3')}</i>支払う</button><button type="button" data-go="phone:app:bank/perk">${B.gift}特典</button><button type="button" data-web="web/account/bank/">${B.user}アカウント</button></nav></div>`;
+  };
+
+  /* ===== メッセージ（iOS のメッセージ：左上に「編集」、右上にフィルタ、行に時刻と「>」、下に検索欄と新規作成）
+     シナリオの SMS（sc.smsThreads）も、ここの一覧に並ぶ。設定で「不明な差出人をフィルタ」をオンにすると、
+     連絡先にない人からのメッセージは「不明な差出人」に分かれる（Apple の iPhone ユーザガイドと同じ動き） ===== */
   const THREADS = {
     mom: { from: 'お母さん', when: '昨日', msgs: [['in', 'こんど送った柿、とどいた？'], ['out', 'とどいたよ！甘くておいしかった'], ['in', 'よかった。日曜日は18時に駅前ね']] },
     card: { from: 'ホシゾラカード', when: '11/16', msgs: [['in', '【ホシゾラカード】11月分のお支払い金額が確定しました。くわしくは、ホシゾラカードの公式アプリでご確認ください。※このメッセージにURLは記載しておりません。']] },
-    code: { from: '0120-36-1185', when: '11/10', msgs: [['in', 'ポチッと通販の確認コードは 482193 です。このコードを、ほかの人に教えないでください。']] },
+    code: { from: '0120-36-1185', when: '11/10', unknown: true, msgs: [['in', 'ポチッと通販の確認コードは 482193 です。このコードを、ほかの人に教えないでください。']] },
+    yuki: { from: 'ゆうき', when: '11/2', msgs: [['in', '来月の誕生日、ケーキは何がいい？'], ['out', 'いちごのがいいな']] },
   };
+  const BOXES = { all: 'メッセージ', unknown: '不明な差出人', spam: '迷惑メッセージ', deleted: '最近削除した項目' };
+  const smsList = (vm) => {
+    const f = vm.flags;
+    const mine = (vm.sc.smsThreads || []).filter((t) => !t.show || t.show(vm)).map((t) => ({ key: t.id, from: t.from, when: t.when, text: t.text, unknown: t.unknown, go: t.go, delAct: t.delAct, spam: t.spam && t.spam(vm) }));
+    return mine.concat(Object.entries(THREADS).map(([k, t]) => ({ key: k, from: t.from, when: t.when, text: t.msgs[t.msgs.length - 1][1], unknown: t.unknown, go: 'app:sms/' + k })))
+      .map((t) => Object.assign(t, { deleted: !!f['smsDel_' + t.key] }));
+  };
+  const smsRow = (t, edit) => `<div class="ap-thread-w">${edit ? `<button type="button" class="ap-del" ${t.delAct ? `data-act="${t.delAct}"` : `data-vm="set" data-flag="smsDel_${t.key}" data-value="1"`} aria-label="${esc(t.from)}を削除">${g('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>', 22, 2)}</button>` : ''}
+      <button type="button" class="ap-thread" data-go="phone:${t.go}"><i class="${t.unknown ? 'num' : ''}">${t.unknown ? g('<circle cx="12" cy="9" r="3.6"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/>', 24, 0) : esc(t.from.charAt(0))}</i>
+      <span><b>${esc(t.from)}<small>${t.when} ${I.chevron}</small></b>${esc(t.text)}</span></button></div>`;
   const sms = (vm, page) => {
     const th = THREADS[page];
     if (th) return { bar: { bg: '#f9f9f9', fg: '#111' }, html: `<div class="ap">${nav(esc(th.from), { backLabel: '' })}<div class="ap-body ap-sms">${th.msgs.map(([w, t]) => `<p class="ap-bub ${w}">${esc(t)}</p>`).join('')}</div>
       <div class="msg-input"><span class="plus">${I.plus}</span><span class="field">テキストメッセージ・SMS ${I.mic}</span></div></div>` };
-    return { bar: { bg: '#fff', fg: '#111' }, html: `<div class="ap">${nav('', { right: '編集' })}<div class="ap-body"><h2 class="ap-big">メッセージ</h2>
-      ${Object.entries(THREADS).map(([k, t]) => `<button type="button" class="ap-thread" data-go="phone:app:sms/${k}"><i>${esc(t.from.charAt(0))}</i><span><b>${esc(t.from)}<small>${t.when}</small></b>${esc(t.msgs[t.msgs.length - 1][1])}</span></button>`).join('')}</div></div>` };
+    if (page === 'new') {
+      return { bar: { bg: '#f9f9f9', fg: '#111' }, html: `<div class="ap">${nav('新規メッセージ', { backLabel: '' })}<div class="ap-body"><div class="ap-to">宛先：<span>名前または電話番号</span></div>
+        ${group([row('お母さん', { go: 'sms/mom', sub: '携帯 090-4385-1162' }), row('ゆうき', { go: 'sms/yuki', sub: '携帯 080-2947-6630' })], '連絡先')}</div></div>` };
+    }
+    const f = vm.flags; const filter = on(vm, 'filter', false); const box = BOXES[f.smsBox] ? f.smsBox : 'all';
+    const list = smsList(vm).filter((t) => {
+      if (box === 'deleted') return t.deleted;
+      if (t.deleted) return false;
+      if (box === 'spam') return t.spam;
+      if (t.spam) return false;
+      if (!filter) return box === 'all';
+      return box === 'unknown' ? t.unknown : !t.unknown;
+    });
+    const unknownN = filter ? smsList(vm).filter((t) => t.unknown && !t.deleted && !t.spam).length : 0;
+    const menu = f.smsMenu ? `<div class="ap-menu" role="menu">${Object.entries(BOXES).filter(([k]) => k !== 'unknown' || filter).map(([k, label]) => `<button type="button" role="menuitemradio" aria-checked="${k === box}" data-vm="set" data-flag="smsBox" data-value="${k}" data-unset="smsMenu">${k === box ? '✓' : ''}<span>${label}${k === 'unknown' && unknownN ? `<small>${unknownN}</small>` : ''}</span></button>`).join('')}
+        <button type="button" class="sep" data-go="phone:app:settings/messages">フィルタリングを管理</button></div>` : '';
+    const empty = { all: 'メッセージはありません', unknown: '不明な差出人からのメッセージはありません', spam: '迷惑メッセージはありません', deleted: '最近削除した項目はありません' }[box];
+    return { bar: { bg: '#fff', fg: '#111' }, html: `<div class="ap ap-msgs">
+      <div class="ap-msgs-top"><button type="button" data-vm="toggle" data-flag="smsEdit">${f.smsEdit ? '完了' : '編集'}</button><button type="button" class="flt" data-vm="toggle" data-flag="smsMenu" aria-label="フィルタ" aria-expanded="${!!f.smsMenu}">${g('<path d="M5 7.5h14M7.5 12h9M10 16.5h4"/>', 20, 2)}</button>${menu}</div>
+      <div class="ap-body"><h2 class="ap-big">${BOXES[box]}</h2>
+        ${filter && box === 'all' && unknownN ? `<button type="button" class="ap-filter-note" data-vm="set" data-flag="smsBox" data-value="unknown">${g('<circle cx="12" cy="9" r="3.6"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/>', 18)}<span>不明な差出人<small>連絡先にない人からの ${unknownN} 件</small></span>${I.chevron}</button>` : ''}
+        ${box === 'unknown' ? '<p class="ap-gf">連絡先にない人からのメッセージです。リンクは、差出人を確かめてから開きましょう。</p>' : ''}
+        ${list.length ? list.map((t) => smsRow(t, f.smsEdit && box !== 'deleted')).join('') : `<p class="ap-empty">${empty}</p>`}</div>
+      <div class="ap-msgs-bot"><button type="button" class="srch" data-vm="find">${I.search}<span>検索</span>${I.mic}</button><button type="button" class="new" data-go="phone:app:sms/new" aria-label="新規メッセージ">${g('<path d="M5 19l1-4L16.5 4.5a2 2 0 0 1 3 3L9 18z"/><path d="M14.5 6.5l3 3"/>', 22, 1.8)}</button></div></div>` };
   };
 
   /* ===== 電話 ===== */
@@ -295,5 +363,6 @@
   S.appEnter = {
     camera: (vm, page) => { if (page === 'shot') vm.flags.shots = (vm.flags.shots || 0) + 1; },
     tel: (vm, page) => { if (page.startsWith('call/')) vm.seq('phone', 1300); },
+    sms: (vm) => { if (vm.flags.smsMenu) { vm.flags.smsMenu = false; vm.rerender('phone'); } },
   };
 })();

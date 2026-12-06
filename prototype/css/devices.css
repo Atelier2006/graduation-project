@@ -341,10 +341,36 @@ button.ap-row:active { background: #e5e5ea; }
 .ap-card-sum { margin: 12px 16px 0; background: #fff; border-radius: 11px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
 .ap-card-sum small { color: #6d6d72; font-size: 12.5px; } .ap-card-sum b { font: 600 28px var(--ios); } .ap-card-sum b span { font-size: 15px; margin-left: 2px; }
 /* メッセージ */
-.ap-thread { display: flex; gap: 10px; width: 100%; padding: 10px 16px; text-align: left; border-bottom: .5px solid #e5e5ea; background: #fff; font-size: 14px; color: #8e8e93; }
-.ap-thread i { flex: none; width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(180deg,#a6abb5,#868b94); color: #fff; font-style: normal; display: flex; align-items: center; justify-content: center; font-size: 17px; }
-.ap-thread span { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }
-.ap-thread b { display: flex; justify-content: space-between; color: #000; font: 600 15.5px var(--ios); } .ap-thread b small { font-weight: 400; color: #8e8e93; font-size: 13px; }
+/* メッセージの一覧（iOS 26：白い背景、左上「編集」と右上のフィルタの丸いボタン、大きな見出し、下に検索欄と新規作成） */
+.ap-msgs { background: #fff; position: relative; }
+.ap-msgs .ap-body { background: #fff; }
+.ap-msgs-top { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px 0; position: relative; z-index: 3; }
+.ap-msgs-top > button { height: 34px; min-width: 34px; padding: 0 13px; border-radius: 17px; background: #f2f2f7; font: 400 15.5px var(--ios); color: #000; display: inline-flex; align-items: center; justify-content: center; }
+.ap-msgs-top > button.flt { padding: 0; width: 34px; }
+.ap-msgs-top > button[aria-expanded="true"] { background: #007aff; color: #fff; }
+.ap-menu { position: absolute; right: 12px; top: 44px; width: 228px; background: rgba(250,250,252,.97); border-radius: 14px; box-shadow: 0 10px 34px rgba(0,0,0,.22); overflow: hidden; backdrop-filter: blur(18px); }
+.ap-menu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 14px; text-align: left; font: 400 15px var(--ios); color: #000; border-bottom: .5px solid #e5e5ea; }
+.ap-menu button > span { flex: 1; display: flex; justify-content: space-between; } .ap-menu button small { color: #8e8e93; font-size: 14px; }
+.ap-menu button[aria-checked="false"]::before { content: ''; width: 9px; }
+.ap-menu button.sep { border-top: 6px solid #ececf0; border-bottom: 0; padding-left: 31px; }
+.ap-filter-note { display: flex; align-items: center; gap: 10px; width: calc(100% - 32px); margin: 0 16px 6px; padding: 10px 12px; border-radius: 12px; background: #f2f2f7; text-align: left; color: #007aff; }
+.ap-filter-note span { flex: 1; font: 600 14.5px var(--ios); color: #000; display: flex; flex-direction: column; } .ap-filter-note small { font: 400 12.5px var(--ios); color: #8e8e93; }
+.ap-filter-note svg:last-child { color: #c4c4c7; width: 14px; height: 14px; }
+.ap-msgs .ap-gf { margin: -4px 16px 8px; }
+.ap-empty { margin: 60px 16px; text-align: center; color: #8e8e93; font: 400 15px var(--ios); }
+.ap-thread-w { display: flex; align-items: center; }
+.ap-del { flex: none; color: #ff3b30; padding: 0 0 0 14px; display: flex; }
+.ap-msgs-bot { display: flex; gap: 10px; align-items: center; padding: 8px 14px 14px; background: linear-gradient(rgba(255,255,255,0), #fff 30%); }
+.ap-msgs-bot .srch { flex: 1; height: 40px; border-radius: 20px; background: #f2f2f7; display: flex; align-items: center; gap: 6px; padding: 0 12px; color: #8e8e93; font: 400 16px var(--ios); text-align: left; }
+.ap-msgs-bot .srch span { flex: 1; } .ap-msgs-bot .srch svg { width: 18px; height: 18px; }
+.ap-msgs-bot .new { width: 40px; height: 40px; border-radius: 50%; background: #f2f2f7; color: #007aff; display: flex; align-items: center; justify-content: center; }
+.ap-to { padding: 10px 16px; border-bottom: .5px solid #e5e5ea; background: #fff; font: 400 15px var(--ios); color: #8e8e93; } .ap-to span { color: #c4c4c7; margin-left: 4px; }
+.ap-thread { flex: 1; min-width: 0; display: flex; gap: 11px; width: 100%; padding: 10px 14px 10px 16px; text-align: left; background: #fff; font-size: 14.5px; color: #8e8e93; position: relative; }
+.ap-thread::after { content: ''; position: absolute; left: 69px; right: 0; bottom: 0; border-bottom: .5px solid #e5e5ea; }
+.ap-thread i { flex: none; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(180deg,#a6abb5,#868b94); color: #fff; font-style: normal; display: flex; align-items: center; justify-content: center; font-size: 18px; overflow: hidden; }
+.ap-thread i.num svg { width: 34px; height: 34px; margin-top: 10px; fill: #fff; stroke: none; }
+.ap-thread span { min-width: 0; flex: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }
+.ap-thread b { display: flex; justify-content: space-between; align-items: center; color: #000; font: 600 16px var(--ios); margin-bottom: 1px; } .ap-thread b small { font-weight: 400; color: #8e8e93; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; } .ap-thread b small svg { width: 12px; height: 12px; color: #c4c4c7; }
 .ap-sms { background: #fff; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
 .ap-bub { max-width: 78%; padding: 8px 12px; border-radius: 18px; font-size: 15px; line-height: 1.4; margin: 0; }
 .ap-bub.in { align-self: flex-start; background: #e9e9eb; } .ap-bub.out { align-self: flex-end; background: #34c759; color: #fff; }

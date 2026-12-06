@@ -90,20 +90,22 @@
     devices: '仮想スマホ（メッセージ・ハシレ運輸の公式アプリ・家族とのチャット）、仮想パソコン（ブラウザ）',
     first: 'phone', clock: '9:41', date: '11月18日 水曜日',
 
-    phone: { apps: S.apps({ sms: { go: 'sms' }, hashire: { act: 'open-hs-app' }, tomo: { go: 'tomo' } }) },
+    phone: { apps: S.apps({ hashire: { act: 'open-hs-app' }, tomo: { go: 'tomo' } }) },
     pc: {
       start: 'newtab',
       bookmarks: [{ label: 'ハシレ運輸', act: 'open-hs-site', color: '#0a7d4f', ch: 'ハ' }, { label: 'ヒツジネット銀行', color: '#1b6fa3', ch: 'ヒ' }, { label: 'ことこと献立帖', color: '#110000', ch: 'こ' }],
     },
 
     events: [{
-      at: 1800, run: (vm) => vm.notify({ app: 'sms', go: 'sms', head: '+81 80-4126-7395', body: `${SMS}お問い合わせ番号：${NO} 保管期限は本日までです。下記よりご確認ください。` }),
+      at: 1800, run: (vm) => { vm.flags.smsArrived = true; vm.notify({ app: 'sms', go: 'sms', head: '+81 80-4126-7395', body: `${SMS}お問い合わせ番号：${NO} 保管期限は本日までです。下記よりご確認ください。` }); },
     }],
+    /* メッセージのアプリの一覧にも、届いたSMSを並べる（連絡先にない番号なので、フィルタをオンにすると「不明な差出人」に入る） */
+    smsThreads: [{ id: 'scam', from: '+81 80-4126-7395', when: '9:41', go: 'sms', unknown: true, delAct: 'delete', show: (vm) => vm.flags.smsArrived, text: `${SMS}お問い合わせ番号：${NO} 保管期限は本日までです。` }],
 
     screens: Object.assign({
       sms: {
         dev: 'phone',
-        html: `<div class="msg-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="msg-av"></span>
+        html: `<div class="msg-head"><button type="button" class="back" data-go="phone:app:sms" data-replace aria-label="メッセージの一覧に戻る">${I.back}</button><span class="msg-av"></span>
             <span class="num clue" data-n="1" data-tip="だれから届いたSMSか、差出人を見てみよう">+81 80-4126-7395 ${S.svg('<path d="M9.5 7l5 5-5 5"/>', { s: 10, w: 2.4 })}</span></div>
           <div class="msg-body">
             <div class="msg-when"><b>テキストメッセージ・SMS</b><br>今日 9:41</div>
