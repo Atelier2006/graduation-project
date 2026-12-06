@@ -15,8 +15,8 @@ __pycache__/
 venv/
 .pytest_cache/
 
-# PHP
-vendor/
+# PHP（Composer の vendor はいちばん上のフォルダだけ。static の vendor は入れる）
+/vendor/
 
 # Java
 *.class
@@ -32,9 +32,24 @@ dist/
 *.log
 logs/
 
-# エディタ・OS
-.vscode/
+# エディタ・OS（VS Code の起動の設定だけは共有する）
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/settings.json
+!.vscode/extensions.json
 .idea/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Django
+/staticfiles/
+/media/
+
+# テストで保存した画面
+/e2e/screenshots/
+/prototype/tests/screenshots/
+
+# python manage.py ai_check の結果
+/check_*.txt

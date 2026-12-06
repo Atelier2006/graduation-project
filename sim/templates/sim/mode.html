@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}体験を選ぶ｜詐欺シミュ{% endblock %}
+{% block content %}
+<div class="wrap"><h1 class="page-h">体験を選ぶ</h1><p class="page-lead">1つの体験は3〜8分ほどです（カードの右上が目安）。各場面で確かめられることを紹介します。</p>
+<p class="mode-progress">体験した <b>{{ journey.played }}</b> / {{ journey.total }}　見抜けた <b>{{ journey.ok }}</b>{% if journey.next %}　<a href="{% url 'sim:start' journey.next.slug %}">次のおすすめ：{{ journey.next.number }} {{ journey.next.title }} →</a>{% endif %}</p>
+{% include "sim/_cards.html" with learning=True %}
+<p class="mt-4 small text-secondary">{% if journey.pre %}体験が終わったら、<a href="{% url 'quiz:take' 'post' %}">体験の後のテスト</a>で、前の点数と比べてみましょう。{% else %}体験の前に<a href="{% url 'quiz:take' 'pre' %}">体験の前のテスト</a>を受けておくと、体験のあとでどれだけ見抜けるようになったかを比べられます。{% endif %}</p></div>
+{% endblock %}

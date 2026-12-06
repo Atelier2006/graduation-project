@@ -1,0 +1,12 @@
+{# はじめての方への手順と、進み具合。journey は views.journey が作る #}
+<section class="journey" aria-labelledby="journey-h">
+  <div class="journey-head"><h2 class="section-title" id="journey-h">{% if journey.played %}あなたの進み具合{% else %}はじめての方へ{% endif %}</h2>
+    <p class="journey-meter"><span>体験した　<b>{{ journey.played }}</b> / {{ journey.total }}</span><span>見抜けた　<b>{{ journey.ok }}</b></span></p></div>
+  <div class="bar thin" role="img" aria-label="{{ journey.total }}本のうち{{ journey.played }}本を体験済み"><i class="ok" style="width:{{ journey.rate }}%"></i></div>
+  <ol class="quiz-steps journey-steps">
+    <li><a class="panel qstep{% if journey.pre %} done{% endif %}" href="{% url 'quiz:take' 'pre' %}"><span class="qnum">1</span><div><b>体験の前のテスト</b><small>{% if journey.pre %}受けました{% else %}10問・3分ほど。今の力を確かめる{% endif %}</small></div><span class="go">{% if journey.pre %}もう一度{% else %}受ける{% endif %} →</span></a></li>
+    <li><a class="panel qstep{% if journey.played == journey.total %} done{% endif %}" href="{% if journey.next %}{% url 'sim:start' journey.next.slug %}{% else %}{% url 'sim:mode' %}{% endif %}"><span class="qnum">2</span><div><b>シナリオを体験する</b><small>{% if journey.next %}次は「{{ journey.next.number }} {{ journey.next.title }}」{% else %}すべて見抜けました{% endif %}</small></div><span class="go">{% if journey.next %}はじめる{% else %}選ぶ{% endif %} →</span></a></li>
+    <li><a class="panel qstep" href="{% if journey.recent %}{% url 'sim:explain' journey.recent.slug %}{% else %}{% url 'sim:mode' %}{% endif %}"><span class="qnum">3</span><div><b>解説で振り返る</b><small>{% if journey.recent %}「{{ journey.recent.number }} {{ journey.recent.title }}」の解説を見る{% else %}体験のあと、見抜くポイントを画面で確かめる{% endif %}</small></div><span class="go">見る →</span></a></li>
+    <li><a class="panel qstep{% if journey.post %} done{% endif %}" href="{% url 'quiz:take' 'post' %}"><span class="qnum">4</span><div><b>体験の後のテスト</b><small>{% if journey.post %}受けました。点数を比べてみましょう{% else %}同じ10問で、前と比べる{% endif %}</small></div><span class="go">{% if journey.post %}もう一度{% else %}受ける{% endif %} →</span></a></li>
+  </ol>
+</section>
