@@ -549,7 +549,7 @@
     };
     step();
   };
-  S.phoneRendered = (vm, el) => { if (el.querySelector('.call[data-call]')) callTick(vm); };
+  S.phoneRendered = (vm, el) => { if (el.querySelector('.call[data-call]')) callTick(vm); if (el.querySelector('.ap-spot')) spotMount(el); };
   /* 通話の画面を開いたとき（onEnter から）。dial：自分でかけた（「発信中…」のあと、相手が出てから話が始まる）
      jump：通話時間がここまで進んでいる（例：遠隔操作の修理を待つあいだに20分たった） */
   S.callStart = (vm, n, o = {}) => {
@@ -679,7 +679,45 @@
     return { bar: 'dark', html: S.callScreen(vm, { n, id, lines, rec: vm.sc.callRec && vm.sc.callRec[n] }) };
   }
 
-  S.appScreens = { calendar, clock, weather, camera, settings, card, sms, tel, bank };
+  /* ===== 検索（Spotlight）：ホーム画面の「検索」から開く。入れた言葉で、アプリ・連絡先・設定をその場でしぼりこむ
+     （入れた言葉は、どこにも保存も送信もしない。描き直すと消える） ===== */
+  const SPOT_SET = [['Wi-Fi', 'wifi'], ['ソフトウェア・アップデート', 'update'], ['着信拒否した連絡先', 'blocked'], ['パスワード', 'passwords'], ['プライバシーとセキュリティ', 'privacy']];
+  /* 比べやすい形にする：全角を半角に、カタカナをひらがなに、大文字を小文字に、記号と空白をとる */
+  const spotKey = (s) => String(s).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[-‐・\s]/g, '');
+  const spotlight = (vm) => {
+    const apps = vm.sc.phone.apps.filter((a) => !a.when || a.when(vm));
+    const ico = (a) => `<i style="background:${a.bg}">${a.glyph}</i>`;
+    const setApp = apps.find((a) => a.id === 'settings') || {};
+    const row = (attrs, icon, name, kind, key) => `<button type="button" class="ap-spot-row" ${attrs} data-q="${esc(spotKey(key))}" hidden>${icon}<span>${esc(name)}</span><small>${kind}</small></button>`;
+    const rows = [
+      ...apps.map((a) => row(`data-vm="app" data-app="${a.id}"`, ico(a), a.name, 'App', a.name)),
+      ...CONTACTS.map(([, n]) => row(`data-go="phone:app:tel/c/${encodeURIComponent(n)}"`, avatar(n, 'sm'), nameOf(n), '連絡先', nameOf(n) + (HOTLINE[n] ? HOTLINE[n].show : ''))),
+      ...SPOT_SET.map(([t, page]) => row(`data-go="phone:app:settings/${page}"`, ico(setApp), t, '設定', t)),
+    ];
+    return { bar: 'home', html: `<div class="ap-spot">
+      <div class="ap-spot-top"><label class="ap-spot-field">${I.search}<input type="search" placeholder="検索" aria-label="検索" autocomplete="off" enterkeyhint="search" spellcheck="false"></label><button type="button" class="ap-spot-cancel" data-back>キャンセル</button></div>
+      <div class="ap-spot-sug"><h4>Siriからの提案</h4><div class="ap-spot-apps">${apps.filter((a) => !a.dock).slice(0, 4).map((a) => `<button type="button" class="hicon" data-vm="app" data-app="${a.id}">${ico(a)}<span>${esc(a.name)}</span></button>`).join('')}</div></div>
+      <div class="ap-spot-res">${rows.join('')}<p class="ap-spot-none" hidden>結果なし</p></div></div>` };
+  };
+  /* 入れるたびに、名前に言葉が入っているものだけを出す。Enter で一番上を開く */
+  const spotMount = (el) => {
+    const inp = el.querySelector('.ap-spot input'); if (!inp) return;
+    const sug = el.querySelector('.ap-spot-sug'); const none = el.querySelector('.ap-spot-none');
+    inp.addEventListener('input', () => {
+      const q = spotKey(inp.value); let hit = 0;
+      el.querySelectorAll('.ap-spot-row').forEach((b) => { const on = !!q && b.dataset.q.includes(q); b.hidden = !on; if (on) hit += 1; });
+      sug.hidden = !!q; none.hidden = !q || hit > 0;
+    });
+    inp.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault(); const first = el.querySelector('.ap-spot-row:not([hidden])'); if (first) first.click();
+    });
+    /* 開いたらすぐ入れられるように（パソコンの側で入力しているときは、そちらのまま） */
+    const a = document.activeElement;
+    if (!a || a === document.body || el.contains(a) || !a.matches('input,textarea,[contenteditable]')) inp.focus({ preventScroll: true });
+  };
+
+  S.appScreens = { calendar, clock, weather, camera, settings, card, sms, tel, bank, spotlight };
   /* アプリのページを開いたときに1回だけ行うこと（写真を撮る、通話の文を順に出す） */
   S.appEnter = {
     camera: (vm, page) => { if (page === 'shot') vm.flags.shots = (vm.flags.shots || 0) + 1; },

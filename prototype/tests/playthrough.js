@@ -241,6 +241,16 @@ async function finish(p, expect) {
   await p.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2); await p.mouse.down(); await p.mouse.move(tb.x + tb.width / 2, tb.y - 10, { steps: 6 }); await p.mouse.up(); await wait(p, 200);
   if (await p.$('.vm-phone .lock-time')) errors.push('①F 上にスワイプしても開かない');
   else console.log('①F ロック画面 OK');
+
+  // ①G ホーム画面の「検索」：「はしれ」でハシレ運輸、「消費」で連絡先の消費者ホットライン。ないときは「結果なし」
+  await p.click('.vm-phone .home-search'); await wait(p, 150);
+  const spotHits = async (t) => { await p.fill('.vm-phone .ap-spot input', t); await wait(p, 120); return p.$$eval('.vm-phone .ap-spot-row:not([hidden])', (l) => l.map((x) => x.textContent)); };
+  if (!(await spotHits('はしれ')).some((x) => x.includes('ハシレ運輸'))) errors.push('①G 「はしれ」でハシレ運輸が出ない');
+  if (!(await spotHits('消費')).some((x) => x.includes('消費者ホットライン'))) errors.push('①G 「消費」で消費者ホットラインが出ない');
+  if ((await spotHits('ぞうさん')).length || !(await p.isVisible('.vm-phone .ap-spot-none'))) errors.push('①G 合うものがないのに「結果なし」にならない');
+  await spotHits('消費'); await p.click('.vm-phone .ap-spot-row:not([hidden])'); await wait(p, 150);
+  if (!(await p.textContent('.vm-phone .pscreen')).includes('188')) errors.push('①G 検索の結果から連絡先が開かない');
+  else console.log('①G 検索 OK');
   await p.goto(PAGE + '#/mode'); await wait(p, 200); await p.screenshot({ path: `${OUT}/mode.png`, fullPage: true });
 
   // スマホの幅：1台ずつ表示し、下のボタンで切り替える

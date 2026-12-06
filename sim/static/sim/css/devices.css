@@ -81,9 +81,31 @@
 .cal { display: flex; flex-direction: column; align-items: center; line-height: 1; }
 .cal small { color: #ff3b30; font: 600 10px var(--ios); }
 .cal b { color: #111; font: 300 30px var(--ios); margin-top: 1px; }
-.home-dots { margin-top: auto; display: flex; gap: 8px; justify-content: center; padding-bottom: 12px; }
-.home-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.45); }
-.home-dots i.on { background: #fff; }
+/* ホーム画面の「検索」（Face ID の iPhone では、ページの点の代わりにドックの上に出る。押すと検索（Spotlight）） */
+.home-search { margin: auto auto 12px; display: flex; align-items: center; gap: 4px; padding: 5px 12px 5px 10px; border-radius: 999px; background: rgba(255,255,255,.22); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #fff; font: 600 12.5px var(--ios); }
+.home-search svg { width: 13px; height: 13px; stroke-width: 2.6; }
+
+/* 検索（Spotlight）：壁紙をぼかした上に、検索欄・Siriからの提案・結果 */
+.ap-spot { flex: 1; min-height: 0; display: flex; flex-direction: column; background: rgba(28,36,52,.38); -webkit-backdrop-filter: blur(28px) saturate(1.2); backdrop-filter: blur(28px) saturate(1.2); color: #fff; padding: 4px 12px 10px; overflow-y: auto; }
+.ap-spot [hidden] { display: none !important; }
+.ap-spot-top { display: flex; align-items: center; gap: 10px; }
+.ap-spot-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: 11px; background: rgba(255,255,255,.2); color: rgba(255,255,255,.75); }
+.ap-spot-field input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; color: #fff; font: 400 16px var(--ios); outline: none; }
+.ap-spot-field input::placeholder { color: rgba(255,255,255,.7); }
+.ap-spot-cancel { flex: none; white-space: nowrap; color: #fff; font: 400 16px var(--ios); }
+.ap-spot-field input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 17px; height: 17px; border-radius: 50%; cursor: pointer; background: rgba(255,255,255,.5) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 2.5l5 5M7.5 2.5l-5 5' stroke='%23334' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/9px no-repeat; }
+.ap-spot-sug h4 { font: 600 13px var(--ios); margin: 18px 4px 8px; opacity: .85; }
+.ap-spot-apps { display: grid; grid-template-columns: repeat(4, 1fr); padding: 12px 4px 10px; border-radius: 18px; background: rgba(255,255,255,.14); }
+.ap-spot-apps .hicon i { width: 54px; height: 54px; border-radius: 13px; }
+.ap-spot-res { margin-top: 14px; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; }
+.ap-spot-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(255,255,255,.14); color: #fff; text-align: left; font: 400 15.5px var(--ios); }
+.ap-spot-row + .ap-spot-row { border-top: .5px solid rgba(255,255,255,.18); }
+.ap-spot-row > i { width: 30px; height: 30px; border-radius: 7px; flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ap-spot-row > i svg { width: 20px; height: 20px; }
+.ap-spot-row > .sm { width: 30px; height: 30px; border-radius: 50%; flex: none; font-size: 14px; line-height: 30px; display: flex; align-items: center; justify-content: center; }
+.ap-spot-row > span:not(.sm) { flex: 1; min-width: 0; }
+.ap-spot-row small { color: rgba(255,255,255,.62); font-size: 12.5px; }
+.ap-spot-none { text-align: center; margin-top: 30px; font: 600 17px var(--ios); opacity: .8; }
 .home-dock { margin: 0 10px 6px; padding: 14px 8px; border-radius: 32px; background: rgba(255,255,255,.22); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); display: grid; grid-template-columns: repeat(4, 1fr); }
 .home-dock .hicon > span { display: none; }
 

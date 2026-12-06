@@ -407,7 +407,7 @@
         return `<button type="button" class="hicon" data-vm="app" data-app="${a.id}"><i style="background:${a.bg}">${a.glyph}</i><span>${esc(a.name)}</span>${u ? `<b class="badge-n">${u}</b>` : ''}</button>`; };
       /* when：入れたあとだけホーム画面に出るアプリ */
       return `<div class="home-grid">${apps.filter((a) => !a.dock && (!a.when || a.when(this))).map(icon).join('')}</div>
-        <div class="home-dots"><i class="on"></i><i></i></div>
+        <button type="button" class="home-search" data-go="phone:app:spotlight">${I.search}<span>検索</span></button>
         <div class="home-dock">${apps.filter((a) => a.dock).map(icon).join('')}</div>`;
     }
     /* ホーム画面のアプリ（common.js の S.appScreens）。'app:settings/update' のように、/ の後ろがアプリの中のページ */
