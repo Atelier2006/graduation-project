@@ -251,6 +251,13 @@ async function finish(p, expect) {
   await spotHits('消費'); await p.click('.vm-phone .ap-spot-row:not([hidden])'); await wait(p, 150);
   if (!(await p.textContent('.vm-phone .pscreen')).includes('188')) errors.push('①G 検索の結果から連絡先が開かない');
   else console.log('①G 検索 OK');
+  // ①H 設定のいちばん上の検索欄：「着信」で電話の「着信拒否した連絡先」、押すとそのページ
+  await p.click('.vm-phone [data-vm="home"]'); await p.click('.vm-phone [data-app="settings"]'); await p.fill('.vm-phone .ap-set-search input', '着信'); await wait(p, 120);
+  const setHits = await p.$$eval('.vm-phone .ap-set-hit:not([hidden])', (l) => l.map((x) => x.textContent));
+  if (!setHits.some((x) => x.includes('着信拒否した連絡先') && x.includes('電話'))) errors.push('①H 設定の検索で「着信拒否した連絡先」が出ない');
+  await p.click('.vm-phone .ap-set-hit:not([hidden])'); await wait(p, 150);
+  if (!(await p.textContent('.vm-phone .pscreen')).includes('着信拒否した連絡先はありません')) errors.push('①H 設定の検索の結果から、そのページが開かない');
+  else console.log('①H 設定の検索 OK');
   await p.goto(PAGE + '#/mode'); await wait(p, 200); await p.screenshot({ path: `${OUT}/mode.png`, fullPage: true });
 
   // スマホの幅：1台ずつ表示し、下のボタンで切り替える

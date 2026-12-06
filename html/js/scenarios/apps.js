@@ -171,6 +171,16 @@
     upd: g('<path d="M19 12a7 7 0 1 1-2-4.9"/><path d="M19 4.5v3.5h-3.5"/>', 18, 1.8),
   };
   const PW = [['hashire-unyu.co.jp', 'k.yamada0815@kumomail.jp', true], ['pochitto.co.jp', 'k.yamada0815@kumomail.jp', true], ['kumomail.jp', 'k.yamada0815', true], ['hitsuji-bank.co.jp', 'yamada-keiko', false], ['kotokoto-kondate.com', 'k.yamada0815@kumomail.jp', false]];
+  /* 設定の検索で探せる項目：[名前, どこにあるか, 開くページ] */
+  const SET_INDEX = [
+    ['Wi-Fi', '', 'wifi'], ['通知', '', 'notify'], ['通知のプレビューを表示', '通知', 'notify'],
+    ['一般', '', 'general'], ['情報', '一般', 'about'], ['ソフトウェア・アップデート', '一般', 'update'], ['自動アップデート', '一般 > ソフトウェア・アップデート', 'update'], ['VPNとデバイス管理', '一般', 'general'],
+    ['プライバシーとセキュリティ', '', 'privacy'], ['位置情報サービス', 'プライバシーとセキュリティ', 'privacy'], ['安全チェック', 'プライバシーとセキュリティ', 'privacy'],
+    ['パスワード', '', 'passwords'],
+    ['メッセージ', '', 'messages'], ['不明な差出人をフィルタ', 'メッセージ', 'messages'], ['リンクのプレビュー', 'メッセージ', 'messages'], ['迷惑メッセージの報告', 'メッセージ', 'messages'],
+    ['電話', '', 'phone'], ['不明な発信者', '電話', 'phone'], ['迷惑電話', '電話', 'phone'], ['着信拒否した連絡先', '電話', 'blocked'],
+    ['ブラウザ', '', 'browser'], ['詐欺Webサイトの警告', 'ブラウザ', 'browser'], ['ポップアップブロック', 'ブラウザ', 'browser'], ['履歴とWebサイトデータを消去', 'ブラウザ', 'browser'],
+  ];
   const settings = (vm, page) => {
     const wrap = (title, body, back, right) => ({ bar: { bg: '#f2f2f7', fg: '#111' }, html: `<div class="ap ap-set">${nav(title, { backLabel: back || '', right })}<div class="ap-body">${body}</div></div>` });
     switch (page) {
@@ -209,10 +219,13 @@
       }
       case 'browser': return wrap('ブラウザ', group([sw(vm, 'fraud', '詐欺Webサイトの警告', { sub: 'だますためのサイトとして知られているページを開く前に、警告を表示します' }), sw(vm, 'popup', 'ポップアップブロック')], 'セキュリティ')
         + group([row('履歴とWebサイトデータを消去', { attrs: `data-vm="toast" data-msg="履歴とWebサイトデータを消去しました"` })]), '設定');
-      default: return wrap('設定', `<div class="ap-me"><span>山</span><b>山田 恵子<small>アカウント、バックアップ、購入の管理</small></b></div>`
+      /* いちばん上：大きな「設定」の下に検索欄。入れると、下の一覧の代わりに、合う項目（どこにあるかつき）を出す */
+      default: return wrap('設定', `<label class="ap-set-search">${I.search}<input type="search" placeholder="検索" aria-label="設定を検索" autocomplete="off" enterkeyhint="search" spellcheck="false"></label>
+        <div class="ap-set-res" hidden><template>${SET_INDEX.map(([t, path, go]) => `<button type="button" class="ap-row ap-set-hit" data-go="phone:app:settings/${go}" data-q="${esc(spotKey(t))}"><span class="ap-rl">${esc(t)}${path ? `<small>${esc(path)}</small>` : ''}</span><span class="ap-chev">${I.chevron}</span></button>`).join('')}</template><div class="ap-group ap-set-list" hidden></div><p class="ap-set-none" hidden>結果なし</p></div>
+        <div class="ap-set-main"><div class="ap-me"><span>山</span><b>山田 恵子<small>アカウント、バックアップ、購入の管理</small></b></div>`
         + group([sw(vm, 'plane', '機内モード', { icon: ICON.plane, color: '#ff9500', dflt: false }), row('Wi-Fi', { icon: ICON.wifi, color: '#007aff', go: 'settings/wifi', value: on(vm, 'wifi') ? 'yamada-home' : 'オフ' }), sw(vm, 'bt', 'Bluetooth', { icon: ICON.bt, color: '#007aff' }), row('モバイル通信', { icon: ICON.cell, color: '#34c759', value: '' })])
         + group([row('通知', { icon: ICON.bell, color: '#ff3b30', go: 'settings/notify' }), row('一般', { icon: ICON.gear, color: '#8e8e93', go: 'settings/general' }), row('プライバシーとセキュリティ', { icon: ICON.hand, color: '#007aff', go: 'settings/privacy' }), row('パスワード', { icon: ICON.key, color: '#8e8e93', go: 'settings/passwords' })])
-        + group([row('メッセージ', { icon: ICON.msg, color: '#34c759', go: 'settings/messages' }), row('電話', { icon: ICON.tel, color: '#34c759', go: 'settings/phone' }), row('ブラウザ', { icon: ICON.globe, color: '#007aff', go: 'settings/browser' })]), '');
+        + group([row('メッセージ', { icon: ICON.msg, color: '#34c759', go: 'settings/messages' }), row('電話', { icon: ICON.tel, color: '#34c759', go: 'settings/phone' }), row('ブラウザ', { icon: ICON.globe, color: '#007aff', go: 'settings/browser' })]) + '</div>', '');
     }
   };
 
@@ -549,7 +562,7 @@
     };
     step();
   };
-  S.phoneRendered = (vm, el) => { if (el.querySelector('.call[data-call]')) callTick(vm); if (el.querySelector('.ap-spot')) spotMount(el); };
+  S.phoneRendered = (vm, el) => { if (el.querySelector('.call[data-call]')) callTick(vm); spotMount(el); };
   /* 通話の画面を開いたとき（onEnter から）。dial：自分でかけた（「発信中…」のあと、相手が出てから話が始まる）
      jump：通話時間がここまで進んでいる（例：遠隔操作の修理を待つあいだに20分たった） */
   S.callStart = (vm, n, o = {}) => {
@@ -688,7 +701,7 @@
     const apps = vm.sc.phone.apps.filter((a) => !a.when || a.when(vm));
     const ico = (a) => `<i style="background:${a.bg}">${a.glyph}</i>`;
     const setApp = apps.find((a) => a.id === 'settings') || {};
-    const row = (attrs, icon, name, kind, key) => `<button type="button" class="ap-spot-row" ${attrs} data-q="${esc(spotKey(key))}" hidden>${icon}<span>${esc(name)}</span><small>${kind}</small></button>`;
+    const row = (attrs, icon, name, kind, key) => `<button type="button" class="ap-spot-row" ${attrs} data-q="${esc(spotKey(key))}">${icon}<span>${esc(name)}</span><small>${kind}</small></button>`;
     const rows = [
       ...apps.map((a) => row(`data-vm="app" data-app="${a.id}"`, ico(a), a.name, 'App', a.name)),
       ...CONTACTS.map(([, n]) => row(`data-go="phone:app:tel/c/${encodeURIComponent(n)}"`, avatar(n, 'sm'), nameOf(n), '連絡先', nameOf(n) + (HOTLINE[n] ? HOTLINE[n].show : ''))),
@@ -697,24 +710,33 @@
     return { bar: 'home', html: `<div class="ap-spot">
       <div class="ap-spot-top"><label class="ap-spot-field">${I.search}<input type="search" placeholder="検索" aria-label="検索" autocomplete="off" enterkeyhint="search" spellcheck="false"></label><button type="button" class="ap-spot-cancel" data-back>キャンセル</button></div>
       <div class="ap-spot-sug"><h4>Siriからの提案</h4><div class="ap-spot-apps">${apps.filter((a) => !a.dock).slice(0, 4).map((a) => `<button type="button" class="hicon" data-vm="app" data-app="${a.id}">${ico(a)}<span>${esc(a.name)}</span></button>`).join('')}</div></div>
-      <div class="ap-spot-res">${rows.join('')}<p class="ap-spot-none" hidden>結果なし</p></div></div>` };
+      <div class="ap-spot-res"><template>${rows.join('')}</template><div class="ap-spot-list" hidden></div><p class="ap-spot-none" hidden>結果なし</p></div></div>` };
   };
-  /* 入れるたびに、名前に言葉が入っているものだけを出す。Enter で一番上を開く */
-  const spotMount = (el) => {
-    const inp = el.querySelector('.ap-spot input'); if (!inp) return;
-    const sug = el.querySelector('.ap-spot-sug'); const none = el.querySelector('.ap-spot-none');
+  /* 入れるたびに、名前に言葉が入っているものだけを出す。Enter で一番上を開く（検索の画面と、設定の検索で使う）
+     o.box：結果の枠（中の template に全部の行）　o.list：合う行を写す所　o.idle：言葉がないときだけ出すもの
+     o.hideBox：言葉がないときは結果の枠ごと隠す　o.focus：開いたらすぐ入れられるようにする */
+  const liveFilter = (el, o) => {
+    const inp = el.querySelector(o.input); if (!inp) return;
+    const none = el.querySelector(o.none); const tpl = el.querySelector(`${o.box} template`); const list = el.querySelector(o.list);
     inp.addEventListener('input', () => {
-      const q = spotKey(inp.value); let hit = 0;
-      el.querySelectorAll('.ap-spot-row').forEach((b) => { const on = !!q && b.dataset.q.includes(q); b.hidden = !on; if (on) hit += 1; });
-      sug.hidden = !!q; none.hidden = !q || hit > 0;
+      const q = spotKey(inp.value);
+      const hits = q ? [...tpl.content.querySelectorAll('[data-q]')].filter((b) => b.dataset.q.includes(q)) : [];
+      list.replaceChildren(...hits.map((b) => b.cloneNode(true))); list.hidden = !hits.length;
+      el.querySelectorAll(o.idle).forEach((x) => { x.hidden = !!q; });
+      el.querySelector(o.box).hidden = !q && !!o.hideBox;
+      none.hidden = !q || hits.length > 0;
     });
     inp.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' || e.isComposing) return;
-      e.preventDefault(); const first = el.querySelector('.ap-spot-row:not([hidden])'); if (first) first.click();
+      e.preventDefault(); const first = list.querySelector('[data-q]'); if (first) first.click();
     });
-    /* 開いたらすぐ入れられるように（パソコンの側で入力しているときは、そちらのまま） */
+    /* パソコンの側で入力しているときは、そちらのまま */
     const a = document.activeElement;
-    if (!a || a === document.body || el.contains(a) || !a.matches('input,textarea,[contenteditable]')) inp.focus({ preventScroll: true });
+    if (o.focus && (!a || a === document.body || el.contains(a) || !a.matches('input,textarea,[contenteditable]'))) inp.focus({ preventScroll: true });
+  };
+  const spotMount = (el) => {
+    if (el.querySelector('.ap-spot')) liveFilter(el, { input: '.ap-spot input', box: '.ap-spot-res', list: '.ap-spot-list', idle: '.ap-spot-sug', none: '.ap-spot-none', focus: true });
+    if (el.querySelector('.ap-set-search')) liveFilter(el, { input: '.ap-set-search input', box: '.ap-set-res', list: '.ap-set-list', idle: '.ap-set-main', none: '.ap-set-none', hideBox: true });
   };
 
   S.appScreens = { calendar, clock, weather, camera, settings, card, sms, tel, bank, spotlight };
