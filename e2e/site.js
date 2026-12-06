@@ -105,9 +105,11 @@ async function answerAll(p, pick) {
   await p.screenshot({ path: `${OUT}/mypage.png`, fullPage: true });
   await p.goto(resultUrl); check((await p.textContent('.result h1')).includes('カード番号'), '会員になった後、前の結果が見られない');
 
-  // 体験の後のテスト（すべて正解を選ぶ）→ 前と後の比べ → アンケート
+  // 体験の後のテスト（どの問題も2番目の選択肢を選ぶ。選択肢の順番は毎回変わるので、点数も毎回変わる）→ 前と後の比べ → アンケート
   await p.goto(BASE + '/test/post/');
   await answerAll(p, () => 1); await p.click('main button[type=submit]'); await p.waitForURL(/\/test\/results\/\d+\/$/);
+  const postResult = (await p.textContent('.result h1')).trim(); console.log('テスト（後）', postResult);
+  const postScore = Number((postResult.match(/(\d+)問 正解/) || [])[1]);
   check((await p.textContent('.result')).includes('体験の前'), '前と後の比べが出ていない');
   await p.screenshot({ path: `${OUT}/test-result.png`, fullPage: true });
   await p.click('text=アンケートに答える');
@@ -116,7 +118,20 @@ async function answerAll(p, pick) {
 
   // みんなの結果：集計とランキング
   await p.goto(BASE + '/stats/'); await p.screenshot({ path: `${OUT}/stats.png`, fullPage: true });
-  check((await p.textContent('.rank')).includes(nick), 'ランキングにニックネームが出ていない');
+  // ランキングは10位まで（sim/views.py の ranking_rows）。前の e2e で作った会員などが DB に残っていると、この会員が10位までに入らないことがある
+  // （見抜けた数と点が同じ人どうしは、ニックネームの順に並ぶ）。そのときは、10人とも、この会員と同じかより上の成績であることを確かめる
+  const me = { ok: 5, post: postScore }; // 見抜けたのは②〜⑥の5本
+  const ranking = await p.$$eval('.rank tbody tr', (l) => l.map((tr) => ({
+    name: tr.cells[1].textContent.trim(), ok: parseInt(tr.cells[2].textContent, 10), post: parseInt(tr.cells[3].textContent, 10) || 0 })));
+  const mine = ranking.findIndex((r) => r.name === nick);
+  console.log('ランキング', mine >= 0 ? `${mine + 1}位` : '10位までに入らなかった');
+  if (mine >= 0) {
+    const r = ranking[mine];
+    check(r.ok === me.ok && r.post === me.post, `ランキングの成績が違う: ${r.ok}本・${r.post}点（期待：${me.ok}本・${me.post}点）`);
+  } else {
+    check(ranking.length === 10 && ranking.every((r) => r.ok > me.ok || (r.ok === me.ok && r.post >= me.post)),
+      `ランキングにニックネームが出ていない（${me.ok}本・${me.post}点）: ${ranking.map((r) => `${r.name} ${r.ok}本・${r.post}点`).join('、') || '誰もいない'}`);
+  }
 
   // フッターのページと、相談先の公的機関のリンク
   for (const [path, t] of [['/about/', 'このサイトについて'], ['/terms/', '利用規約'], ['/privacy/', 'プライバシーポリシー']]) {
