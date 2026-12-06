@@ -77,7 +77,9 @@
   /* 状態バー（時刻・電波・Wi-Fi・電池） */
   const sbarHTML = (sc, bar) => {
     const st = typeof bar === 'object' ? ` style="background:${bar.bg};color:${bar.fg}"` : '';
-    return `<div class="sbar"${st}><span class="t">${esc(sc.clock || '9:41')}</span><span class="ind">${I.signal}${I.wifi}${I.battery}</span></div>`;
+    /* ロック画面では、時刻は大きく出すので、左上は通信会社の名前（架空の「そよかぜモバイル」） */
+    const left = bar === 'lock' ? '<span class="t carrier">SOYOKAZE</span>' : `<span class="t">${esc(sc.clock || '9:41')}</span>`;
+    return `<div class="sbar"${st}>${left}<span class="ind">${I.signal}${I.wifi}${I.battery}</span></div>`;
   };
   const barClass = (bar) => (typeof bar === 'string' ? `bar-${bar}` : 'bar-custom');
 
@@ -385,9 +387,12 @@
     }
     lockHTML() {
       const notes = this.state.phone.notes;
-      return `<div class="lock-top"><div class="lock-date">${esc(this.sc.date || '')}</div><div class="lock-time">${esc(this.sc.clock || '9:41')}</div></div>
+      const torch = !!this.state.phone.torch;
+      /* iPhone のロック画面：南京錠・日付・大きな時刻。通知は画面の下に積む。左下は懐中電灯、右下はカメラ。上にスワイプして開く */
+      return `<div class="lock-top"><span class="lock-pad">${I.lock}</span><div class="lock-date">${esc(this.sc.date || '')}</div><div class="lock-time">${esc(this.sc.clock || '9:41')}</div></div>
         <div class="lock-notes">${notes.map((n, i) => this.notiHTML(n, i)).join('')}</div>
-        <div class="lock-bottom"><span class="lk">${I.flash}</span><button type="button" class="lock-open" data-vm="unlock">押して開く</button><span class="lk">${I.camera}</span></div>`;
+        <div class="lock-bottom"><button type="button" class="lk${torch ? ' on' : ''}" data-vm="torch" aria-label="懐中電灯" aria-pressed="${torch}">${I.flash}</button><button type="button" class="lk" data-vm="lock-cam" aria-label="カメラ">${I.camera}</button></div>
+        <button type="button" class="lock-open" data-vm="unlock">上にスワイプして開く</button>`;
     }
     appOf(id) { return this.sc.phone.apps.find((x) => x.id === id) || {}; }
     notiHTML(n, i) {
@@ -497,7 +502,12 @@
       if (dev === 'pc') { this.state.pc.fullscreen = false; this.renderPC(); }
       else this.renderPhone();
     }
-    home() { if (this.top('phone') !== 'lock') this.unlock(); }
+    /* 下の線（ホームインジケータ）：ロック画面なら開く。ロック画面から開いたカメラなら、ロック画面に戻る */
+    home() {
+      const st = this.state.phone;
+      if (st.stack[0] === 'lock' && st.stack.length > 1) { st.stack = ['lock']; st.forward = []; this.renderPhone(); }
+      else this.unlock();
+    }
     unlock() { this.state.phone.stack = ['home']; this.state.phone.forward = []; this.renderPhone(); }
     switchTo(dev) { this.state.active = dev; this.state.unseen[dev] = false; this.updateDock(); this.fit(); }
     isVisible(dev) { return !this.el.classList.contains('narrow') || this.state.active === dev; }
@@ -585,8 +595,16 @@
       if (e.type === 'keydown' && !e.repeat) this.startHold();
       if (e.type === 'keyup') this.cancelHold();
     }
-    holdStart(e) { if (e.target.closest('[data-hold]')) { e.preventDefault(); this.startHold(); } }
-    holdEnd() { this.cancelHold(); }
+    holdStart(e) {
+      if (e.target.closest('[data-hold]')) { e.preventDefault(); this.startHold(); }
+      /* ロック画面を上にスワイプして開く（通知やボタンの上から始めたときは、押したことにする） */
+      this.swipeY = (e.target.closest('.vm-phone .pscreen') && this.top('phone') === 'lock' && !e.target.closest('.noti,.lk')) ? e.clientY : null;
+    }
+    holdEnd(e) {
+      this.cancelHold();
+      if (this.swipeY != null && e && e.type === 'pointerup' && this.top('phone') === 'lock' && this.swipeY - e.clientY > 40) { this.swipeY = null; this.unlock(); }
+      if (e && e.type !== 'pointerleave') this.swipeY = null;
+    }
     startHold() {
       if (this.holdTimer || !this.state.pc.fullscreen) return;
       const t = this.el.querySelector('.fs-hold'); if (t) t.classList.add('holding');
@@ -750,6 +768,9 @@
       /* 描き直さずに、その場で画面を変える部品（通話の画面のボタンなど。S.ui に関数を書く） */
       else if (v === 'ui' && !this.state.ended && S.ui && S.ui[t.dataset.fn]) S.ui[t.dataset.fn](this, t, dev);
       else if (v === 'unlock') this.unlock();
+      else if (v === 'torch') { this.state.phone.torch = !this.state.phone.torch; this.renderPhone(); }
+      /* ロック画面のカメラ：ロックを解かずに開く。戻るとロック画面 */
+      else if (v === 'lock-cam' && !this.state.ended) { this.state.phone.stack = ['lock', 'app:camera']; this.state.phone.forward = []; this.renderPhone(); }
       else if (v === 'note') this.openNote(+t.dataset.i);
       else if (v === 'app') this.openApp(t.dataset.app);
       else if (v === 'bm') this.openBookmark(+t.dataset.i);

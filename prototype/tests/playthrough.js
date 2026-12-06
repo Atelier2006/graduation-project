@@ -228,6 +228,19 @@ async function finish(p, expect) {
   const log1e = await p.$$eval('.actlog li', (l) => l.map((x) => x.textContent));
   if (!log1e.some((x) => x.includes('0120-361-185 を着信拒否した'))) errors.push('①E の記録に、着信拒否がない');
   if (log1e.some((x) => x.includes('IPA'))) errors.push('①E 時間外にかけただけなのに、相談したことになっている');
+
+  // ①F ロック画面：左上は通信会社、通知は下。懐中電灯・カメラ（戻るとロック画面）・上にスワイプして開く
+  await start(p, 'phishing'); await wait(p, 2300);
+  if ((await p.textContent('.vm-phone .sbar .t')) !== 'SOYOKAZE') errors.push('①F ロック画面の左上が通信会社の名前でない');
+  const lockY = async (sel) => (await p.locator('.vm-phone ' + sel).boundingBox()).y;
+  if (!((await lockY('.noti')) > (await lockY('.lock-time')) + 200)) errors.push('①F 通知が画面の下にない');
+  await p.click('.vm-phone [data-vm="torch"]'); if (!(await p.$('.vm-phone .lk.on'))) errors.push('①F 懐中電灯がつかない');
+  await p.click('.vm-phone [data-vm="lock-cam"]'); if (!(await p.$('.vm-phone .ap-cam-bar'))) errors.push('①F ロック画面からカメラが開かない');
+  await p.click('.vm-phone [data-vm="home"]'); if (!(await p.$('.vm-phone .lock-time'))) errors.push('①F カメラを閉じるとロック画面に戻らない');
+  const tb = await p.locator('.vm-phone .lock-time').boundingBox();
+  await p.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2); await p.mouse.down(); await p.mouse.move(tb.x + tb.width / 2, tb.y - 10, { steps: 6 }); await p.mouse.up(); await wait(p, 200);
+  if (await p.$('.vm-phone .lock-time')) errors.push('①F 上にスワイプしても開かない');
+  else console.log('①F ロック画面 OK');
   await p.goto(PAGE + '#/mode'); await wait(p, 200); await p.screenshot({ path: `${OUT}/mode.png`, fullPage: true });
 
   // スマホの幅：1台ずつ表示し、下のボタンで切り替える
