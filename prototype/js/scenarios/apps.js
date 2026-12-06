@@ -28,6 +28,9 @@
     const n = digits(raw); if (!n) return;
     vm.flags.telTyped = '';
     (vm.flags.recents ||= []).unshift(n);
+    /* 新しくかける電話：前にかけたときの通話時間・ボタンの状態・出した文を消しておく */
+    vm.flags.calls = Object.assign({}, vm.flags.calls, { [n]: {} });
+    if (vm.flags.callSeen) delete vm.flags.callSeen['app:tel/call/' + encodeURIComponent(n)];
     /* シナリオの中の番号（詐欺の番号など）は、シナリオが決める */
     if (vm.sc.onDial && vm.sc.onDial(vm, n) === true) return;
     if (HOTLINE[n]) { vm.log('check', `${HOTLINE[n].name}（${HOTLINE[n].show}）に電話で相談した`, 'phone'); }
@@ -168,7 +171,15 @@
       }
       case 'messages': return wrap('メッセージ', group([sw(vm, 'filter', '不明な差出人をフィルタ', { dflt: false })], '', '連絡先にない人から届いたメッセージを、別のリストに分けます。リンクはタップするまで開きません。')
         + group([sw(vm, 'preview', 'リンクのプレビュー', { dflt: false }), row('迷惑メッセージの報告', { value: 'オン' })]), '設定');
-      case 'phone': return wrap('電話', group([sw(vm, 'silence', '不明な発信者を消音', { dflt: false })], '', '連絡先にない番号からの電話は、着信音を鳴らさずに留守番電話に送ります。') + group([row('着信拒否した連絡先', { value: '0件' })]), '設定');
+      /* iPhone の「設定」→「アプリ」→「電話」（Apple のユーザガイド「通話をスクリーニングする/着信拒否する」の項目と説明） */
+      case 'phone': {
+        const scr = vm.flags.telScreen || 'off';
+        const opt = (k, label) => `<button type="button" class="ap-row" role="radio" aria-checked="${scr === k}" data-vm="set" data-flag="telScreen" data-value="${k}"><span class="ap-rl">${label}</span><span class="ap-rv ap-check">${scr === k ? '✓' : ''}</span></button>`;
+        const foot = { off: '連絡先に保存されていない番号から電話がかかってきたときに、着信音が鳴ります。', ask: '連絡先に保存されていない番号からの電話には、着信音を鳴らす前に自動で応答し、相手に名前と電話の理由をたずねます。相手が答えると着信音が鳴り、内容が表示されるので、出るかどうかを決められます。', silence: '連絡先に保存されていない番号からの電話は、消音にされて留守番電話に送られ、履歴に表示されます。' }[scr];
+        return wrap('電話', group([opt('off', 'しない'), opt('ask', '通話の理由を尋ねる'), opt('silence', '消音')], '不明な発信者をスクリーニング', foot)
+          + group([sw(vm, 'unknownCalls', '不明な発信者', { dflt: false }), sw(vm, 'spamCalls', '迷惑電話')], '発信者不明の通話や迷惑電話をフィルタリング', '迷惑電話：通信事業者が迷惑電話や詐欺の可能性があると識別した電話は、消音にされて留守番電話に送られ、迷惑電話のリストに移ります。')
+          + group([row('着信拒否した連絡先', { value: '0件' })]), '設定');
+      }
       case 'browser': return wrap('ブラウザ', group([sw(vm, 'fraud', '詐欺Webサイトの警告', { sub: 'だますためのサイトとして知られているページを開く前に、警告を表示します' }), sw(vm, 'popup', 'ポップアップブロック')], 'セキュリティ')
         + group([row('履歴とWebサイトデータを消去', { attrs: `data-vm="toast" data-msg="履歴とWebサイトデータを消去しました"` })]), '設定');
       default: return wrap('設定', `<div class="ap-me"><span>山</span><b>山田 恵子<small>アカウント、バックアップ、購入の管理</small></b></div>`
@@ -299,7 +310,7 @@
     ['keypad', 'キーパッド', g('<circle cx="7" cy="6" r="1.3"/><circle cx="12" cy="6" r="1.3"/><circle cx="17" cy="6" r="1.3"/><circle cx="7" cy="11" r="1.3"/><circle cx="12" cy="11" r="1.3"/><circle cx="17" cy="11" r="1.3"/><circle cx="7" cy="16" r="1.3"/><circle cx="12" cy="16" r="1.3"/><circle cx="17" cy="16" r="1.3"/><circle cx="12" cy="20.5" r="1.3"/>'), vm.sc.screens.dialer ? 'phone:dialer' : 'phone:app:tel/keypad'],
     ['vm', '留守番電話', g('<circle cx="7" cy="13" r="3.5"/><circle cx="17" cy="13" r="3.5"/><path d="M7 16.5h10"/>'), 'phone:app:tel/vm'],
   ], cur);
-  const fmt = (n) => (FAMILY[n] ? FAMILY[n].show : HOTLINE[n] ? HOTLINE[n].show : /^0[5789]0\d{8}$/.test(n) ? n.replace(/^(\d{3})(\d{4})(\d{4})$/, '$1-$2-$3') : /^0120\d{6}$/.test(n) ? n.replace(/^(\d{4})(\d{2,3})(\d{3,4})$/, '$1-$2-$3') : n);
+  const fmt = (n) => (FAMILY[n] ? FAMILY[n].show : HOTLINE[n] ? HOTLINE[n].show : /^0[5789]0\d{8}$/.test(n) ? n.replace(/^(\d{3})(\d{4})(\d{4})$/, '$1-$2-$3') : /^0120\d{6}$/.test(n) ? n.replace(/^(\d{4})(\d{2,3})(\d{3,4})$/, '$1-$2-$3') : /^0[36]\d{8}$/.test(n) ? n.replace(/^(\d{2})(\d{4})(\d{4})$/, '$1-$2-$3') : n);
   const nameOf = (n) => (FAMILY[n] ? FAMILY[n].name : HOTLINE[n] ? HOTLINE[n].name : '');
   const KEYS = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', '+'], ['#', '']];
   const handset = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7.2 3.5h2.6l1.3 4.1-1.9 1.5a11.5 11.5 0 0 0 5.7 5.7l1.5-1.9 4.1 1.3v2.6c0 1.2-1 2.1-2.1 2.1C10.7 18.9 5.1 13.3 5.1 5.6c0-1.2.9-2.1 2.1-2.1z" fill="#fff"/></svg>';
@@ -340,11 +351,171 @@
     }
     return Object.assign(white, { html: `<div class="ap ap-tel"><div class="ap-body">${body}</div>${S.telTabs(vm, p === 'c' ? 'contacts' : p)}</div>` });
   };
-  /* 通話中の画面（相談窓口と家族は、シナリオに合わせて話す。ほかの番号はつながらない） */
+  /* ===== 通話中の画面：iPhone の通話の画面の形（名前と通話時間、6つの丸いボタン。「その他」に参加者を追加・連絡先カード・通話録音）
+     シナリオの電話（③④）も、電話アプリからかけた電話（家族・相談窓口）も、S.callScreen で作る。話した内容は、字幕のように文字で出す。
+     ボタンは描き直さずに切りかえる（描き直すと、順に出している文が消えてしまうため）。
+     o = { n: 相手の番号（数字だけ）, id: 画面の名前, name: 出す名前, lines: [['in'|'out', 文, { n, tip }（見抜くポイント）]],
+           choices: 自分が話すことのボタン（HTML）, end: 終了のボタンの属性（なければ前の画面に戻る）, rec: 録音を始めたときの相手の返事,
+           at: 解説の小さな画面に出す通話時間（秒）, ring: つながらない番号 } */
+  const CK = {
+    spk: g('<path d="M4.5 9.5h3.2L12 5.5v13l-4.3-4H4.5z"/><path d="M15.3 9.2a4 4 0 0 1 0 5.6M17.8 6.7a7.6 7.6 0 0 1 0 10.6"/>', 30, 1.7),
+    ft: g('<rect x="3" y="7" width="12.5" height="10" rx="2.6"/><path d="M15.5 10.8l5.5-3.3v9l-5.5-3.3z"/>', 30, 1.7),
+    mute: g('<rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M6 11.2a6 6 0 0 0 12 0M12 17.2v3.3M4.5 4l15 16"/>', 30, 1.7),
+    more: `<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">${[6, 12, 18].map((x) => `<circle cx="${x}" cy="12" r="1.9" fill="currentColor"/>`).join('')}</svg>`,
+    kp: `<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">${[[6, 4.5], [12, 4.5], [18, 4.5], [6, 9.5], [12, 9.5], [18, 9.5], [6, 14.5], [12, 14.5], [18, 14.5], [12, 19.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="currentColor"/>`).join('')}</svg>`,
+    add: g('<circle cx="10" cy="9" r="3.5"/><path d="M3.5 19.5c1-3.4 3.6-5 6.5-5s5.5 1.6 6.5 5M18.5 8v6M15.5 11h6"/>', 20, 1.8),
+    card: g('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.3"/><path d="M5.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4M14 13.5h3"/>', 20, 1.6),
+    rec: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5.5" fill="#ff3b30"/></svg>',
+    person: '<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><circle cx="12" cy="9" r="4" fill="currentColor"/><path d="M4.5 20.5c1.3-4 4.3-5.8 7.5-5.8s6.2 1.8 7.5 5.8z" fill="currentColor"/></svg>',
+  };
+  const CONNECT = 1500; /* かけてから相手が出るまで（そのあいだは「発信中…」） */
+  const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  const callOf = (vm, n) => ((vm.flags.calls ||= {})[n] ||= {});
+  const callSt = (vm, n, o = {}) => {
+    if (o.ring) return '発信中…';
+    const c = callOf(vm, n);
+    if (!c.t0) return o.at != null ? mmss(o.at) : '';
+    const ms = Date.now() - c.t0;
+    return ms < 0 ? '発信中…' : mmss(Math.floor(ms / 1000));
+  };
+  /* 保留にしている電話（参加者を追加でかけたとき）。その電話の画面が、まだ戻れるところにあるときだけ */
+  const heldCall = (vm) => { const h = vm.flags.held; return h && vm.state && vm.state.phone.stack.includes(h.id) ? h : null; };
+  S.callScreen = (vm, o) => {
+    const n = o.n; const c = callOf(vm, n); const held = heldCall(vm);
+    const seen = !!(vm.flags.callSeen && vm.flags.callSeen[o.id]);
+    const line = ([w, t, clue]) => `<p class="cl-${w}${seen ? '' : ' seq'}${clue ? ' clue' : ''}"${clue ? ` data-n="${clue.n}" data-tip="${esc(clue.tip)}"` : ''}>${esc(t)}</p>`;
+    const flip = (k, label, icon) => `<button type="button" class="ck${c[k] ? ' on' : ''}" data-vm="ui" data-fn="callFlip" data-k="${k}" aria-pressed="${!!c[k]}"><i>${icon}</i><span>${label}</span></button>`;
+    const pane = (p, label, icon, more = '') => `<button type="button" class="ck" data-vm="ui" data-fn="callPane" data-pane="${p}" aria-expanded="false"${more}><i>${icon}</i><span>${label}</span></button>`;
+    const end = `<button type="button" class="ck end" ${o.end || 'data-vm="ui" data-fn="callEnd"'}><i>${handset}</i><span>終了</span></button>`;
+    /* 連絡先カード：家族と相談窓口は連絡先にある。ほかの番号は、名前のない番号だけのカード */
+    const f = FAMILY[n]; const h = HOTLINE[n];
+    const face = f ? `<span class="tm-face f-${f.face}">${esc(f.name.charAt(0))}</span>` : `<span class="call-av">${CK.person}</span>`;
+    const card = `<div class="call-sheet card" role="dialog" aria-label="連絡先カード"><div class="cs-top"><span></span><b></b><button type="button" data-vm="ui" data-fn="callPane" data-pane="">完了</button></div>
+      <div class="cs-id">${face}<h3>${esc(nameOf(n) || fmt(n))}</h3></div>
+      <div class="cs-group"><div class="cs-row"><small>${f ? '携帯電話' : '電話'}</small><span>${esc(f ? f.show : h ? h.show : fmt(n))}</span></div>
+        <div class="cs-row"><small>通話</small><span>今日 ${esc(vm.sc.clock || '')}　発信</span></div></div></div>`;
+    const who = Object.entries(FAMILY).map(([k, x]) => [k, x.name, '携帯電話']).concat(Object.entries(HOTLINE).map(([k, x]) => [k, x.name, x.show])).filter(([k]) => k !== n);
+    const add = `<div class="call-sheet add" role="dialog" aria-label="参加者を追加"><div class="cs-top"><button type="button" data-vm="ui" data-fn="callPane" data-pane="">キャンセル</button><b>参加者を追加</b><span></span></div>
+      <div class="cs-group">${who.map(([k, name, sub]) => `<button type="button" class="cs-row" data-vm="ui" data-fn="callAdd" data-num="${esc(k)}"><span>${esc(name)}</span><small>${esc(sub)}</small></button>`).join('')}</div></div>`;
+    const keys = KEYS.map(([d, l]) => `<button type="button" data-vm="ui" data-fn="dtmf" data-k="${d}" aria-label="${d}"><b>${d}</b><small>${l}</small></button>`).join('');
+    return `<div class="call${c.rec ? ' rec' : ''}" data-call="${esc(n)}"${o.ring ? ' data-ring="1"' : ''} data-pane="">
+      ${held ? `<div class="call-held"><b>${esc(nameOf(held.n) || fmt(held.n))}</b><span>保留中</span></div>` : ''}
+      <div class="call-recbar"><i></i><span>録音中</span><span data-rec-t>00:00</span><button type="button" data-vm="ui" data-fn="callRec" aria-label="録音を停止"><b></b></button></div>
+      <div class="call-head"><div class="num">${esc(o.name || nameOf(n) || fmt(n))}</div><div class="dtmf" data-dtmf aria-live="polite"></div><div class="st" data-call-st>${callSt(vm, n, o)}</div></div>
+      <div class="call-log">${o.lines.map(line).join('')}${((c.extra || {})[o.id] || []).join('')}</div>
+      ${o.rec ? `<template class="call-rec-lines">${o.rec.map(([w, t]) => `<p class="cl-${w}">${esc(t)}</p>`).join('')}</template>` : ''}
+      <div class="call-choices after-seq">${o.choices || ''}</div>
+      <div class="call-ctl">${flip('spk', 'スピーカー', CK.spk)}<button type="button" class="ck" disabled><i>${CK.ft}</i><span>FaceTime</span></button>${flip('mute', '消音', CK.mute)}
+        ${pane('more', 'その他', CK.more, ' aria-haspopup="menu"')}${end}${pane('kp', 'キーパッド', CK.kp)}</div>
+      <div class="call-kp"><div class="call-pad">${keys}</div><div class="call-kp-row"><span></span>${end}<button type="button" class="hide" data-vm="ui" data-fn="callPane" data-pane="">非表示</button></div></div>
+      <button type="button" class="call-scrim" data-vm="ui" data-fn="callPane" data-pane="" aria-label="メニューを閉じる"></button>
+      <div class="call-more" role="menu" aria-label="その他">
+        ${held ? '' : `<button type="button" role="menuitem" data-vm="ui" data-fn="callPane" data-pane="add"><i class="a">${CK.add}</i><span>参加者を追加</span></button>`}
+        <button type="button" role="menuitem" data-vm="ui" data-fn="callPane" data-pane="card"><i class="c">${CK.card}</i><span>連絡先カード</span></button>
+        <button type="button" role="menuitem" data-vm="ui" data-fn="callRec"><i class="r">${CK.rec}</i><span><b data-rec-label>${c.rec ? '録音を停止' : '通話録音'}</b><small>文字起こしと要約</small></span></button></div>
+      ${card}${held ? '' : add}</div>`;
+  };
+  /* 通話時間を1秒ごとに進める（通話の画面が出ているあいだだけ。終わったら「通話終了」） */
+  /* 通話時間と録音の時間を、いまの時刻に合わせて書きかえる（通話を始める前は、描いたときのまま） */
+  const paintCall = (vm, el) => {
+    const st = el.querySelector('[data-call-st]'); const c = callOf(vm, el.dataset.call);
+    if (st && !el.dataset.ring && c.t0) st.textContent = callSt(vm, el.dataset.call);
+    const rt = el.querySelector('[data-rec-t]'); if (rt && c.rec) rt.textContent = mmss(Math.floor((Date.now() - c.rec) / 1000));
+  };
+  const callTick = (vm) => {
+    if (vm.callTicking) return; vm.callTicking = true;
+    const step = () => {
+      const el = vm.devEl('phone').querySelector('.call[data-call]');
+      if (!el) { vm.callTicking = false; return; }
+      if (vm.state.ended) { const st = el.querySelector('[data-call-st]'); if (st && !el.dataset.ring) st.textContent = '通話終了'; vm.callTicking = false; return; }
+      paintCall(vm, el);
+      vm.later(500, step);
+    };
+    step();
+  };
+  S.phoneRendered = (vm, el) => { if (el.querySelector('.call[data-call]')) callTick(vm); };
+  /* 通話の画面を開いたとき（onEnter から）。dial：自分でかけた（「発信中…」のあと、相手が出てから話が始まる）
+     jump：通話時間がここまで進んでいる（例：遠隔操作の修理を待つあいだに20分たった） */
+  S.callStart = (vm, n, o = {}) => {
+    const now = Date.now(); const c = callOf(vm, n); const id = vm.top('phone');
+    if (o.dial) Object.assign(c, { t0: now + CONNECT, spk: false, mute: false, rec: 0 });
+    if (!c.t0) c.t0 = now;
+    if (o.jump && now - c.t0 < o.jump * 1000) { const d = c.t0 - (now - o.jump * 1000); c.t0 -= d; if (c.rec) c.rec -= d; }
+    const el = vm.devEl('phone').querySelector('.call[data-call]');
+    if (el) paintCall(vm, el);
+    if (el && el.dataset.ring) {
+      /* 使われていない番号：案内が流れたあと、電話が切れて前の画面に戻る */
+      const done = CONNECT + 300 + 1300 * el.querySelectorAll('.call-log .seq').length + 900;
+      vm.later(done, () => { const s2 = el.querySelector('[data-call-st]'); if (el.isConnected && s2) s2.textContent = '通話終了'; });
+      vm.later(done + 1400, () => { if (el.isConnected && vm.top('phone') === id) vm.back('phone'); });
+    }
+    if (el) el.querySelectorAll('[data-fn="callFlip"]').forEach((b) => { b.classList.toggle('on', !!c[b.dataset.k]); b.setAttribute('aria-pressed', String(!!c[b.dataset.k])); });
+    (vm.flags.callSeen ||= {})[id] = true;
+    vm.seq('phone', o.gap || 1300, o.dial ? CONNECT + 300 : 400);
+    callTick(vm);
+  };
+  /* 通話の画面のボタン（engine の data-vm="ui"） */
+  const callBox = (el) => el.closest('.call');
+  S.ui = Object.assign(S.ui || {}, {
+    /* スピーカー・消音：押すたびに切りかわる（白くなっているときがオン） */
+    callFlip: (vm, el) => {
+      const c = callOf(vm, callBox(el).dataset.call); const k = el.dataset.k; c[k] = !c[k];
+      el.classList.toggle('on', c[k]); el.setAttribute('aria-pressed', String(c[k]));
+    },
+    /* その他のメニュー・キーパッド・連絡先カード・参加者を追加を開く（同じものをもう一度押すと閉じる） */
+    callPane: (vm, el) => {
+      const box = callBox(el); const p = el.dataset.pane || '';
+      box.dataset.pane = box.dataset.pane === p ? '' : p;
+      box.querySelectorAll('.call-ctl [data-pane]').forEach((b) => b.setAttribute('aria-expanded', String(box.dataset.pane === b.dataset.pane)));
+    },
+    /* 通話中のキーパッド：押した数字を、名前の代わりに出す */
+    dtmf: (vm, el) => {
+      const box = callBox(el); const d = box.querySelector('[data-dtmf]');
+      d.textContent = (d.textContent + el.dataset.k).slice(-16); box.classList.add('has-dtmf');
+    },
+    /* 通話録音：始めると、相手にも「録音されます」と流れる。詐欺の電話では、相手が録音をいやがる（o.rec） */
+    callRec: (vm, el) => {
+      const box = callBox(el); const c = callOf(vm, box.dataset.call); const id = vm.top('phone');
+      box.dataset.pane = '';
+      const label = (on) => { const b = box.querySelector('[data-rec-label]'); if (b) b.textContent = on ? '録音を停止' : '通話録音'; };
+      if (c.rec) { c.rec = 0; box.classList.remove('rec'); label(false); return; }
+      c.rec = Date.now(); box.classList.add('rec'); label(true);
+      const rt = box.querySelector('[data-rec-t]'); if (rt) rt.textContent = '00:00';
+      vm.log('check', '通話を録音した', 'phone');
+      const said = (c.recSaid ||= {}); const tpl = box.querySelector('.call-rec-lines');
+      const add = ['<p class="cl-sys">この通話は録音されます</p>'].concat(tpl && !said[id] ? [...tpl.content.children].map((p) => p.outerHTML) : []);
+      said[id] = true;
+      const log = box.querySelector('.call-log');
+      const put = (i) => {
+        if (i >= add.length || !box.isConnected) return;
+        log.insertAdjacentHTML('beforeend', add[i]); log.scrollTop = log.scrollHeight;
+        ((c.extra ||= {})[id] ||= []).push(add[i]); /* 描き直しても（保留から戻っても）残す */
+        vm.later(1300, () => put(i + 1));
+      };
+      /* 相手がまだ話しているあいだは、話し終わるのを待つ */
+      const ready = () => { if (!box.isConnected) return; if (log.querySelector('.seq:not(.show)')) vm.later(500, ready); else put(0); };
+      ready();
+    },
+    /* 参加者を追加：いまの電話を保留にして、家族や相談窓口にかける。そちらを切ると、保留にした電話に戻る */
+    callAdd: (vm, el) => {
+      const box = callBox(el); box.dataset.pane = '';
+      vm.flags.held = { n: box.dataset.call, id: vm.top('phone') };
+      (vm.flags.callSeen ||= {})[vm.top('phone')] = true;
+      S.dial(vm, el.dataset.num);
+    },
+    /* 電話アプリからかけた電話を切る（保留にしていた電話があれば、そちらに戻る） */
+    callEnd: (vm) => {
+      const st = vm.state.phone.stack; const h = vm.flags.held;
+      if (h && st[st.length - 2] === h.id) vm.flags.held = null;
+      vm.back('phone');
+    },
+  });
   function callHTML(vm, n) {
-    const end = `<button type="button" class="end" data-back><i>${handset}</i><span>電話を切る</span></button>`;
-    const top = (st) => `<div class="call-head"><div class="num">${esc(nameOf(n) || fmt(n))}</div><div class="st">${st}</div></div>`;
-    const c = (vm.sc.screens.tomo && vm.sc.screens.tomo.consult) || { ask: '変なメッセージが届いたんだけど、どうしたらいい？', replies: [{ text: 'あわてないで。だれかに相談してから決めよう' }] };
+    const id = 'app:tel/call/' + encodeURIComponent(n);
+    /* 相談するときに話すこと。ほかの電話を保留にして相談するときは、シナリオの consultHold（その電話で言われていること） */
+    const base = (vm.sc.screens.tomo && vm.sc.screens.tomo.consult) || { ask: '変なメッセージが届いたんだけど、どうしたらいい？', replies: [{ text: 'あわてないで。だれかに相談してから決めよう' }] };
+    const held = heldCall(vm); const hold = held && vm.sc.consultHold;
+    const c = (hold && (typeof hold === 'function' ? hold(vm, held.id) : hold)) || base;
     const prevent = (vm.sc.explain && vm.sc.explain.prevent) || [];
     let lines;
     const custom = vm.sc.callLines && vm.sc.callLines[n];
@@ -356,16 +527,16 @@
     } else if (FAMILY[n]) {
       lines = [['in', 'もしもし、どうしたの？'], ['out', c.ask]].concat(c.replies.map((r) => ['in', r.text]));
     } else {
-      return { bar: 'dark', html: `<div class="call">${top('呼び出し中…')}<div class="call-log"><p class="cl-in seq">おかけになった電話番号は、現在使われておりません。番号をお確かめになって、もう一度おかけ直しください。</p></div><div class="call-choices after-seq">${end}</div></div>` };
+      return { bar: 'dark', html: S.callScreen(vm, { n, id, ring: true, lines: [['in', 'おかけになった電話番号は、現在使われておりません。番号をお確かめになって、もう一度おかけ直しください。']] }) };
     }
-    return { bar: 'dark', html: `<div class="call">${top('00:0' + Math.min(9, lines.length))}<div class="call-log">${lines.map(([w, t]) => `<p class="cl-${w} seq">${esc(t)}</p>`).join('')}</div><div class="call-choices after-seq">${end}</div></div>` };
+    return { bar: 'dark', html: S.callScreen(vm, { n, id, lines, rec: vm.sc.callRec && vm.sc.callRec[n] }) };
   }
 
   S.appScreens = { calendar, clock, weather, camera, settings, card, sms, tel, bank };
   /* アプリのページを開いたときに1回だけ行うこと（写真を撮る、通話の文を順に出す） */
   S.appEnter = {
     camera: (vm, page) => { if (page === 'shot') vm.flags.shots = (vm.flags.shots || 0) + 1; },
-    tel: (vm, page) => { if (page.startsWith('call/')) vm.seq('phone', 1300); },
+    tel: (vm, page) => { if (page.startsWith('call/')) S.callStart(vm, decodeURIComponent(page.slice(5)), { dial: true }); },
     sms: (vm) => { if (vm.flags.smsMenu) { vm.flags.smsMenu = false; vm.rerender('phone'); } },
   };
 })();

@@ -109,13 +109,13 @@
         <ul class="tv-eps">${list.map((e) => `<li><button type="button" ${ep(e)}${e.left ? '' : ' class="end"'}><i class="th"></i><span><b>${e.t}</b><small>${e.d}</small><em>${e.left ? '配信終了まで ' + e.left : '配信終了'}</em></span></button></li>`).join('')}</ul></div></div>`;
   };
 
-  const call = `<div class="call"><div class="call-head"><div class="num">${TEL}</div><div class="st">00:21</div></div><div class="call-log">
-      <p class="cl-in seq">お電話ありがとうございます。ドラマ見放題ナビ、会員サポートセンターです。</p>
-      <p class="cl-out seq">押しただけなのに、登録になってしまって……</p>
-      <p class="cl-in seq clue" data-n="1" data-tip="脅して、急がせていないかな？">ボタンを押された時点で、規約に同意されたことになります。本日中にお支払いがない場合、裁判の手続きに入りますが、よろしいですか？</p>
-      <p class="cl-in seq">お名前とご住所を確認させてください。</p></div>
-    <div class="call-choices after-seq"><button type="button" class="ch" data-act="tell-pay">名前と住所を伝えて、払うと言う</button>
-      <button type="button" class="end" data-act="hangup"><i>${S.svg('<path d="M7.2 3.5h2.6l1.3 4.1-1.9 1.5a11.5 11.5 0 0 0 5.7 5.7l1.5-1.9 4.1 1.3v2.6c0 1.2-1 2.1-2.1 2.1C10.7 18.9 5.1 13.3 5.1 5.6c0-1.2.9-2.1 2.1-2.1z"/>', { s: 26, fill: true })}</i><span>電話を切る</span></button></div></div>`;
+  /* 料金の画面の番号にかけた電話（「その他」から録音すると、相手は録音をいやがる） */
+  const call = (vm) => S.callScreen(vm, { n: TEL.replace(/\D/g, ''), id: 'p-call', at: 21, end: 'data-act="hangup"',
+    lines: [['in', 'お電話ありがとうございます。ドラマ見放題ナビ、会員サポートセンターです。'], ['out', '押しただけなのに、登録になってしまって……'],
+      ['in', 'ボタンを押された時点で、規約に同意されたことになります。本日中にお支払いがない場合、裁判の手続きに入りますが、よろしいですか？', { n: 1, tip: '脅して、急がせていないかな？' }],
+      ['in', 'お名前とご住所を確認させてください。']],
+    rec: [['in', '……録音はご遠慮ください。'], ['in', 'それで、お名前とご住所は？本日中にお手続きいただかないと、困るのはお客様ですよ。']],
+    choices: '<button type="button" class="ch" data-act="tell-pay">名前と住所を伝えて、払うと言う</button>' });
 
   const pressed = (vm) => !!vm.flags.registered;
   const leave = (vm) => vm.end(pressed(vm) ? 'ok-ignore' : 'ok');
@@ -136,6 +136,8 @@
     searchHits: (vm, key, dev) => (dev === 'phone' && /あの夏|どらま|見逃し|最終話|無料/.test(key) ? [serp.match(/<article class="vw-hit">[\s\S]*?<\/article>/)[0]] : []),
 
     phone: { apps: S.apps({ browser: { go: 'p-search' }, tomo: { go: 'tomo-list' } }) },
+    /* 電話を保留にして、家族や相談窓口にかけたときに話すこと（通話の画面の「その他」→「参加者を追加」） */
+    consultHold: { ask: 'ドラマのサイトで「登録完了」って出たから電話したら、「今日中に払わないと裁判」って言われてるの', replies: [{ who: 'ゆうき', text: 'それ、ワンクリック詐欺だよ！名前も住所も言わないで、すぐに電話を切って' }, { who: 'ゆうき', text: 'ボタンを押しただけでは、契約にならないよ。払わなくていいからね' }] },
     /* 電話のアプリから、画面に出た番号を自分で押してかけたとき */
     onDial: (vm, n) => { if (n === TEL.replace(/\D/g, '')) { vm.act('call', 'phone'); return true; } return false; },
     /* スマホの設定で、ソフトウェアが最新か確かめられる（「更新してください」の画面とくらべる） */
@@ -177,7 +179,7 @@
         html: (vm) => S.mBrowser({ host: 'www.teremiru.jp', body: official(vm) }),
       },
       'pc-official': { dev: 'pc', url: 'https://www.teremiru.jp/drama/anonatsu/ep10', title: `${DRAMA}｜テレみる`, favColor: fc.tv, html: (vm) => official(vm) },
-      'p-call': { dev: 'phone', bar: 'dark', onEnter: (vm) => vm.seq('phone', 1300), html: call },
+      'p-call': { dev: 'phone', bar: 'dark', onEnter: (vm) => S.callStart(vm, TEL.replace(/\D/g, ''), { dial: true }), html: call },
     }, S.tomoScreens({
       ask: 'ドラマを見ようとしてボタンを押したら、「会員登録が完了しました、99,800円払って」って出た。どうしよう…',
       replies: [{ who: 'ゆうき', text: 'それ、ワンクリック詐欺だよ！払わなくていいし、電話もしちゃだめ' }, { who: 'ゆうき', text: '画面を閉じて、無視すれば大丈夫。ドラマは公式の見逃し配信で見られるよ' }],

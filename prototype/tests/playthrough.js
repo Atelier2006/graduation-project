@@ -69,7 +69,7 @@ async function finish(p, expect) {
   await start(p, 'support-scam'); await act(p, 'tap-ad'); await wait(p, 300);
   await p.screenshot({ path: `${OUT}/p3-warning.png` });
   await p.click('.vm-phone [data-vm="unlock"]'); await p.click('.vm-phone [data-app="tel"]'); for (const d of '05038526417') await act(p, 'key-' + d); await p.screenshot({ path: `${OUT}/p3-dialer.png` }); await act(p, 'call');
-  await wait(p, 6200); await p.screenshot({ path: `${OUT}/p3-call1.png` });
+  await wait(p, 7600); await p.screenshot({ path: `${OUT}/p3-call1.png` });
   await act(p, 'obey'); await wait(p, 300); await p.screenshot({ path: `${OUT}/p3-remote.png` });
   await act(p, 'allow'); await wait(p, 2200); await wait(p, 4600);
   await p.screenshot({ path: `${OUT}/p3-call2.png` });
@@ -171,6 +171,26 @@ async function finish(p, expect) {
   await act(p, 'delete'); console.log('①C', await finish(p, '見抜けた'));
   const log1c = await p.$$eval('.actlog li', (l) => l.map((x) => x.textContent));
   if (!log1c.some((x) => x.includes('家族に相談した'))) errors.push('①C の記録に「家族に相談した」がない');
+  // ③D 通話の画面：「その他」から録音すると相手がいやがる。「参加者を追加」で家族に相談してから戻り、電話を切る
+  await start(p, 'support-scam'); await act(p, 'tap-ad'); await wait(p, 300);
+  await p.click('.vm-phone [data-vm="unlock"]'); await p.click('.vm-phone [data-app="tel"]'); for (const d of '05038526417') await act(p, 'key-' + d); await act(p, 'call');
+  if ((await p.textContent('.vm-phone [data-call-st]')).trim() !== '発信中…') errors.push('③D かけた直後が「発信中…」でない');
+  await wait(p, 6800);
+  if (!/^\d\d:\d\d$/.test((await p.textContent('.vm-phone [data-call-st]')).trim())) errors.push('③D 通話時間が出ていない');
+  await p.click('.vm-phone .call-ctl [data-k="spk"]');
+  if ((await p.$$('.vm-phone .call-log .seq:not(.show)')).length) errors.push('③D スピーカーを押したら、話した文が消えた');
+  await p.click('.vm-phone .call-ctl [data-pane="more"]'); await p.click('.vm-phone .call-more [data-fn="callRec"]'); await wait(p, 3200);
+  if (!(await p.isVisible('.vm-phone .call-recbar'))) errors.push('③D 録音中の帯が出ない');
+  if (!(await p.textContent('.vm-phone .call-log')).includes('録音はご遠慮')) errors.push('③D 録音しても相手が反応しない');
+  await p.click('.vm-phone .call-ctl [data-pane="more"]'); await p.click('.vm-phone .call-more [data-pane="add"]');
+  await p.click('.vm-phone .call-sheet.add [data-num="08029476630"]'); await wait(p, 9000);
+  if (!(await p.isVisible('.vm-phone .call-held'))) errors.push('③D 保留中の電話が出ない');
+  if (!(await p.textContent('.vm-phone .call-log')).includes('サポート詐欺')) errors.push('③D 家族が詐欺だと言わない');
+  await p.click('.vm-phone .call-ctl .end'); await wait(p, 300);
+  if (!(await p.textContent('.vm-phone .call-log')).includes('録音はご遠慮')) errors.push('③D 保留から戻ったら、録音のあとの文が消えた');
+  await act(p, 'hangup'); console.log('③D', await finish(p, '見抜けた'));
+  const log3d = await p.$$eval('.actlog li', (l) => l.map((x) => x.textContent));
+  for (const k of ['通話を録音した', '家族に相談した']) if (!log3d.some((x) => x.includes(k))) errors.push(`③D の記録に「${k}」がない`);
   await p.evaluate(() => { window.SagiSim.timeScale = 1; });
   await p.goto(PAGE + '#/mode'); await wait(p, 200); await p.screenshot({ path: `${OUT}/mode.png`, fullPage: true });
 

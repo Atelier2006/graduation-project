@@ -120,17 +120,32 @@
 .mb-tool { flex: none; display: flex; justify-content: space-between; padding: 4px 22px 2px; background: rgba(249,249,249,.96); color: #007aff; }
 .mb-tool .dim { color: #c7c7cc; }
 
-/* 通話（話した内容を、字幕のように文字で出す） */
-.call { flex: 1; min-height: 0; display: flex; flex-direction: column; background: linear-gradient(180deg, #3a3f47 0%, #1c1c1e 55%, #111 100%); color: #fff; font-family: var(--ios); }
-.call-head { text-align: center; padding: 8px 0 12px; }
-.call-head .num { font: 400 30px/1.2 var(--ios); letter-spacing: .5px; }
-.call-head .st { font: 400 16px var(--ios); color: rgba(255,255,255,.65); margin-top: 4px; }
+/* 通話（iPhone の通話の画面：名前と通話時間、話した内容を字幕のように文字で出し、下に6つの丸いボタン） */
+.call { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: linear-gradient(180deg, #4a4f58 0%, #2a2c31 45%, #141416 100%); color: #fff; font-family: var(--ios); }
+.call-head { text-align: center; padding: 8px 16px 10px; }
+.call-head .num { font: 400 30px/1.2 var(--ios); letter-spacing: .3px; overflow-wrap: anywhere; }
+.call-head .st { font: 400 16px var(--ios); color: rgba(255,255,255,.68); margin-top: 4px; min-height: 20px; font-variant-numeric: tabular-nums; }
+.call-head .dtmf { display: none; font: 400 30px/1.2 var(--ios); letter-spacing: 2px; }
+.call.has-dtmf[data-pane="kp"] .call-head .num { display: none; }
+.call.has-dtmf[data-pane="kp"] .call-head .dtmf { display: block; }
+/* 保留にしている電話（参加者を追加でかけているあいだ）・録音中の帯 */
+.call-held { margin: 4px 14px 0; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.12); display: flex; justify-content: space-between; gap: 8px; font: 400 13px var(--ios); }
+.call-held span { color: rgba(255,255,255,.65); flex: none; }
+.call-recbar { display: none; align-self: center; align-items: center; gap: 8px; margin-top: 4px; padding: 3px 4px 3px 12px; border-radius: 16px; background: rgba(255,255,255,.14); font: 500 13px var(--ios); font-variant-numeric: tabular-nums; }
+.call.rec .call-recbar { display: inline-flex; }
+.call-recbar i { width: 8px; height: 8px; border-radius: 50%; background: #ff3b30; animation: rec-blink 1.4s infinite; }
+.call-recbar button { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; }
+.call-recbar button b { width: 9px; height: 9px; border-radius: 2px; background: #ff3b30; }
+@keyframes rec-blink { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .call-recbar i { animation: none; } }
 .call-log { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding: 0 14px 4px; display: flex; flex-direction: column; gap: 8px; }
 .call-log::-webkit-scrollbar { display: none; }
 .cl-in, .cl-out { max-width: 86%; padding: 9px 12px; border-radius: 16px; font: 400 15px/1.45 var(--ios); overflow-wrap: anywhere; }
 .cl-in { align-self: flex-start; background: rgba(255,255,255,.14); }
 .cl-out { align-self: flex-end; background: rgba(52,199,89,.85); }
-.call-choices { flex: none; padding: 10px 14px 4px; display: grid; gap: 8px; }
+.cl-sys { align-self: center; padding: 2px 10px; font: 400 12.5px var(--ios); color: rgba(255,255,255,.62); }
+.call-choices { flex: none; padding: 8px 14px 2px; display: grid; gap: 8px; }
+.call-choices:empty { display: none; }
 /* 相手と自由に話す欄（Django 版で AI が使えるときだけ出る）：メッセージアプリの入力欄の形 */
 .call-talk { flex: none; padding: 10px 14px 0; border-top: 1px solid rgba(255,255,255,.1); margin-top: 6px; }
 .ct-row { display: flex; gap: 8px; align-items: center; }
@@ -151,10 +166,57 @@
 @keyframes talk-dot { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .cl-in.typing i { animation: none; opacity: .7; } }
 .call-choices .ch { display: block; width: 100%; text-align: center; background: rgba(255,255,255,.16); color: #fff; border-radius: 14px; padding: 12px 10px; font: 600 15px var(--ios); }
-.call-choices .end { display: flex; align-items: center; justify-content: center; gap: 10px; background: none; padding: 4px 0 0; }
-.call-choices .end i { width: 58px; height: 58px; border-radius: 50%; background: #ff3b30; display: flex; align-items: center; justify-content: center; }
-.call-choices .end i svg { transform: rotate(135deg); }
-.call-choices .end span { font: 500 14px var(--ios); }
+/* 6つの丸いボタン（上：スピーカー・FaceTime・消音、下：その他・終了・キーパッド）。オンのときは白くなる */
+.call-ctl { flex: none; display: grid; grid-template-columns: repeat(3, 72px); justify-content: center; column-gap: 26px; row-gap: 10px; padding: 12px 0 16px; }
+.ck { display: flex; flex-direction: column; align-items: center; gap: 5px; color: #fff; }
+.ck i { width: 68px; height: 68px; border-radius: 50%; background: rgba(255,255,255,.17); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.28); display: flex; align-items: center; justify-content: center; transition: background .15s, color .15s; }
+.ck span { font: 500 12px var(--ios); white-space: nowrap; }
+.ck.on i { background: #fff; color: #1c1c1e; }
+.ck:disabled { opacity: .38; cursor: default; }
+.ck.end i { background: #ff3b30; box-shadow: none; }
+.ck.end i svg { transform: rotate(135deg); }
+.ck:active:not(:disabled) i { filter: brightness(1.3); }
+.ck:focus-visible { outline: none; } .ck:focus-visible i { outline: 2px solid #fff; outline-offset: 3px; }
+/* 通話中のキーパッド（押した数字は、名前の代わりに出る） */
+.call-kp { display: none; flex: 1; flex-direction: column; justify-content: flex-end; padding-bottom: 16px; }
+.call[data-pane="kp"] .call-kp { display: flex; }
+.call[data-pane="kp"] .call-log, .call[data-pane="kp"] .call-choices, .call[data-pane="kp"] .call-ctl, .call[data-pane="kp"] .call-talk { display: none; }
+.call-pad { display: grid; grid-template-columns: repeat(3, 72px); justify-content: center; column-gap: 26px; row-gap: 14px; }
+.call-pad button { width: 72px; height: 72px; border-radius: 50%; background: rgba(255,255,255,.17); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.call-pad b { font: 400 30px/1 var(--ios); }
+.call-pad small { font: 600 9px var(--ios); letter-spacing: 1.5px; margin-top: 1px; color: rgba(255,255,255,.8); min-height: 11px; }
+.call-pad button:active { background: rgba(255,255,255,.4); }
+.call-kp-row { display: grid; grid-template-columns: repeat(3, 72px); justify-content: center; column-gap: 26px; margin-top: 14px; align-items: start; }
+.call-kp-row .hide { color: #fff; font: 400 16px var(--ios); height: 68px; }
+/* 「その他」のメニュー（左下のボタンの上に出る） */
+.call-scrim { display: none; position: absolute; inset: 0; z-index: 4; background: rgba(0,0,0,.28); }
+.call[data-pane="more"] .call-scrim, .call[data-pane="card"] .call-scrim, .call[data-pane="add"] .call-scrim { display: block; }
+.call-more { display: none; position: absolute; left: 14px; bottom: 112px; z-index: 5; width: 252px; padding: 6px; border-radius: 22px; background: rgba(52,52,56,.94); box-shadow: 0 12px 32px rgba(0,0,0,.45); }
+.call[data-pane="more"] .call-more { display: block; }
+.call-more button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border-radius: 15px; color: #fff; text-align: left; font: 500 15px var(--ios); }
+.call-more button:active { background: rgba(255,255,255,.1); }
+.call-more i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; }
+.call-more i.a { background: #30b0c7; } .call-more i.c { background: #0a84ff; } .call-more i.r { background: #f2f2f7; color: #8e8e93; }
+.call-more span { display: flex; flex-direction: column; }
+.call-more small { font: 400 12px var(--ios); color: rgba(255,255,255,.6); margin-top: 1px; }
+/* 連絡先カード・参加者を追加（下から出るシート） */
+.call-sheet { display: none; position: absolute; left: 0; right: 0; top: 64px; bottom: 0; z-index: 6; padding: 8px 16px 20px; border-radius: 22px 22px 0 0; background: #1c1c1e; overflow: auto; }
+.call[data-pane="card"] .call-sheet.card, .call[data-pane="add"] .call-sheet.add { display: block; }
+.cs-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 40px; margin-bottom: 6px; }
+.cs-top b { font: 600 16px var(--ios); }
+.cs-top button { justify-self: start; color: #0a84ff; font: 400 16px var(--ios); padding: 6px 0; }
+.cs-top button:last-child { justify-self: end; }
+.cs-id { text-align: center; padding: 6px 0 16px; }
+.cs-id .tm-face, .cs-id .call-av { width: 84px; height: 84px; margin: 0 auto 10px; border-radius: 50%; font-size: 36px; display: flex; align-items: center; justify-content: center; }
+.call-av { background: linear-gradient(#a7abb4, #858991); color: #fff; }
+.cs-id h3 { font: 600 24px var(--ios); color: #fff; overflow-wrap: anywhere; }
+.call-more b { font-weight: 500; }
+.cs-group { border-radius: 12px; overflow: hidden; background: #2c2c2e; }
+.cs-row { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 10px 14px; border-bottom: .5px solid rgba(255,255,255,.12); color: #fff; text-align: left; font: 400 16px var(--ios); }
+.cs-row:last-child { border-bottom: 0; }
+.cs-row small { font: 400 13px var(--ios); color: rgba(255,255,255,.6); }
+.card .cs-row:first-child span { color: #0a84ff; }
+button.cs-row:active { background: rgba(255,255,255,.08); }
 
 /* 電話のキーパッド */
 .dial { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px 0 0; background: #fff; font-family: var(--ios); }
@@ -352,6 +414,7 @@ button.ap-row:active { background: #e5e5ea; }
 .ap-menu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 14px; text-align: left; font: 400 15px var(--ios); color: #000; border-bottom: .5px solid #e5e5ea; }
 .ap-menu button > span { flex: 1; display: flex; justify-content: space-between; } .ap-menu button small { color: #8e8e93; font-size: 14px; }
 .ap-menu button[aria-checked="false"]::before { content: ''; width: 9px; }
+.ap-check { color: #007aff; font-weight: 600; }
 .ap-menu button.sep { border-top: 6px solid #ececf0; border-bottom: 0; padding-left: 31px; }
 .ap-filter-note { display: flex; align-items: center; gap: 10px; width: calc(100% - 32px); margin: 0 16px 6px; padding: 10px 12px; border-radius: 12px; background: #f2f2f7; text-align: left; color: #007aff; }
 .ap-filter-note span { flex: 1; font: 600 14.5px var(--ios); color: #000; display: flex; flex-direction: column; } .ap-filter-note small { font: 400 12.5px var(--ios); color: #8e8e93; }

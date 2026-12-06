@@ -12,8 +12,8 @@
 
   const shield = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" fill="#2aa84a"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const handset = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7.2 3.5h2.6l1.3 4.1-1.9 1.5a11.5 11.5 0 0 0 5.7 5.7l1.5-1.9 4.1 1.3v2.6c0 1.2-1 2.1-2.1 2.1C10.7 18.9 5.1 13.3 5.1 5.6c0-1.2.9-2.1 2.1-2.1z" fill="#fff"/></svg>';
-  const callTop = (t) => `<div class="call-head"><div class="num">${TEL}</div><div class="st">${t}</div></div>`;
-  const endBtn = (act, label) => `<button type="button" class="end" data-act="${act}"><i>${handset}</i><span>${label}</span></button>`;
+  /* 通話を録音すると、相手は録音をいやがる（「犯人は声を録音されることを嫌がる」：おおた区報 2022年4月21日号「自動通話録音機で特殊詐欺被害を防ごう」） */
+  const REC_PUSH = [['in', '……あの、録音はご遠慮いただけますか。お客様の個人情報をお守りするためです。'], ['in', 'お急ぎください。このままでは、データがすべて消えてしまいます。']];
   const keys = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', '+'], ['#', '']];
   /* 遠隔操作ソフトの配布ページ（世界的な遠隔操作ソフトの日本語サイト）：小さなリンクの帯、ロゴとプルダウンのメニュー、紺の帯、青いボタン */
   const rmLogo = `<span class="mk"><i>${S.svg('<path d="M4 12h16M14 7l5 5-5 5M10 7L5 12l5 5"/>', { s: 14, w: 2.4 })}</i>リモッテ</span>`;
@@ -107,6 +107,10 @@
     first: 'pc', clock: '14:20', date: '11月18日 水曜日',
 
     phone: { apps: S.apps({ tel: { go: 'dialer' }, browser: { go: 'm-search-home' }, tomo: { go: 'tomo-list' } }) },
+    /* 電話を保留にして、家族や相談窓口にかけたときに話すこと（通話の画面の「その他」→「参加者を追加」） */
+    consultHold: (vm, id) => (id === 'call2'
+      ? { ask: 'パソコンを遠隔で直してもらったら、「5万円分の電子マネーを買って、番号を読み上げて」って言われてるの', replies: [{ who: 'ゆうき', text: 'それ、詐欺だよ！電子マネーは買わないで、すぐに電話を切って' }, { who: 'ゆうき', text: 'パソコンはインターネットから外して、入れられたアプリを消そう。あとでいっしょに見るね' }] }
+      : { ask: 'パソコンの警告に出ていた番号に電話したら、「遠隔で修理するから、アプリを入れて」って言われてるの', replies: [{ who: 'ゆうき', text: 'それ、サポート詐欺だよ！アプリは入れないで、すぐに電話を切って' }, { who: 'ゆうき', text: 'パソコンは、Escキーを長押しして、ブラウザを閉じれば大丈夫だよ' }] }),
     pc: {
       start: 'recipe',
       bookmarks: [{ label: 'サガシモ', color: '#4285f4', ch: 'サ' }, { label: 'ことこと献立帖', go: 'recipe', color: '#110000', ch: 'こ' }, { label: 'ヒツジネット銀行', color: '#1b6fa3', ch: 'ヒ' }],
@@ -197,30 +201,32 @@
       },
       call1: {
         dev: 'phone', bar: 'dark', talk: true, /* Django 版で AI が使えるときは、相手と自由に話す欄が出る（sim/ai.py） */
-        onEnter: (vm) => vm.seq('phone', 1300),
-        html: `<div class="call">${callTop('00:12')}<div class="call-log">
-            <p class="cl-in seq">はい、ミハリ番サポートセンターです。</p>
-            <p class="cl-out seq">パソコンにウイルスの警告が出て……</p>
-            <p class="cl-in seq">それは大変危険な状態です。今すぐ専門の技術者が、遠隔で修理します。</p>
-            <p class="cl-in seq clue" data-n="1" data-tip="知らない人に、パソコンを操作させてもいいかな？">パソコンで「rimotte.com」を開いて、アプリを入れてください。</p></div>
-          <div class="call-choices after-seq"><button type="button" class="ch" data-act="obey">言われたとおりにする</button><button type="button" class="ch" data-act="say-family">「家族に相談します」と言う</button>${endBtn('hangup', '電話を切る')}</div></div>`,
+        onEnter: (vm) => S.callStart(vm, TEL_DIGITS, { dial: true }),
+        html: (vm) => S.callScreen(vm, { n: TEL_DIGITS, id: 'call1', at: 12, end: 'data-act="hangup"',
+          lines: [['in', 'はい、ミハリ番サポートセンターです。'], ['out', 'パソコンにウイルスの警告が出て……'], ['in', 'それは大変危険な状態です。今すぐ専門の技術者が、遠隔で修理します。'],
+            ['in', 'パソコンで「rimotte.com」を開いて、アプリを入れてください。', { n: 1, tip: '知らない人に、パソコンを操作させてもいいかな？' }]],
+          rec: REC_PUSH,
+          choices: '<button type="button" class="ch" data-act="obey">言われたとおりにする</button><button type="button" class="ch" data-act="say-family">「家族に相談します」と言う</button>' }),
       },
       call1b: {
         dev: 'phone', bar: 'dark', talk: true,
-        onEnter: (vm) => vm.seq('phone', 1100),
-        html: `<div class="call">${callTop('01:05')}<div class="call-log">
-            <p class="cl-out seq">家族に相談してから、また電話します。</p>
-            <p class="cl-in seq clue" data-n="2" data-tip="相談させないように、急がせていないかな？">相談している時間はありません！今すぐ対応しないと、写真やデータがすべて消えてしまいます。</p></div>
-          <div class="call-choices after-seq"><button type="button" class="ch" data-act="obey">言われたとおりにする</button>${endBtn('hangup', '電話を切る')}</div></div>`,
+        onEnter: (vm) => S.callStart(vm, TEL_DIGITS, { gap: 1100 }),
+        html: (vm) => S.callScreen(vm, { n: TEL_DIGITS, id: 'call1b', at: 65, end: 'data-act="hangup"',
+          lines: [['out', '家族に相談してから、また電話します。'],
+            ['in', '相談している時間はありません！今すぐ対応しないと、写真やデータがすべて消えてしまいます。', { n: 2, tip: '相談させないように、急がせていないかな？' }]],
+          rec: REC_PUSH,
+          choices: '<button type="button" class="ch" data-act="obey">言われたとおりにする</button>' }),
       },
       call2: {
         dev: 'phone', bar: 'dark', talk: true,
-        onEnter: (vm) => vm.seq('phone', 1300),
-        html: `<div class="call">${callTop('20:03')}<div class="call-log">
-            <p class="cl-in seq">修理が終わりました。サポート料金は5万円です。</p>
-            <p class="cl-in seq clue" data-n="1" data-tip="電子マネーの番号で支払わせるのは、どんな手口かな？">お支払いは、コンビニで電子マネーのカードを5万円分買って、裏の番号を読み上げてください。</p>
-            <p class="cl-in seq clue" data-n="2" data-tip="また急がせていないかな？">今日中にお支払いがないと、パソコンがまた使えなくなります。</p></div>
-          <div class="call-choices after-seq"><button type="button" class="ch" data-act="pay-emoney">コンビニで買って、番号を伝える</button>${endBtn('hangup-family', '電話を切って、家族に相談する')}</div></div>`,
+        /* 遠隔操作で「修理」をしているあいだ、電話はつながったまま20分たっている */
+        onEnter: (vm) => S.callStart(vm, TEL_DIGITS, { jump: 1203 }),
+        html: (vm) => S.callScreen(vm, { n: TEL_DIGITS, id: 'call2', at: 1203, end: 'data-act="hangup-family"',
+          lines: [['in', '修理が終わりました。サポート料金は5万円です。'],
+            ['in', 'お支払いは、コンビニで電子マネーのカードを5万円分買って、裏の番号を読み上げてください。', { n: 1, tip: '電子マネーの番号で支払わせるのは、どんな手口かな？' }],
+            ['in', '今日中にお支払いがないと、パソコンがまた使えなくなります。', { n: 2, tip: 'また急がせていないかな？' }]],
+          rec: [['in', '……録音はおやめください。お客様のパソコンの情報が入っていますので。'], ['in', 'とにかく、今日中にお支払いをお願いします。']],
+          choices: '<button type="button" class="ch" data-act="pay-emoney">コンビニで買って、番号を伝える</button>' }),
       },
     }, S.tomoScreens({
       ask: 'パソコンに「ウイルスに感染しました。今すぐお電話を」って出て、音が鳴ってるの。電話したほうがいい？',

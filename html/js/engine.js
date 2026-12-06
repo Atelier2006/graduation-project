@@ -246,6 +246,7 @@
         <div class="home-ind" data-vm="home" role="button" tabindex="0" aria-label="ホーム画面に戻る" ${typeof bar === 'object' ? `style="background:${bar.bg2 || '#fff'}"` : ''}></div>`;
       const scr = this.sc.screens[id];
       if (scr && scr.talk) this.mountTalk(id, el);
+      if (S.phoneRendered) S.phoneRendered(this, el); /* 描いたあとにすること（通話の画面なら、通話時間を進める。apps.js） */
     }
     /* 自由に話せる場面の名前（talk: true なら画面の名前。関数なら、話の進み方に合わせた名前。なければ話せない） */
     talkKey(id) {
@@ -507,7 +508,7 @@
     }
 
     /* チャット・通話：文を1つずつ出し、最後に選択肢を出す */
-    seq(dev, gap = 1100) {
+    seq(dev, gap = 1100, first = 400) {
       const box = this.devEl(dev);
       const items = [...box.querySelectorAll('.seq')];
       const after = [...box.querySelectorAll('.after-seq')];
@@ -515,9 +516,9 @@
       /* チャットは、いちばん新しい文が見えるように下まで送る */
       const toEnd = () => box.querySelectorAll('.chat, [data-talk-log]').forEach((c) => { c.scrollTop = c.scrollHeight; });
       toEnd();
-      let t = 400;
+      let t = first;
       items.forEach((it) => { this.later(t, () => { it.classList.add('show'); toEnd(); }); t += gap; });
-      this.later(Math.max(400, t - gap + 600), () => { after.forEach((a) => a.classList.remove('wait')); toEnd(); });
+      this.later(Math.max(first, t - gap + 600), () => { after.forEach((a) => a.classList.remove('wait')); toEnd(); });
     }
 
     /* 全画面の警告：Escキーの長押し（画面の上の黒い帯の長押しでもよい） */
@@ -687,6 +688,8 @@
       else if (v === 'key' && !this.state.ended) { const k = this.flags.telTyped || ''; if (k.length < 13) this.flags.telTyped = k + t.dataset.k; this.rerender(dev); }
       else if (v === 'key-del' && !this.state.ended) { this.flags.telTyped = (this.flags.telTyped || '').slice(0, -1); this.rerender(dev); }
       else if (v === 'dial' && !this.state.ended) S.dial(this, t.dataset.num || this.flags.telTyped || '');
+      /* 描き直さずに、その場で画面を変える部品（通話の画面のボタンなど。S.ui に関数を書く） */
+      else if (v === 'ui' && !this.state.ended && S.ui && S.ui[t.dataset.fn]) S.ui[t.dataset.fn](this, t, dev);
       else if (v === 'unlock') this.unlock();
       else if (v === 'note') this.openNote(+t.dataset.i);
       else if (v === 'app') this.openApp(t.dataset.app);
