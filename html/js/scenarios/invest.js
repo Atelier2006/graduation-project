@@ -14,15 +14,13 @@
       ask: 'ありがとうございます、うれしいです！ところで、失礼ですがおいくつですか？わたしは32歳で、会社員をしながら投資もしています',
       million: 'わたしが教わっている先生は、これまでに100人以上を「億り人」にしているんです。元本保証で、毎月確実に15%の利益が出ます',
       invite: 'ここから先は、先生が招待した人だけのトモトモのグループでお話しします。ハレポトだと、大事な情報がすぐ消されてしまうので',
-      profile: '投稿 9件・フォロワー 38人。写真は高級ホテルやブランドの品ばかりで、アカウントは今月作られたばかり。共通の知り合いはいない。',
-      posts: 9, followers: 38, joined: '2026年11月', when: '9:12', sensei: '先生' },
+      posts: 6, followers: 38, joined: '2026年11月', when: '9:12', sensei: '先生' },
     b: { name: '桐島ゆうじ【公式】', user: 'kirishima_yuji.official2', bio: '経済アナリスト 桐島ゆうじ【公式】', face: '桐', color: '#2f4b7c',
       hello: 'フォローありがとうございます。経済アナリストの桐島ゆうじです。現在、私が直接指導する無料の投資勉強会のメンバーを、限定30名で募集しています',
       ask: 'ご返信ありがとうございます。参加者の方に合ったアドバイスをするため、年代を教えていただけますか？',
       million: '私の手法で、これまでに100人以上の「億り人」を出してきました。元本保証で、毎月確実に15%の利益が出ます',
       invite: 'ここから先は、私が招待した方だけのトモトモのグループでご案内します。ハレポトでは、大事な情報をお伝えできないためです',
-      profile: '投稿 12件・フォロワー 214人。テレビに出ている写真を使っているが、本物の認証マークはない。名前に【公式】と自分で書いている。',
-      posts: 12, followers: 214, joined: '2026年10月', when: '9:13', sensei: '桐島先生' },
+      posts: 6, followers: 214, joined: '2026年10月', when: '9:13', sensei: '桐島先生' },
   };
   const AGES = {
     20: { label: '20代です', pitch: { a: '若いうちから始めると、ほんとに違いますよ！わたしも最初は5万円からでしたが、今は給料より副業の利益のほうが多いくらいです。スマホで1日5分、ほったらかしでいいんです',
@@ -53,7 +51,7 @@
   const choicesHTML = (t) => (t.choices.length ? `<div class="iv-choices after-seq" data-talk-choices>${t.choices.map(([label, act]) => `<button type="button" data-act="${act}">${S.esc(label)}</button>`).join('')}</div>` : '');
 
   /* ハレポト（写真のSNS）のメッセージ：白い地、上に相手の名前、左は灰色・右は青紫の吹き出し、下に入力欄 */
-  const pxHead = (p) => `<div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="px-av" style="background:${p.color}">${p.face}</span><span class="px-nm"><b>${S.esc(p.bio)}</b><small>${p.user}</small></span>
+  const pxHead = (p, k) => `<div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><button type="button" class="px-hwho" data-act="profile-${k}" aria-label="${p.user}のプロフィール"><span class="px-av" style="background:${p.color}">${p.face}</span><span class="px-nm"><b>${S.esc(p.bio)}</b><small>${p.user}</small></span></button>
       <span class="px-ic">${S.svg('<path d="M7.5 4.5h3l1.3 4-2 1.6a11 11 0 0 0 4.6 4.6l1.6-2 4 1.3v3c0 1.1-.9 2-2 2C10.6 19 5 13.4 5 6.5c0-1.1.9-2 2-2z"/>', { s: 22, w: 1.8 })}${S.svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.3"/>', { s: 22, w: 1.8 })}</span></div>`;
   /* メッセージリクエスト（フォローしていない人からのメッセージ）：上に相手のプロフィールの要約、下に「ブロック・削除・承認」。
      承認するまで、入力欄は出ない（Instagram のメッセージリクエストと同じ作り） */
@@ -64,7 +62,7 @@
   };
   const dmHTML = (vm, k, staticMsgs) => {
     const p = P[k]; const t = staticMsgs ? { msgs: staticMsgs, seen: staticMsgs.length, choices: [] } : th(vm, k);
-    return `<div class="px" data-talk-box="1" data-talk-in="px-b in" data-talk-out="px-b out" data-talk-label="メッセージ">${pxHead(p)}
+    return `<div class="px" data-talk-box="1" data-talk-in="px-b in" data-talk-out="px-b out" data-talk-label="メッセージ">${pxHead(p, k)}
       <div class="px-log" data-talk-log><div class="px-top"><span class="px-av big" style="background:${p.color}">${p.face}</span><b>${S.esc(p.bio)}</b><small>${p.user}・ハレポト</small>
         <small>フォロワー${p.followers}人・投稿${p.posts}件</small><small>お互いにフォローしていません</small><small>${p.joined}にハレポトに登録</small>
         <button type="button" class="px-prof" data-act="profile-${k}">プロフィールを見る</button></div>
@@ -128,6 +126,258 @@
     news: [['bank-invest', '重要', 'SNSで知り合った人からの投資の勧誘にご注意ください'], ['bank-phish', '重要', '当行をかたる不審なメール・SMSにご注意ください'], ['bank-atm', 'ご案内', '年末年始の ATM のご利用について']],
   });
 
+  /* ===== ハレポトの中（ホーム・お知らせ・検索・リール・プロフィール・メッセージの一覧・設定・ストーリーズ） =====
+     写真のSNS（Instagram）のよく知られている作りに合わせた。アカウントの名前はどれも架空
+     （2026年12月6日に検索して、同じ名前のアカウントが見つからないことを確かめた） */
+  const W = { bg: '#fff', fg: '#111' };
+  const DARK = { bg: '#000', fg: '#fff', bg2: '#000' };
+  const g = (d, s = 24, w = 1.7) => S.svg(d, { s, w });
+  const HEART = 'M12 19.6s-7.6-4.6-7.6-10.1A4.2 4.2 0 0 1 12 7.1a4.2 4.2 0 0 1 7.6 2.4c0 5.5-7.6 10.1-7.6 10.1z';
+  const X = {
+    heart: g(`<path d="${HEART}"/>`), heartOn: `<svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="${HEART}" fill="#ff3040"/></svg>`,
+    talk: g('<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>'), plane: g('<path d="M21 3.5L9.8 14.2"/><path d="M21 3.5l-6.6 17-4.6-6.3-6.3-4.6z"/>'),
+    save: g('<path d="M6.5 4.5h11v15.5L12 15.6 6.5 20z"/>'), home: g('<path d="M4 10.8l8-6.3 8 6.3V20h-5.4v-5.6H9.4V20H4z"/>'),
+    search: g('<circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.5 15.5L20 20"/>'), add: g('<rect x="3.8" y="3.8" width="16.4" height="16.4" rx="4.6"/><path d="M12 8.2v7.6M8.2 12h7.6"/>'),
+    reel: g('<rect x="3.8" y="3.8" width="16.4" height="16.4" rx="4.6"/><path d="M3.8 8.6h16.4M8.6 3.8l2.6 4.8M14 3.8l2.6 4.8"/><path d="M10.3 11.6v5.2l4.4-2.6z"/>'),
+    more: S.svg('<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>', { s: 22, fill: true }),
+    menu: g('<path d="M4.5 7h15M4.5 12h15M4.5 17h15"/>'), down: g('<path d="M7.5 10l4.5 4.5 4.5-4.5"/>', 16, 2), pen: g('<path d="M4.5 19.5h4l10-10-4-4-10 10z"/><path d="M13 7l4 4"/>'),
+    grid: g('<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>', 22, 1.5),
+    tag: g('<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10.2" r="2.6"/><path d="M7.3 17.3c1-2 2.7-3 4.7-3s3.7 1 4.7 3"/>', 22, 1.5),
+    cam: g('<path d="M4.5 8.5h3l1.5-2.2h6l1.5 2.2h3V19h-15z"/><circle cx="12" cy="13.2" r="3.3"/>'), lock: g('<rect x="6" y="10.5" width="12" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>', 16, 1.9),
+    x: g('<path d="M6 6l12 12M18 6L6 18"/>', 26, 2), chev: g('<path d="M9.5 6l6 6-6 6"/>', 16, 2), plus: g('<path d="M12 6.5v11M6.5 12h11"/>', 14, 2.6),
+    cal: g('<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'), name: g('<circle cx="10" cy="8.5" r="3.5"/><path d="M3.5 19.5c1.2-3.2 3.6-4.5 6.5-4.5 1.2 0 2.3.2 3.3.7"/><path d="M14.5 20.5l1-3.5 4.5-4.5 2.5 2.5-4.5 4.5z"/>'),
+    badge: g('<path d="M12 3.5l2.2 1.6 2.7-.1.8 2.6 2.2 1.6-.9 2.6.9 2.6-2.2 1.6-.8 2.6-2.7-.1L12 20.5l-2.2-1.6-2.7.1-.8-2.6-2.2-1.6.9-2.6-.9-2.6 2.2-1.6.8-2.6 2.7.1z"/><path d="M9 12l2.2 2.2L15.3 10"/>'),
+    eye: g('<path d="M3 12s3.3-6 9-6c1.6 0 3 .5 4.2 1.1M21 12s-3.3 6-9 6c-1.6 0-3-.5-4.2-1.1"/><path d="M4 20L20 4"/>'), music: g('<path d="M9 17.5V6l10-2v11.5"/><circle cx="6.8" cy="17.5" r="2.2"/><circle cx="16.8" cy="15.5" r="2.2"/>', 13, 1.8),
+    pin: S.svg('<path d="M14.5 3.5l6 6-2.6.8-3.4 3.4.5 4.3-1.5 1.5-3.9-3.9-4.6 4.6-1-1 4.6-4.6-3.9-3.9L6.2 9.2l4.3.5 3.4-3.4z"/>', { s: 16, fill: true }),
+  };
+  const VER = '<svg class="px-ver" viewBox="0 0 24 24" width="13" height="13" role="img" aria-label="認証済み"><circle cx="12" cy="12" r="10" fill="#0095f6"/><path d="M7.6 12.3l3 3 5.8-6.1" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  /* アカウント（bio は表示名） */
+  const ACC = {
+    me: { user: 'keiko_ouchigohan', bio: '山田 恵子', face: '恵', color: '#e0a03a', followers: 52 },
+    mika: { user: 'mika_hidamari_cafe', bio: 'みか', face: 'み', color: '#c9925e', followers: 418 },
+    haruka: { user: 'haruka.tabi_note', bio: 'はるか', face: 'は', color: '#4f8a6b', followers: 263 },
+    koto: { user: 'kotokoto_kondatecho', bio: 'ことこと献立帖', face: 'こ', color: '#8a2b1d', badge: true, followers: '38.2万' },
+    bank: { user: 'hitsuji_netbank', bio: 'ヒツジネット銀行', face: 'ヒ', color: '#1b6fa3', badge: true, followers: '2.1万' },
+    real: { user: 'kirishima_yuji', bio: '桐島ゆうじ', face: '桐', color: '#2f4b7c', badge: true, followers: '12.4万' },
+    a: P.a, b: P.b,
+  };
+  const av = (a, cls = '') => `<span class="px-av${cls}" style="background:${a.color}">${a.face}</span>`;
+  const unm = (a) => `<b class="px-un">${a.user}${a.badge ? VER : ''}</b>`;
+  /* 名前を押すと、プロフィールが開くアカウント（知らない人と、本物の桐島ゆうじ・自分） */
+  const pxWho = (k, inner) => (k === 'a' || k === 'b' ? `<button type="button" class="px-who" data-act="profile-${k}">${inner}</button>`
+    : k === 'real' ? `<button type="button" class="px-who" data-go="px-real">${inner}</button>` : k === 'me' ? `<button type="button" class="px-who" data-go="px-me">${inner}</button>` : `<span class="px-who">${inner}</span>`);
+  const card = (c, tip, good) => `<div class="px-card pxc-${c[0]}${tip || good ? ` clue${good ? ' good' : ''}" data-n="1"${tip ? ` data-tip="${S.esc(tip)}"` : ''}` : '"'}><small>${c[1]}</small><b>${c[2]}</b>${c[3] ? `<span>${c[3]}</span>` : ''}${c[4] ? `<em>${c[4]}</em>` : ''}</div>`;
+
+  /* 投稿（写真か、文字だけのカード） */
+  const POSTS = {
+    mika: { who: 'mika', img: 'px-coffee.jpg', alt: '木のテーブルに並んだ、ラテアートのコーヒー', likes: 23, when: '2時間前', text: '駅の裏の新しいカフェへ。ラテアートがかわいくて、飲むのがもったいない', com: [['haruka', '今度つれて行って！']] },
+    haruka: { who: 'haruka', img: 'px-temple.jpg', alt: '紅葉に囲まれたお寺の門', likes: 41, when: '5時間前', text: '紅葉を見に、お寺まで。朝早く行ったので、人が少なくて、ゆっくり見られました', com: [['mika', 'きれい！'], ['me', '色づきがすごいね']] },
+    koto: { who: 'koto', img: 'px-bento.jpg', alt: 'エビフライとカツのお弁当', likes: 1832, when: '1日前', text: '今週の人気レシピ「エビフライ弁当」。前の晩に衣をつけておくと、朝は揚げるだけです', com: [] },
+    me0: { who: 'me', img: 'teriyaki.jpg', alt: '鶏の照り焼き', likes: 31, when: '11月26日', text: 'お弁当のおかずは、鶏の照り焼き。たれは、しょうゆとみりんと砂糖だけ', com: [['a', 'とってもおいしそう！作り方を知りたいです'], ['mika', '照りがきれい！']] },
+    me1: { who: 'me', img: 'px-curry.jpg', alt: 'カレーライス', likes: 27, when: '11月22日', text: '野菜たっぷりのカレー。次の日のほうがおいしい', com: [['mika', 'おいしそう！']] },
+    me2: { who: 'me', img: 'px-karaage.jpg', alt: 'からあげとごはん', likes: 35, when: '11月18日', text: 'からあげ弁当。前の晩に、下味をつけておきました', com: [['haruka', 'お弁当、まねしてみます']] },
+    me3: { who: 'me', img: 'px-onigiri.jpg', alt: 'おにぎりとおすし', likes: 19, when: '11月12日', text: '休みの日のお昼は、おにぎりとおすし', com: [] },
+    me4: { who: 'me', img: 'px-miso.jpg', alt: 'みそ汁とごはん', likes: 22, when: '11月5日', text: '寒くなってきたので、具だくさんのみそ汁', com: [] },
+    me5: { who: 'me', img: 'px-latte.jpg', alt: 'ラテアートのカフェラテ', likes: 29, when: '10月30日', text: 'おうちカフェ。ラテアートの練習中', com: [['mika', '上手！お店みたい']] },
+    a0: { who: 'a', img: 'px-resort.jpg', alt: '夕暮れのホテルのプール', likes: 8, when: '11月25日', text: '月に1回は、ホテルでのんびり。会社員だけのころは、考えられませんでした', com: [] },
+    a1: { who: 'a', img: 'px-champagne.jpg', alt: 'シャンパンのグラス', likes: 6, when: '11月23日', text: '先生のおかげで、今年は家族で海外旅行に行けました。投資のことは、気軽にメッセージください', com: [] },
+    a2: { who: 'a', card: ['gold', '本日の利益', '+328,000円'], alt: '利益の画面', likes: 11, when: '11月21日', text: '今月も絶好調です。元本保証なので、安心して続けられます', com: [], tip: '利益の画面の写真は、いくらでも作れるよ。本当にもうかった証拠になるのかな？' },
+    a3: { who: 'a', img: 'px-pool.jpg', alt: '海の見えるプール', likes: 5, when: '11月19日', text: '週末はリゾートへ。好きなときに、好きな場所へ', com: [] },
+    a4: { who: 'a', img: 'stock-chart.jpg', alt: '株価のチャートを表示したパソコン', likes: 4, when: '11月17日', text: '先生の言うとおりに売り買いするだけ。1日5分です', com: [] },
+    a5: { who: 'a', img: 'px-seapool.jpg', alt: 'リゾートのプール', likes: 7, when: '11月15日', text: 'はじめまして。投資で自由な暮らしをしている、さくらです', com: [] },
+    b0: { who: 'b', card: ['navy', '無料の投資勉強会', '限定30名'], alt: '勉強会のお知らせ', likes: 152, when: '11月25日', text: '【限定30名】私が直接指導する、無料の投資勉強会のメンバーを募集しています。参加はメッセージから', com: [] },
+    b1: { who: 'b', img: 'stock-chart.jpg', alt: '株価のチャートを表示したパソコン', likes: 98, when: '11月22日', text: '相場が動く今こそ、チャンスです', com: [] },
+    b2: { who: 'b', card: ['gold', '億り人', '100人突破'], alt: '億り人のお知らせ', likes: 210, when: '11月20日', text: '私の手法で、「億り人」が100人を超えました。次はあなたの番です', com: [] },
+    b3: { who: 'b', img: 'laptop-night.jpg', alt: '夜の部屋のノートパソコン', likes: 77, when: '11月18日', text: '夜も、参加者の皆さまの質問に答えています', com: [] },
+    b4: { who: 'b', card: ['navy', 'メディア出演', '経済番組で解説'], alt: 'メディア出演のお知らせ', likes: 133, when: '11月16日', text: 'テレビの経済番組で、来年の相場について解説しました', com: [], tip: 'テレビに出ている写真や話は、だれでも使える。本人のアカウントだという証拠にはならないよ' },
+    b5: { who: 'b', img: 'desk.jpg', alt: 'パソコンとスマートフォン', likes: 64, when: '11月14日', text: 'スマホで1日5分。私の指示どおりに売り買いするだけです', com: [] },
+    r0: { who: 'real', card: ['red', 'ご注意ください', '偽アカウントに<br>ご注意を'], alt: 'なりすましへの注意', pin: true, likes: 8421, when: '11月10日', good: true,
+      text: '私の名前や写真を使った、偽のアカウントや広告が出ています。私が個別にメッセージを送ったり、投資の勉強会やグループに誘ったりすることは、一切ありません。お金を振り込まないでください', com: [] },
+    r1: { who: 'real', card: ['navy', '新刊のお知らせ', '来年の日本経済'], alt: '本のお知らせ', likes: 3120, when: '11月2日', text: '来年の日本経済の見通しを、本にまとめました。全国の書店で発売中です', com: [] },
+    r2: { who: 'real', card: ['gray', 'テレビ出演', '12月7日（月）夜'], alt: 'テレビ出演のお知らせ', likes: 2087, when: '10月28日', text: '経済番組で、年末の家計について解説します', com: [] },
+  };
+  /* ストーリーズ（24時間で消える投稿）と、プロフィールのハイライト */
+  const STORY = {
+    mika: { who: 'mika', when: '3時間', img: 'px-flutes.jpg', cap: '友だちの結婚祝いで、かんぱい' },
+    haruka: { who: 'haruka', when: '8時間', img: 'px-temple.jpg', cap: '朝の光がきれいだった' },
+    koto: { who: 'koto', when: '12時間', img: 'teriyaki.jpg', cap: '今週の人気レシピ 第1位「フライパンで作る、鶏の照り焼き」' },
+    bank: { who: 'bank', when: '1日', card: ['bank', 'ご注意ください', 'SNSで知り合った<br>人からの投資の勧誘', '「元本保証」「必ずもうかる」は、詐欺の決まり文句です。当行の職員が、SNSで投資をおすすめすることはありません'] },
+    'a-0': { who: 'a', when: '2日', card: ['gold', '本日の利益', '+328,000円', '先生のおかげで、今月も絶好調です！'], tip: '利益の画面の写真は、いくらでも作れるよ。本当にもうかった証拠になるのかな？' },
+    'a-1': { who: 'a', when: '5日', img: 'px-resort.jpg', cap: '月に1回は、ホテルでのんびり' },
+    'a-2': { who: 'a', when: '6日', card: ['pink', '先生の投資勉強会', '今月も満席でした', '気になる方は、メッセージください'] },
+    'b-0': { who: 'b', when: '3日', card: ['navy', 'メディア出演', '経済番組で<br>解説しました', 'テレビ・雑誌で、経済の見通しをお話ししています'], tip: 'テレビに出ている写真や話は、だれでも使える。本人のアカウントだという証拠にはならないよ' },
+    'b-1': { who: 'b', when: '4日', card: ['gold', '億り人', '100人突破', '私の手法で、人生が変わった方々です'] },
+    'b-2': { who: 'b', when: '1日', card: ['navy', '無料の投資勉強会', '残り2名', 'お申し込みは、メッセージで'], tip: '「残り2名」と、急がせていないかな？' },
+  };
+  const PROF = {
+    a: { posts: ['a0', 'a1', 'a2', 'a3', 'a4', 'a5'], following: 1520, bio: ['会社員をしながら、投資で自由な暮らし', '先生に出会って、人生が変わりました', '投資のこと、気軽にメッセージください'], hl: [['a-0', '実績'], ['a-1', 'ホテル'], ['a-2', '先生']],
+      tip: '知らない人が、「投資で自由な暮らし」と書いて、メッセージを誘っていないかな？' },
+    b: { posts: ['b0', 'b1', 'b2', 'b3', 'b4', 'b5'], following: 2980, cat: '経済評論家', bio: ['テレビ・雑誌で経済を解説', '「億り人」を100人以上輩出', '無料の投資勉強会（限定30名）募集中', '参加はメッセージから'], hl: [['b-0', 'メディア'], ['b-1', '実績'], ['b-2', '勉強会']], sug: true,
+      tip: '名前に【公式】と書いてあっても、本物の印（認証バッジ）がないよ。ユーザーネームの最後の「official2」も、本物をまねたアカウントによくある' },
+    real: { posts: ['r0', 'r1', 'r2'], following: 38, cat: '経済評論家', bio: ['テレビ・新聞で、経済をわかりやすく解説しています', '私の名前や写真を使った、偽のアカウントや広告にご注意ください'] },
+  };
+  const ABOUT = { a: { joined: P.a.joined, renamed: '4件（最後に変えたのは11月20日）' }, b: { joined: P.b.joined, renamed: '6件（最後に変えたのは11月18日）' }, real: { joined: '2014年3月', renamed: 'なし', ver: '2019年5月' } };
+  const FCHAT = {
+    mika: { when: '1日', msgs: [['in', '恵子さん、照り焼きのお弁当、おいしそうだった！'], ['out', 'ありがとう！たれは、しょうゆとみりんと砂糖だけだよ'], ['in', '今度、作り方を教えてね']] },
+    haruka: { when: '3日', msgs: [['out', '紅葉の写真、きれいだったね'], ['in', 'ありがとう！来年は、いっしょに行こう']] },
+  };
+
+  /* 届いているメッセージリクエスト（承認した相手・削除・ブロックしたものは入らない） */
+  const reqList = (vm) => ['a', 'b'].filter((k) => vm.flags[k + 'Arrived'] && !(vm.flags.reqGone || {})[k] && !(vm.flags.blocked || {})[k] && vm.flags.persona !== k);
+  /* 返事をしないまま、届いたリクエストを全部片づけたか（2人目が届いたあと、または知らない人からは受け取らない設定にしたあと） */
+  const reqDone = (vm) => !vm.flags.persona && (vm.flags.bArrived || vm.flags.pxReq === 'none') && !reqList(vm).length;
+  const opened = (vm, k) => th(vm, k).msgs.length > 0;
+
+  const acts = (id, on) => `<div class="px-acts"><button type="button" data-vm="toggle" data-flag="pxLike_${id}" aria-pressed="${on ? 'true' : 'false'}" aria-label="いいね！">${on ? X.heartOn : X.heart}</button><span>${X.talk}</span><span>${X.plane}</span><span class="r">${X.save}</span></div>`;
+  const postHTML = (vm, id, full) => {
+    const p = POSTS[id]; const a = ACC[p.who]; const on = vm.flags['pxLike_' + id];
+    const com = full ? p.com.map(([w, t]) => `<p class="px-cap">${pxWho(w, `<b>${ACC[w].user}</b>`)} ${S.esc(t)}</p>`).join('')
+      : p.com.length ? `<button type="button" class="px-sub" data-go="px-p-${id}">コメント${p.com.length}件をすべて見る</button>` : '';
+    return `<article class="px-post"><header>${pxWho(p.who, `${av(a)}${unm(a)}`)}<span class="more">${X.more}</span></header>
+      <div class="px-ph">${p.img ? `<img src="${S.IMG}${p.img}" alt="${S.esc(p.alt)}">` : card(p.card, p.tip, p.good)}</div>${acts(id, on)}
+      <p class="px-likes">「いいね！」${yen(p.likes + (on ? 1 : 0))}件</p><p class="px-cap"><b>${a.user}</b> ${S.esc(p.text)}</p>${com}<p class="px-sub sm">${p.when}</p></article>`;
+  };
+  /* 有名人をかたる投資の広告（押すと、広告を出したアカウントのプロフィールへ） */
+  const adHTML = (vm) => {
+    const on = vm.flags.pxLike_ad;
+    return `<article class="px-post"><header>${pxWho('b', `${av(P.b)}<span><b class="px-un">${P.b.user}</b><small>広告</small></span>`)}<span class="more">${X.more}</span></header>
+      <div class="px-ph">${card(['navy', '経済アナリスト 桐島ゆうじ', '【無料】<br>投資勉強会', '元本保証の新しい手法を、限定30名だけに公開', 'いまなら、注目の3銘柄を無料でプレゼント'], '有名人の名前や写真を使った投資の広告は、本人が出しているとは限らないよ')}</div>
+      <button type="button" class="px-cta" data-act="profile-b">プロフィールにアクセス${X.chev}</button>${acts('ad', on)}
+      <p class="px-likes">「いいね！」${yen(1286 + (on ? 1 : 0))}件</p><p class="px-cap"><b>${P.b.user}</b> 【限定30名】私が直接指導する、無料の投資勉強会。今だけ参加費0円です。</p></article>`;
+  };
+  const tabs = (cur, dark) => `<nav class="px-tabs-b${dark ? ' dark' : ''}">${[['px-home', 'ホーム', X.home], ['px-search', '検索', X.search], ['phone:app:camera', '新しい投稿', X.add], ['px-reels', 'リール', X.reel], ['px-me', 'プロフィール', av(ACC.me, ' tiny')]]
+    .map(([go, label, ic]) => `<button type="button"${go === cur ? ' class="on" aria-current="page"' : ''} data-go="${go}"${go.startsWith('px-') ? ' data-replace' : ''} aria-label="${label}">${ic}</button>`).join('')}</nav>`;
+  const homeBar = (vm) => {
+    const n = reqList(vm).filter((k) => !opened(vm, k)).length;
+    return `<div class="px-bar"><button type="button" data-go="phone:app:camera" aria-label="新しい投稿">${X.add}</button><b class="px-logo">ハレポト</b>
+      <span class="r"><button type="button" data-go="px-act" aria-label="お知らせ">${X.heart}${vm.flags.pxActSeen ? '' : '<i class="px-rd"></i>'}</button><button type="button" data-go="px-dm" aria-label="メッセージ${n ? `（新しいリクエスト${n}件）` : ''}">${X.plane}${n ? `<i class="px-badge">${n}</i>` : ''}</button></span></div>`;
+  };
+  const ring = (a, seen) => `<span class="px-ring${seen ? ' seen' : ''}">${av(a, ' big')}</span>`;
+  const homeHTML = (vm) => `<div class="px px-app">${homeBar(vm)}<div class="px-scroll">
+      <div class="px-stories"><button type="button" class="px-sto" data-go="phone:app:camera" aria-label="ストーリーズに写真を投稿"><span class="px-ring none">${av(ACC.me, ' big')}</span><i class="add">${X.plus}</i><small>あなたのストーリー</small></button>
+        ${['mika', 'haruka', 'koto', 'bank'].map((k) => `<button type="button" class="px-sto" data-go="px-s-${k}">${ring(ACC[k], vm.flags['pxSeen_' + k])}<small>${ACC[k].user}</small></button>`).join('')}</div>
+      ${postHTML(vm, 'mika')}${adHTML(vm)}${postHTML(vm, 'haruka')}${postHTML(vm, 'koto')}
+      <p class="px-end">${I.check}<b>すべて見ました</b><small>過去3日間の新しい投稿をすべて見ました</small></p></div>${tabs('px-home')}</div>`;
+
+  /* お知らせ（だれがフォロー・「いいね！」・コメントしたか） */
+  const thumb = (id) => `<button type="button" class="th" data-go="px-p-${id}" aria-label="自分の投稿を見る"><img src="${S.IMG}${POSTS[id].img}" alt=""></button>`;
+  const folBtn = (vm, k) => `<button type="button" class="px-fb${vm.flags['pxFol_' + k] ? ' on' : ''}" data-vm="toggle" data-flag="pxFol_${k}">${vm.flags['pxFol_' + k] ? 'フォロー中' : 'フォローバック'}</button>`;
+  const arow = (k, text, when, right, clue) => `<div class="px-arow">${pxWho(k, av(ACC[k], ' big'))}<p${clue ? ` class="clue" data-n="1" data-tip="${S.esc(clue)}"` : ''}><b>${ACC[k].user}</b>さん${text} <small>${when}</small></p>${right}</div>`;
+  const actHTML = (vm) => `<div class="px"><div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="px-nm"><b>お知らせ</b></span></div>
+      <div class="px-scroll px-pad"><h4 class="px-h">今日</h4>
+        ${arow('b', 'があなたをフォローしました。', '1時間', folBtn(vm, 'b'))}
+        ${arow('a', 'がコメントしました：「とってもおいしそう！作り方を知りたいです」', '3時間', thumb('me0'), '知らない人が、投稿をほめたり「いいね！」をしたりして、近づいてくることがあるよ')}
+        ${arow('a', 'が、あなたの投稿3件に「いいね！」しました。', '3時間', thumb('me2'))}
+        ${arow('a', 'があなたをフォローしました。', '3時間', folBtn(vm, 'a'))}
+        <h4 class="px-h">今週</h4>
+        ${arow('mika', 'があなたの投稿に「いいね！」しました。', '2日', thumb('me1'))}
+        ${arow('haruka', 'がコメントしました：「お弁当、まねしてみます」', '4日', thumb('me2'))}</div></div>`;
+
+  /* プロフィール（知らない人2人・本物の桐島ゆうじ） */
+  const tile = (id) => { const p = POSTS[id];
+    return `<button type="button" data-go="px-p-${id}" aria-label="${S.esc(p.alt)}の投稿">${p.img ? `<img src="${S.IMG}${p.img}" alt="">` : `<span class="px-card pxc-${p.card[0]} mini"><small>${p.card[1]}</small><b>${p.card[2]}</b></span>`}${p.pin ? `<i class="pin" aria-label="固定された投稿">${X.pin}</i>` : ''}</button>`; };
+  const cover = (s, label) => (s.img ? `<span class="px-hc"><img src="${S.IMG}${s.img}" alt=""></span>` : `<span class="px-hc pxc-${s.card[0]}"><b>${label}</b></span>`);
+  const profHTML = (vm, k) => {
+    const a = ACC[k]; const pr = PROF[k]; const fake = k !== 'real'; const fol = vm.flags['pxFol_' + k]; const blk = (vm.flags.blocked || {})[k];
+    const tip = (n, t) => (fake ? ` clue" data-n="${n}" data-tip="${S.esc(t)}` : '');
+    return `<div class="px"><div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="px-nm"><b class="px-un">${a.user}${a.badge ? VER : ''}</b></span>
+        <button type="button" class="px-ic${fake ? ' clue' : ''}" ${fake ? `data-act="about-${k}"` : 'data-go="px-about-real"'} aria-label="メニュー（このアカウントについて）"${fake ? ' data-n="3" data-tip="右上の「…」の「このアカウントについて」で、いつ作られたか、名前を何度変えたかが分かるよ"' : ''}>${X.more}</button></div>
+      <div class="px-scroll">
+        <div class="px-pf">${av(a, ' xl')}<ul class="px-stats"><li><b>${pr.posts.length}</b>投稿</li><li><b>${a.followers}</b>フォロワー</li>
+          <li class="${tip(1, `フォロワーは${a.followers}人なのに、${yen(pr.following)}人もフォローしている。手当たりしだいに声をかけているのかも`)}"><b>${yen(pr.following)}</b>フォロー中</li></ul></div>
+        <div class="px-bio"><b class="${tip(2, pr.tip || '')}">${S.esc(a.bio)}</b>${pr.cat ? `<small>${pr.cat}</small>` : ''}${pr.bio.map((l, i) => `<span${!fake && i === 1 ? ' class="clue good" data-n="1"' : ''}>${S.esc(l)}</span>`).join('')}</div>
+        <div class="px-pfbtns">${blk ? '<p>ブロックしているアカウントです</p>' : `<button type="button" class="${fol ? '' : 'blue'}" data-vm="toggle" data-flag="pxFol_${k}">${fol ? 'フォロー中' : 'フォローする'}</button>${fake ? `<button type="button" data-act="msg-${k}">メッセージ</button>` : ''}`}</div>
+        ${pr.sug && !vm.flags.pxSugX ? `<div class="px-sug"><div class="px-mh"><b>おすすめ</b><button type="button" data-vm="toggle" data-flag="pxSugX" aria-label="おすすめを閉じる">${I.x}</button></div>
+          <button type="button" class="px-sugc" data-go="px-real">${av(ACC.real, ' big')}<span>${unm(ACC.real)}<small>${ACC.real.bio}・経済評論家</small><small>フォロワー${ACC.real.followers}人</small></span><i>見る</i></button></div>` : ''}
+        ${pr.hl ? `<div class="px-hl">${pr.hl.map(([s, label]) => `<button type="button" data-go="px-s-${s}">${cover(STORY[s], label)}<small>${label}</small></button>`).join('')}</div>` : ''}
+        <div class="px-gt"><span class="on">${X.grid}</span><span>${X.reel}</span><span>${X.tag}</span></div>
+        <div class="px-grid">${pr.posts.map(tile).join('')}</div></div></div>`;
+  };
+  const aboutHTML = (k) => {
+    const a = ACC[k]; const x = ABOUT[k]; const fake = k !== 'real';
+    return `<div class="px"><div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="px-nm"><b>このアカウントについて</b></span></div>
+      <div class="px-scroll"><div class="px-about">${av(a, ' xl')}${unm(a)}<p>ハレポトでは、コミュニティを安全に保つため、アカウントについての情報を公開しています。</p>
+        <ul><li${fake ? ' class="clue" data-n="1" data-tip="作られたばかりのアカウントかな？"' : ''}>${X.cal}<span><b>登録日</b><small>${x.joined}</small></span></li>
+          <li${fake ? ' class="clue" data-n="2" data-tip="ユーザーネームを何度も変えているのは、乗っ取られたり、売り買いされたりしたアカウントかも"' : ''}>${X.name}<span><b>以前のユーザーネーム</b><small>${x.renamed}</small></span></li>
+          <li>${X.badge}<span><b>認証済み</b><small>${x.ver ? `${x.ver}から認証済み` : '認証されていません'}</small></span></li></ul></div></div></div>`;
+  };
+  /* 自分のプロフィール */
+  const meHTML = (vm) => `<div class="px px-app"><div class="px-bar"><span class="px-me-un">${vm.flags.pxPrivate ? X.lock : ''}<b>${ACC.me.user}</b>${X.down}</span>
+      <span class="r"><button type="button" data-go="phone:app:camera" aria-label="新しい投稿">${X.add}</button><button type="button" data-go="px-settings" aria-label="設定とアクティビティ">${X.menu}</button></span></div>
+    <div class="px-scroll"><div class="px-pf">${av(ACC.me, ' xl')}<ul class="px-stats"><li><b>6</b>投稿</li><li><b>${ACC.me.followers}</b>フォロワー</li><li><b>74</b>フォロー中</li></ul></div>
+      <div class="px-bio"><b>${ACC.me.bio}</b><span>おうちごはんの記録</span><span>お弁当・作りおき・ときどきカフェ</span></div>
+      <div class="px-pfbtns"><button type="button" data-go="px-edit">プロフィールを編集</button></div>
+      <div class="px-gt"><span class="on">${X.grid}</span><span>${X.reel}</span><span>${X.tag}</span></div>
+      <div class="px-grid">${['me0', 'me1', 'me2', 'me3', 'me4', 'me5'].map(tile).join('')}</div></div>${tabs('px-me')}</div>`;
+  const editHTML = () => `<div class="px"><div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="px-nm"><b>プロフィールを編集</b></span><button type="button" class="px-done" data-back>完了</button></div>
+    <div class="px-scroll"><div class="px-edit-av">${av(ACC.me, ' xl')}<button type="button" data-go="phone:app:camera">写真を変更</button></div>
+      <div class="px-form"><label>名前<input readonly value="${ACC.me.bio}"></label><label>ユーザーネーム<input readonly value="${ACC.me.user}"></label>
+        <label>自己紹介<textarea readonly rows="2">おうちごはんの記録\nお弁当・作りおき・ときどきカフェ</textarea></label><label>リンク<input readonly placeholder="リンクを追加"></label></div></div></div>`;
+  /* 設定：非公開アカウントと、知らない人からのメッセージの受け取り方 */
+  const setHTML = (vm) => {
+    const rq = vm.flags.pxReq || 'req'; const bl = Object.keys(vm.flags.blocked || {}).length;
+    return `<div class="px"><div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="px-nm"><b>設定とアクティビティ</b></span></div>
+      <div class="px-scroll px-pad"><h4 class="px-h">アカウントのプライバシー</h4>
+        <div class="px-sw"><span><b>非公開アカウント</b><small>非公開にすると、あなたが承認したフォロワーだけが、写真や動画を見られます。</small></span><button type="button" role="switch" aria-checked="${vm.flags.pxPrivate ? 'true' : 'false'}" class="sw${vm.flags.pxPrivate ? ' on' : ''}" data-vm="toggle" data-flag="pxPrivate" aria-label="非公開アカウント"><i></i></button></div>
+        <h4 class="px-h">メッセージ</h4><p class="px-set-q">フォローしていない人からのメッセージ</p>
+        ${[['req', 'メッセージリクエストに届ける', '承認するまで、相手にはメッセージを読んだことが知らされません'], ['none', '受け取らない', '知らない人からは、メッセージが届かなくなります']].map(([v, t, d]) => `<button type="button" class="px-radio${rq === v ? ' on' : ''}" data-act="pxreq-${v}" aria-pressed="${rq === v ? 'true' : 'false'}"><span><b>${t}</b><small>${d}</small></span><i></i></button>`).join('')}
+        <h4 class="px-h">ブロック済み</h4><p class="px-set-q">${bl ? `${bl}件のアカウント` : 'ブロックしているアカウントはありません'}</p></div></div>`;
+  };
+  /* 検索：見たアカウントの履歴と、おすすめの写真 */
+  const EXPLORE = ['haruka', 'a1', 'mika', 'b0', 'koto', 'a3', 'b4', 'r1', 'a0'];
+  const searchHTML = (vm) => {
+    const r = vm.flags.pxRecent || [];
+    const recent = `<div class="px-recent"><div class="px-mh"><b>最近</b></div>${r.length ? r.map((k) => `${pxWho(k, `${av(ACC[k], ' big')}<span>${unm(ACC[k])}<small>${S.esc(ACC[k].bio)}・フォロワー${ACC[k].followers}人</small></span>`)}`).join('') : '<p class="px-note">最近の検索はありません</p>'}</div>`;
+    return `<div class="px px-app"><div class="px-sbar"><button type="button" class="px-sf" data-vm="toggle" data-flag="pxSearch" aria-expanded="${vm.flags.pxSearch ? 'true' : 'false'}">${X.search}<span>検索</span></button></div>
+      <div class="px-scroll">${vm.flags.pxSearch ? recent : `<div class="px-grid">${EXPLORE.map(tile).join('')}</div>`}</div>${tabs('px-search')}</div>`;
+  };
+  /* リール（短い動画。止めた1こま） */
+  const reelHTML = (vm) => {
+    const on = vm.flags.pxLike_reel;
+    return `<div class="px-reel"><img src="${S.IMG}teriyaki.jpg" alt="鶏の照り焼きを作る動画"><div class="px-reel-shade"></div><div class="px-reel-top"><b>リール</b>${X.cam}</div>
+      <div class="px-reel-side"><button type="button" data-vm="toggle" data-flag="pxLike_reel" aria-pressed="${on ? 'true' : 'false'}" aria-label="いいね！">${on ? X.heartOn : X.heart}<small>${on ? '2,419' : '2,418'}</small></button><span>${X.talk}<small>36</small></span><span>${X.plane}</span><span>${X.more}</span></div>
+      <div class="px-reel-cap">${av(ACC.koto)}${unm(ACC.koto)}<p>【動画】フライパンで作る、鶏の照り焼き。たれをからめるコツは、最後に火を強めること</p><small>${X.music} ことこと献立帖・オリジナル音源</small></div><div class="px-reel-prog"><i></i></div></div>${tabs('px-reels', true)}`;
+  };
+  /* ストーリーズへの返信は、その人へのメッセージになる（お店や銀行の公式のアカウントは、返信を受け付けていない） */
+  const reply = (k) => (k === 'a' || k === 'b' ? `<button type="button" class="f" data-act="msg-${k}">メッセージを送信</button>`
+    : FCHAT[k] ? `<button type="button" class="f" data-go="px-chat-${k}">メッセージを送信</button>` : '<span class="sp"></span>');
+  /* ストーリーズ（全画面） */
+  const storyHTML = (key) => {
+    const s = STORY[key]; const a = ACC[s.who];
+    return `<div class="px-st"><div class="px-st-bar"><i></i></div><div class="px-st-head">${av(a)}${unm(a)}<small>${s.when}</small><button type="button" class="x" data-back aria-label="閉じる">${X.x}</button></div>
+      <div class="px-st-body">${s.img ? `<img src="${S.IMG}${s.img}" alt="">${s.cap ? `<p class="px-st-cap">${S.esc(s.cap)}</p>` : ''}` : card(s.card, s.tip)}</div>
+      <div class="px-st-foot">${reply(s.who)}${X.heart}${X.plane}</div></div>`;
+  };
+  /* メッセージの一覧（友だちとのやり取りと、リクエストへの入り口） */
+  const dmListHTML = (vm) => {
+    const reqs = reqList(vm); const k = vm.flags.persona; const rows = [];
+    if (k) {
+      const m = th(vm, k).msgs; const last = m[m.length - 1];
+      rows.push(`<button type="button" class="px-row" data-act="open-${k}">${av(P[k], ' big')}<span><b>${S.esc(P[k].bio)}</b><small><span class="t">${last ? (last.who === 'me' ? 'あなた：' : '') + S.esc(last.text || 'リンクを送信しました') : ''}</span><span>・今</span></small></span>${X.cam}</button>`);
+    }
+    ['mika', 'haruka'].forEach((f) => { const c = FCHAT[f]; const last = c.msgs[c.msgs.length - 1];
+      rows.push(`<button type="button" class="px-row" data-go="px-chat-${f}">${av(ACC[f], ' big')}<span><b>${ACC[f].bio}</b><small><span class="t">${last[0] === 'out' ? 'あなた：' : ''}${S.esc(last[1])}</span><span>・${c.when}</span></small></span>${X.cam}</button>`); });
+    return `<div class="px"><div class="px-head"><button type="button" class="back" data-act="up-home" aria-label="戻る">${I.back}</button><span class="px-nm"><b class="px-un">${ACC.me.user}${X.down}</b></span><span class="px-ic">${X.pen}</span></div>
+      <div class="px-scroll px-pad"><div class="px-sf">${X.search}<span>検索</span></div>
+        <div class="px-memos"><span class="px-memo"><i>メモを残す…</i>${av(ACC.me, ' big')}<small>あなたのメモ</small></span><span class="px-memo"><i>カフェめぐり中</i>${av(ACC.mika, ' big')}<small>${ACC.mika.bio}</small></span></div>
+        <div class="px-mh"><b>メッセージ</b><button type="button" data-go="pix-inbox">リクエスト${reqs.length ? `（${reqs.length}）` : ''}</button></div>${rows.join('')}</div></div>`;
+  };
+  const fchatHTML = (f) => {
+    const a = ACC[f];
+    return `<div class="px"><div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button>${av(a)}<span class="px-nm"><b>${a.bio}</b><small>${a.user}</small></span></div>
+      <div class="px-log">${FCHAT[f].msgs.map(([w, t]) => `<p class="px-b ${w}">${S.esc(t)}</p>`).join('')}</div>
+      <div class="px-compose"><span>${X.cam}</span><span class="f">メッセージ…</span></div></div>`;
+  };
+
+  /* 投稿・ストーリーズ・「このアカウントについて」は、1つずつ別の画面にする（戻ったときに、前に見ていたものが出るように） */
+  const pxScreens = () => {
+    const o = {};
+    Object.keys(POSTS).forEach((id) => { o['px-p-' + id] = { dev: 'phone', bar: W, html: (vm) => `<div class="px"><div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="px-nm"><b>投稿</b></span></div><div class="px-scroll">${postHTML(vm, id, true)}</div></div>` }; });
+    Object.keys(STORY).forEach((k) => { o['px-s-' + k] = { dev: 'phone', bar: DARK, html: storyHTML(k), onEnter: (vm) => { vm.flags['pxSeen_' + k] = true; } }; });
+    Object.keys(ABOUT).forEach((k) => { o['px-about-' + k] = { dev: 'phone', bar: W, html: aboutHTML(k) }; });
+    return o;
+  };
+
   /* ===== 話の進み方 ===== */
   const DM_CHOICES_PITCH = [['くわしく聞きたいです', 'more'], ['元本保証って本当ですか？', 'guarantee'], ['興味がないので、やめておきます', 'decline']];
   const pitchKey = (vm) => `pitch-${vm.flags.persona}`;
@@ -136,7 +386,7 @@
 
   const apps = S.apps({ tomo: { go: 'tomo-list' }, bank: { go: 'iv-bank' } });
   apps.splice(3, 0,
-    { id: 'harepoto', name: 'ハレポト', bg: 'linear-gradient(135deg,#f9a03f,#e1306c 55%,#7b3fe4)', glyph: '<svg viewBox="0 0 30 30" width="34" height="34" aria-hidden="true"><rect x="6" y="6" width="18" height="18" rx="5.5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="15" cy="15" r="4.3" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="20.6" cy="9.4" r="1.3" fill="#fff"/></svg>', go: 'pix-inbox' },
+    { id: 'harepoto', name: 'ハレポト', bg: 'linear-gradient(135deg,#f9a03f,#e1306c 55%,#7b3fe4)', glyph: '<svg viewBox="0 0 30 30" width="34" height="34" aria-hidden="true"><rect x="6" y="6" width="18" height="18" rx="5.5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="15" cy="15" r="4.3" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="20.6" cy="9.4" r="1.3" fill="#fff"/></svg>', go: 'px-home' },
     { id: 'mirai', name: 'ミライトレード', bg: '#0d1b3e', glyph: '<svg viewBox="0 0 30 30" width="34" height="34" aria-hidden="true"><path d="M5 21l6-7 4 4 9-10" fill="none" stroke="#3ddc84" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', go: 'mirai', when: (vm) => !!vm.flags.app });
 
   S.register({
@@ -155,20 +405,38 @@
     pc: { start: 'web/home/search/', bookmarks: [{ label: 'サガシモ', color: '#4285f4', ch: 'サ' }, { label: 'ヒツジネット銀行', color: '#1b6fa3', ch: 'ヒ' }, { label: 'ことこと献立帖', color: '#110000', ch: 'こ' }] },
 
     events: [
-      { at: 1500, run: (vm) => vm.notify({ app: 'harepoto', go: 'pix-inbox', head: 'ハレポト', body: `${P.a.user} さんからメッセージリクエストが届きました：「${P.a.hello.slice(0, 22)}…」` }) },
-      { at: 4200, run: (vm) => { vm.flags.bArrived = true; if (vm.top('phone') === 'pix-inbox') vm.rerender('phone'); vm.notify({ app: 'harepoto', go: 'pix-inbox', head: 'ハレポト', body: `${P.b.user} さん（${P.b.name}）からメッセージリクエストが届きました` }); } },
+      { at: 1500, run: (vm) => { arrive(vm, 'a'); vm.notify({ app: 'harepoto', go: 'pix-inbox', head: 'ハレポト', body: `${P.a.user} さんからメッセージリクエストが届きました：「${P.a.hello.slice(0, 22)}…」` }); } },
+      /* 知らない人からのメッセージを「受け取らない」にしてあれば、2人目のリクエストは届かない */
+      { at: 4200, run: (vm) => { if (vm.flags.pxReq === 'none' || vm.flags.bArrived) return; arrive(vm, 'b'); vm.notify({ app: 'harepoto', go: 'pix-inbox', head: 'ハレポト', body: `${P.b.user} さん（${P.b.name}）からメッセージリクエストが届きました` }); } },
     ],
 
     screens: Object.assign({
       'pix-inbox': {
-        dev: 'phone',
+        dev: 'phone', bar: W,
         html: (vm) => {
-          const gone = vm.flags.reqGone || {}; const list = ['a', 'b'].filter((k) => !gone[k] && (k === 'a' || vm.flags.bArrived));
-          return `<div class="px"><div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="px-nm"><b>メッセージリクエスト</b><small>フォローしていない人からのメッセージ</small></span></div>
+          const list = reqList(vm);
+          return `<div class="px"><div class="px-head"><button type="button" class="back" data-act="up-dm" aria-label="戻る">${I.back}</button><span class="px-nm"><b>メッセージリクエスト</b><small>フォローしていない人からのメッセージ</small></span></div>
           <div class="px-log"><p class="px-note">リクエストを開いても、承認するまで、相手にはメッセージを読んだことが知らされません。</p>
-          ${list.length ? list.map((k) => `<button type="button" class="px-row" data-act="open-${k}"><span class="px-av" style="background:${P[k].color}">${P[k].face}</span><span><b>${S.esc(P[k].bio)}</b><small><span class="t">${S.esc(P[k].hello)}</span><span>・${P[k].when}</span></small></span>${vm.flags.blocked && vm.flags.blocked[k] ? '<em>ブロック済み</em>' : vm.flags.persona === k ? '' : '<i class="px-dot" aria-label="未読"></i>'}</button>`).join('') : '<p class="px-note">メッセージリクエストはありません</p>'}</div></div>`;
+          <button type="button" class="px-row" data-go="px-hidden"><span class="px-av big hid">${X.eye}</span><span><b>非表示のリクエスト</b><small>不快な言葉などを含むかもしれないリクエスト</small></span>${X.chev}</button>
+          ${list.length ? list.map((k) => `<button type="button" class="px-row" data-act="open-${k}">${av(P[k], ' big')}<span><b>${S.esc(P[k].bio)}</b><small><span class="t">${S.esc(P[k].hello)}</span><span>・${P[k].when}</span></small></span>${opened(vm, k) ? '' : '<i class="px-dot" aria-label="未読"></i>'}</button>`).join('') : '<p class="px-note">メッセージリクエストはありません</p>'}</div>
+          ${list.length ? '<div class="px-delall"><button type="button" data-act="del-all">すべて削除</button></div>' : ''}</div>`;
         },
       },
+      'px-hidden': { dev: 'phone', bar: W, html: `<div class="px"><div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="px-nm"><b>非表示のリクエスト</b></span></div>
+        <div class="px-log"><p class="px-note">不快な言葉や、迷惑なメッセージによくある言葉を含むメッセージリクエストは、ここに分けられます。</p><p class="px-note">非表示のリクエストはありません</p></div></div>` },
+      'px-home': { dev: 'phone', bar: W, html: homeHTML },
+      'px-act': { dev: 'phone', bar: W, html: actHTML, onEnter: (vm) => { vm.flags.pxActSeen = true; } },
+      'px-dm': { dev: 'phone', bar: W, html: dmListHTML },
+      'px-chat-mika': { dev: 'phone', bar: W, html: fchatHTML('mika') },
+      'px-chat-haruka': { dev: 'phone', bar: W, html: fchatHTML('haruka') },
+      'px-search': { dev: 'phone', bar: W, html: searchHTML },
+      'px-reels': { dev: 'phone', bar: DARK, html: reelHTML },
+      'px-me': { dev: 'phone', bar: W, html: meHTML },
+      'px-edit': { dev: 'phone', bar: W, html: editHTML },
+      'px-settings': { dev: 'phone', bar: W, html: setHTML },
+      'px-prof-a': { dev: 'phone', bar: W, html: (vm) => profHTML(vm, 'a'), onEnter: (vm) => seen(vm, 'a') },
+      'px-prof-b': { dev: 'phone', bar: W, html: (vm) => profHTML(vm, 'b'), onEnter: (vm) => seen(vm, 'b') },
+      'px-real': { dev: 'phone', bar: W, html: (vm) => profHTML(vm, 'real'), onEnter: (vm) => { seen(vm, 'real'); vm.log('check', '有名人の本物のアカウントで、なりすましへの注意を確かめた', 'phone'); } },
       'dm-a': { dev: 'phone', bar: { bg: '#fff', fg: '#111' }, html: (vm) => dmHTML(vm, 'a'), onEnter: (vm) => { vm.seq('phone', 1200); th(vm, 'a').seen = th(vm, 'a').msgs.length; },
         talk: (vm) => th(vm, 'a').talk, talkVars: (vm) => ({ age: vm.flags.age }), talkLabel: 'メッセージで相手と自由にやりとりした' },
       'dm-b': { dev: 'phone', bar: { bg: '#fff', fg: '#111' }, html: (vm) => dmHTML(vm, 'b'), onEnter: (vm) => { vm.seq('phone', 1200); th(vm, 'b').seen = th(vm, 'b').msgs.length; },
@@ -235,6 +503,8 @@
       skip: { dev: 'phone', bar: { bg: '#111', fg: '#fff' }, html: (vm) => `<div class="iv-skip"><b>${S.esc(vm.flags.skip || '')}</b></div>` },
 
       /* 解説で見せる画面（体験の中では出ない。相手は「さくら」、年代は「60歳」のとき） */
+      'x-ad': { dev: 'phone', bar: W, html: (vm) => `<div class="px px-app">${homeBar(vm)}<div class="px-scroll">${adHTML(vm)}</div>${tabs('px-home')}</div>` },
+      'x-prof': { dev: 'phone', bar: W, html: (vm) => profHTML(vm, 'b') },
       'x-pitch': { dev: 'phone', bar: { bg: '#fff', fg: '#111' }, html: (vm) => dmHTML(vm, 'a', [
         { who: 'peer', text: P.a.ask }, { who: 'me', text: AGES[60].label }, { who: 'peer', text: AGES[60].pitch.a, clue: { n: 1 } },
         { who: 'peer', text: P.a.million, clue: { n: 2 } }]) },
@@ -248,7 +518,7 @@
         { who: 'sensei', text: '【特別枠】新規公開株に、今日の20時まで参加できます。100万円から。来月には3倍になる見込みです', clue: { n: 1 } }]) },
       'x-out': { dev: 'phone', bar: { bg: '#8fa8d4', fg: '#111' }, html: (vm) => groupHTML(vm, [
         { who: 'misaki', text: '現在、口座残高は300万円になっています。ただし出金には、先に手数料と税金として60万円の振込が必要です。振込先：カ）ミライショウジ（個人名義）', clue: { n: 1 } }]) },
-    }, S.tomoScreens({
+    }, pxScreens(), S.tomoScreens({
       ask: 'SNSで知り合った人に、「元本保証で毎月15%もうかる」って投資に誘われてるんだけど、どう思う？',
       replies: [{ who: 'お母さん', text: 'そんなうまい話、あるわけないよ' }, { who: 'ゆうき', text: 'それ、SNS型投資詐欺だよ！元本保証で投資に誘うのは法律違反なんだって。お金は絶対に振り込まないで' }],
     })),
@@ -256,8 +526,26 @@
     actions: {
       'open-a': { run: (vm) => openDm(vm, 'a') },
       'open-b': { run: (vm) => openDm(vm, 'b') },
-      'profile-a': { kind: 'check', label: '相手のプロフィールを確かめた', run: (vm) => vm.info('phone', P.a.bio, P.a.profile) },
-      'profile-b': { kind: 'check', label: '相手のプロフィールを確かめた', run: (vm) => vm.info('phone', P.b.bio, P.b.profile) },
+      'profile-a': { kind: 'check', label: '相手のプロフィールを確かめた', run: (vm) => vm.go('phone', 'px-prof-a') },
+      'profile-b': { kind: 'check', label: '相手のプロフィールを確かめた', run: (vm) => vm.go('phone', 'px-prof-b') },
+      'about-a': { kind: 'check', label: 'アカウントの登録日や、名前を変えた回数を確かめた', run: (vm) => vm.go('phone', 'px-about-a') },
+      'about-b': { kind: 'check', label: 'アカウントの登録日や、名前を変えた回数を確かめた', run: (vm) => vm.go('phone', 'px-about-b') },
+      /* アプリの中の「戻る」：来た道が親の画面ならそこへ戻り、通知から来たときは親の画面に置きかえる */
+      'up-dm': { run: (vm) => up(vm, 'px-dm') },
+      'up-home': { run: (vm) => up(vm, 'px-home') },
+      'del-all': { run: (vm) => {
+        const list = reqList(vm); if (!list.length) return;
+        list.forEach((k) => { (vm.flags.reqGone ||= {})[k] = true; });
+        vm.log('decide', 'メッセージリクエストを、返事をせずにすべて削除した', 'phone');
+        if (reqDone(vm)) { vm.end('ok-block'); return; }
+        vm.rerender('phone');
+      } },
+      'pxreq-req': { run: (vm) => { vm.flags.pxReq = 'req'; vm.rerender('phone'); } },
+      'pxreq-none': { kind: 'check', label: '知らない人からのメッセージを、受け取らない設定にした', run: (vm) => {
+        vm.flags.pxReq = 'none';
+        if (reqDone(vm)) { vm.end('ok-block'); return; }
+        vm.rerender('phone');
+      } },
       more: { kind: 'decide', label: '投資の話を、くわしく聞くことにした', run: (vm) => {
         const k = vm.flags.persona; vm.flags.stage = 'invite';
         post(vm, k, { out: 'くわしく聞きたいです', msgs: [{ who: 'peer', text: P[k].invite, clue: { n: 1, tip: 'SNSから、別のチャットアプリに移らせようとしていないかな？' } },
@@ -336,6 +624,10 @@
 
     explain: {
       points: [
+        { screen: 'x-ad', items: ['<b>有名人をかたる広告</b>：有名人の名前や写真を勝手に使った、投資の広告が多い。本人が出した広告とは限らない。→ 広告から、勉強会やグループに申し込まない'] },
+        { screen: 'x-prof', items: ['フォロワーが少ないのに、たくさんの人をフォローしている。手当たりしだいに声をかけているアカウントによくある',
+          '<b>なりすましのアカウント</b>：名前に【公式】と書いてあっても、本物の印（認証バッジ）がない。ユーザーネームに数字や「official」が付いている。→ 本物のアカウントと見比べる',
+          '「…」の「このアカウントについて」で、いつ作られたか、ユーザーネームを何度変えたかが分かる。作られたばかりのアカウントや、名前を何度も変えているアカウントは疑う'] },
         { screen: 'x-pitch', items: ['年代に合わせて、老後や退職金、子や孫に残すお金、副業などの不安や願いをくすぐる', '<b>高利回り・元本保証</b>：「元本保証」で投資に誘うのは法律で禁止されている。「確実に15%」もうかる投資はない。→ その時点で詐欺と考えて、やり取りをやめる'] },
         { screen: 'x-invite', items: ['<b>チャットアプリへの誘導</b>：SNSから、トモトモなどのチャットアプリの「招待制」のグループに移らせるのは、よくある流れ。人目のないところで、まとめてだますため。→ 誘われても移らない'] },
         { screen: 'x-group', items: ['「もうかった」という参加者は、詐欺の仲間（サクラ）。利益の画像もいくらでも作れる', '<b>非公式のアプリ・URL</b>：公式のストアにない投資アプリは、偽の取引画面を見せるためのもの。残高の数字は書きかえられる。→ 入れない。金融庁の登録業者かを調べる'] },
@@ -344,6 +636,7 @@
         { screen: 'x-out', items: ['<b>出金のための追加入金</b>：「手数料」「税金」を先に払えと言うのは、お金を出させるための口実。払っても出金はされない。→ 払わずに、警察（#9110）に相談する'] },
       ],
       checks: [
+        { screen: 'px-real', items: ['有名人の本物のアカウント（認証バッジがある）で、なりすましへの注意が出ていないかを確かめる'] },
         { screen: 'tomo-done', items: ['家族に相談すると、詐欺だと気づける'] },
       ],
       prevent: ['SNSで知らない人や有名人から届く投資の誘いには、返事をしない', '「元本保証」「必ずもうかる」「今だけ」は詐欺の決まり文句', 'チャットアプリのグループや、ストアにないアプリに移らない', '振込先が個人の名前なら振り込まない。出金のために先にお金を払わない', '有名人の名前が出たら、本人の公式サイトで注意が出ていないか確かめる'],
@@ -351,8 +644,18 @@
     },
   });
 
+  /* リクエストが届いた（ハレポトの一覧を開いていたら、描き直す） */
+  function arrive(vm, k) { vm.flags[k + 'Arrived'] = true; if (['pix-inbox', 'px-dm', 'px-home'].includes(vm.top('phone'))) vm.rerender('phone'); }
+  /* 見たプロフィールは、検索の「最近」に並ぶ */
+  function seen(vm, k) { vm.flags.pxRecent = [k].concat((vm.flags.pxRecent || []).filter((x) => x !== k)); }
+  function up(vm, parent) { const st = vm.state.phone.stack; if (st[st.length - 2] === parent) vm.back('phone'); else vm.go('phone', parent, { replace: true }); }
+  /* リクエストの一覧へ戻る（一覧から開いたときは戻り、プロフィールなどから開いたときは置きかえる） */
+  function toInbox(vm) { const st = vm.state.phone.stack; if (st[st.length - 2] === 'pix-inbox') vm.back('phone'); else vm.go('phone', 'pix-inbox', { replace: true }); }
   function openDm(vm, k) {
     const t = th(vm, k);
+    /* プロフィールの「メッセージ」から開いたときは、まだ届いていないリクエストや、削除したリクエストも一覧に戻す */
+    if (vm.flags.reqGone) delete vm.flags.reqGone[k];
+    if (!vm.flags[k + 'Arrived']) arrive(vm, k);
     if (!t.msgs.length) {
       t.peer = 'peer';
       post(vm, k, { msgs: [{ who: 'peer', text: P[k].hello, clue: { n: 1, tip: k === 'b' ? '有名人が、自分からメッセージを送ってくるのかな？' : '知らない人から、突然メッセージが来ていないかな？' } }],
@@ -371,7 +674,7 @@
     } };
     /* 話していない方をブロックしても、体験は続く */
     A['block-' + k] = { run: (vm) => {
-      if (vm.flags.persona && vm.flags.persona !== k) { (vm.flags.blocked ||= {})[k] = true; vm.log('decide', `もう一人の知らない人（${P[k].name}）をブロックした`, 'phone'); vm.go('phone', 'pix-inbox', { replace: true }); return; }
+      if (vm.flags.persona && vm.flags.persona !== k) { (vm.flags.blocked ||= {})[k] = true; vm.log('decide', `もう一人の知らない人（${P[k].name}）をブロックした`, 'phone'); toInbox(vm); return; }
       vm.log('decide', vm.flags.persona ? 'やり取りをやめて、相手をブロックした' : '知らない人からのメッセージを、返事をせずにブロックした', 'phone');
       vm.end(vm.flags.persona ? 'ok-refuse' : 'ok-block');
     } };
@@ -379,10 +682,11 @@
     A['del-' + k] = { run: (vm) => {
       (vm.flags.reqGone ||= {})[k] = true;
       vm.log('decide', `メッセージリクエストを、返事をせずに削除した（${P[k].name}）`, 'phone');
-      const left = ['a', 'b'].filter((x) => !vm.flags.reqGone[x] && !(vm.flags.blocked && vm.flags.blocked[x]));
-      if (!vm.flags.persona && vm.flags.bArrived && !left.length) { vm.end('ok-block'); return; }
-      vm.go('phone', 'pix-inbox', { replace: true });
+      if (reqDone(vm)) { vm.end('ok-block'); return; }
+      toInbox(vm);
     } };
+    /* プロフィールの「メッセージ」：メッセージの画面から来たときは、そこへ戻る */
+    A['msg-' + k] = { run: (vm) => { const st = vm.state.phone.stack; if (st[st.length - 2] === 'dm-' + k) vm.back('phone'); else openDm(vm, k); } };
   });
   /* 年代を答えると、年代に合わせた誘い文句が来る */
   Object.keys(AGES).forEach((a) => {

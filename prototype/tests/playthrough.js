@@ -135,10 +135,20 @@ async function finish(p, expect) {
   await actp(p, 'pay-fee'); await actp(p, 'transfer'); console.log('⑥A', await finish(p, '出金の手数料'));
   // ⑥ 桐島ゆうじ（なりすまし）：プロフィールを見て、ブロックする道
   await invest(p); await actp(p, 'open-b'); await wait(p, 1500); await actp(p, 'profile-b'); await wait(p, 200); await ph(p, 'p6-profile');
-  await p.click('[data-vm="info-close"]'); await actp(p, 'block-b'); console.log('⑥B', await finish(p, '知らない人の誘い'));
+  await p.click('.vm-phone .px-head [data-back]'); await actp(p, 'block-b'); console.log('⑥B', await finish(p, '知らない人の誘い'));
   // ⑥ 2つのメッセージリクエストを、承認しないで削除する道
   await invest(p); await actp(p, 'open-a'); await wait(p, 800); await ph(p, 'p6-request'); await actp(p, 'del-a');
   await actp(p, 'open-b'); await wait(p, 800); await actp(p, 'del-b'); console.log('⑥C', await finish(p, '知らない人の誘い'));
+  // ⑥ ハレポトをホームから開き、広告 → なりすましのプロフィール →「このアカウントについて」→ 本物のアカウントを見てから、リクエストをすべて削除する道
+  await start(p, 'invest'); await wait(p, 4600); await p.click('.vm-phone [data-vm="unlock"]').catch(() => {});
+  await p.click('.vm-phone [data-app="harepoto"]'); await wait(p, 200); await ph(p, 'p6-sns-home');
+  await actp(p, 'profile-b'); await actp(p, 'about-b'); await ph(p, 'p6-sns-about'); await p.click('.vm-phone .px-head [data-back]');
+  await p.click('.vm-phone [data-go="px-real"]'); await wait(p, 200); await ph(p, 'p6-sns-real');
+  await p.click('.vm-phone .px-head [data-back]'); await p.click('.vm-phone .px-head [data-back]');
+  await p.click('.vm-phone .px-bar [data-go="px-dm"]'); await p.click('.vm-phone [data-go="pix-inbox"]'); await ph(p, 'p6-sns-requests');
+  await actp(p, 'del-all'); console.log('⑥D', await finish(p, '知らない人の誘い'));
+  const log6 = await p.$$eval('.actlog li', (l) => l.map((x) => x.textContent));
+  for (const want of ['プロフィールを確かめた', '名前を変えた回数', '本物のアカウント', 'すべて削除']) if (!log6.some((x) => x.includes(want))) errors.push(`⑥D の記録に「${want}」がない`);
   await p.evaluate(() => { window.SagiSim.timeScale = 1; });
   await p.click('a[href="#/explain/invest"]'); await p.waitForSelector('.point .mini'); await wait(p, 300);
   await p.screenshot({ path: `${OUT}/p6-explain.png`, fullPage: true });
