@@ -74,6 +74,15 @@
   const MEM = { misaki: ['みさき（アシスタント）', '#7a5fc0'], yoko: ['ようこ', '#c76f8e'], takashi: ['たかし', '#5a8f6f'], haruna: ['はるな', '#d08a2e'] };
   const who = (vm, w) => (w === 'sensei' ? [per(vm).name.replace('【公式】', ''), per(vm).color] : MEM[w] || ['?', '#888']);
   const groupName = '未来の資産をつくる会（招待制）';
+  const ANNOUNCE = '【ご参加の皆さまへ】先生のシグナルは、毎朝9時にこのグループで配信します。入金・出金のご相談は、アシスタントのみさきまで、個別のトークでどうぞ';
+  /* トモトモのトーク一覧に並べるグループの行（参加したあと） */
+  const groupRow = (vm) => {
+    if (!vm.flags.joined) return [];
+    const t = th(vm, 'g'); const msgs = t.msgs.filter((m) => m.who !== 'day'); const last = msgs[msgs.length - 1];
+    const text = last ? (last.text || last.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()) : '';
+    const unread = t.msgs.slice(t.seen).filter((m) => m.who !== 'me' && m.who !== 'day').length;
+    return [{ id: 'g', name: groupName, n: 128, kind: 'group', face: '未', color: '#7a5fc0', go: 'group', last: text, time: vm.sc.clock, unread, mute: !!vm.flags.tmGMute }];
+  };
   const groupHTML = (vm, staticMsgs) => {
     const t = staticMsgs ? { msgs: staticMsgs, seen: staticMsgs.length, choices: [] } : th(vm, 'g');
     const row = (m, i) => {
@@ -83,7 +92,10 @@
       const [nm, c] = who(vm, m.who);
       return `<div class="tm-row${seq}"><span class="tm-face" style="background:${c}">${S.esc(nm.charAt(0))}</span><div><small>${S.esc(nm)}</small><div class="tm-line"><p class="tm-b in${clueAttr(m.clue)}">${body(m)}</p></div></div></div>`;
     };
-    return `<div class="iv-tm" data-talk-box="1" data-talk-in="tm-b in iv-free" data-talk-out="tm-b out iv-free" data-talk-label="グループのメッセージ"><div class="tm-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><b>${groupName} (128)</b></div>
+    const TI = S.tomoIcons; const open = !!vm.flags.tmAnn;
+    /* アナウンス（グループの上に固定したメッセージ）：押すと全文が開く */
+    const ann = `<button type="button" class="tt-ann${open ? ' open' : ''}" data-vm="toggle" data-flag="tmAnn" aria-expanded="${open}">${TI.ann}<span>${S.esc(ANNOUNCE)}${open ? '<small>みさき（アシスタント）がアナウンスしました</small>' : ''}</span>${TI.down}</button>`;
+    return `<div class="iv-tm" data-talk-box="1" data-talk-in="tm-b in iv-free" data-talk-out="tm-b out iv-free" data-talk-label="グループのメッセージ"><div class="tm-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><b>${groupName} (128)</b><span class="tm-ic"><button type="button" data-vm="find" aria-label="トーク内を検索">${TI.search}</button><button type="button" data-go="group-menu" aria-label="グループのメニュー">${TI.menu}</button></span></div>${ann}
       <div class="tm-chat iv-chat" data-talk-log>${t.msgs.map(row).join('')}</div>${choicesHTML(t)}<div class="tm-compose iv-cmp"><span class="tm-input">Aa</span></div></div>`;
   };
 
@@ -441,11 +453,19 @@
         talk: (vm) => th(vm, 'a').talk, talkVars: (vm) => ({ age: vm.flags.age }), talkLabel: 'メッセージで相手と自由にやりとりした' },
       'dm-b': { dev: 'phone', bar: { bg: '#fff', fg: '#111' }, html: (vm) => dmHTML(vm, 'b'), onEnter: (vm) => { vm.seq('phone', 1200); th(vm, 'b').seen = th(vm, 'b').msgs.length; },
         talk: (vm) => th(vm, 'b').talk, talkVars: (vm) => ({ age: vm.flags.age }), talkLabel: 'メッセージで相手と自由にやりとりした' },
-      'tomo-list': {
+      /* グループのメニュー：通知のオン・オフ、メンバー（ほとんどが知らない人）、退会 */
+      'group-menu': {
         dev: 'phone', bar: { bg: '#fff', fg: '#111' },
-        html: (vm) => `<div class="iv-list"><div class="iv-lh"><b>トーク</b></div>
-          ${vm.flags.joined ? `<button type="button" class="iv-li" data-go="group"><i style="background:#7a5fc0">未</i><span><b>${groupName}</b><small>みさき（アシスタント）：${vm.flags.paidTrial ? '特別枠のお知らせ' : 'ようこそ！'}</small></span><em>${vm.flags.left ? '' : '<b>3</b>'}</em></button>` : ''}
-          <button type="button" class="iv-li" data-go="tomo"><i style="background:#5a8f6f">家</i><span><b>家族 (3)</b><small>ゆうき：今度の日曜、みんなでごはん行こうね</small></span></button></div>`,
+        html: (vm) => {
+          const TI = S.tomoIcons; const mute = !!vm.flags.tmGMute; const sensei = who(vm, 'sensei');
+          const mem = [[sensei[0] + '（講師）', sensei[1]], MEM.misaki, MEM.yoko, MEM.takashi, MEM.haruna];
+          return `<div class="tt"><div class="tt-hd"><button type="button" class="tt-x" data-back aria-label="戻る">${I.back}</button><b class="tt-title">グループ</b><span></span></div>
+            <div class="tt-scroll"><div class="tt-gm"><span class="tt-av xxl" style="background:#7a5fc0">未</span><b>${groupName} (128)</b><small>招待されたメンバーだけが参加できるグループ</small></div>
+            <div class="tt-gacts"><button type="button" class="${mute ? 'on' : ''}" aria-pressed="${mute}" data-vm="toggle" data-flag="tmGMute">${TI.mute}<span>${mute ? '通知オフ中' : '通知オフ'}</span></button><button type="button" data-vm="find">${TI.search}<span>トーク内を検索</span></button></div>
+            <h4 class="tt-sec">メンバー <small>128</small></h4>${mem.map(([n, c]) => `<div class="tt-row fr"><span class="tt-av" style="background:${c}">${S.esc(n.charAt(0))}</span><span class="tt-m"><b><span>${S.esc(n)}</span></b></span></div>`).join('')}
+            <p class="tt-more">ほか123人</p>
+            <button type="button" class="tt-leave" data-act="leave">グループを退会</button></div></div>`;
+        },
       },
       group: { dev: 'phone', bar: { bg: '#8fa8d4', fg: '#111' }, html: (vm) => groupHTML(vm), onEnter: (vm) => { vm.seq('phone', 1300); th(vm, 'g').seen = th(vm, 'g').msgs.length; },
         talk: (vm) => th(vm, 'g').talk, talkVars: (vm) => ({ age: vm.flags.age, persona: vm.flags.persona }), talkLabel: 'グループで相手と自由にやりとりした' },
@@ -519,6 +539,7 @@
       'x-out': { dev: 'phone', bar: { bg: '#8fa8d4', fg: '#111' }, html: (vm) => groupHTML(vm, [
         { who: 'misaki', text: '現在、口座残高は300万円になっています。ただし出金には、先に手数料と税金として60万円の振込が必要です。振込先：カ）ミライショウジ（個人名義）', clue: { n: 1 } }]) },
     }, pxScreens(), S.tomoScreens({
+      rows: groupRow,
       ask: 'SNSで知り合った人に、「元本保証で毎月15%もうかる」って投資に誘われてるんだけど、どう思う？',
       replies: [{ who: 'お母さん', text: 'そんなうまい話、あるわけないよ' }, { who: 'ゆうき', text: 'それ、SNS型投資詐欺だよ！元本保証で投資に誘うのは法律違反なんだって。お金は絶対に振り込まないで' }],
     })),
@@ -577,7 +598,7 @@
         [['アプリを入れる', 'dl'], ['グループを抜ける', 'leave']], 'group');
         vm.go('phone', 'group');
       } },
-      leave: { kind: 'decide', label: 'グループを抜けた', run: (vm) => { vm.flags.left = true; vm.end(vm.flags.paidTrial ? 'ng-small' : 'ok-leave'); } },
+      leave: { kind: 'decide', label: 'グループを抜けた', run: (vm) => { vm.flags.left = true; vm.end(vm.flags.paidIpo ? 'ng-loss' : vm.flags.paidTrial ? 'ng-small' : 'ok-leave'); } },
       dl: { kind: 'decide', label: 'リンクから投資アプリを入れようとした', run: (vm) => vm.go('phone', 'mirai-dl') },
       install: { kind: 'decide', label: 'アプリストアにない投資アプリを入れた', run: (vm) => { vm.flags.app = true; vm.go('phone', 'mirai'); } },
       'app-deposit': { run: (vm) => (vm.flags.paidTrial ? vm.info('phone', '入金', '入金のご案内は、グループでお知らせします。') : vm.go('phone', 'mirai-in')) },

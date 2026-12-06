@@ -428,7 +428,7 @@
     /* 押したものに合わせて、いまのページを描き直す（スクロールの位置はそのまま） */
     rerender(dev) {
       /* スクロールする枠は、1画面に複数あることもある（外側の .pscreen が先に見つかるので、全部の位置を順に覚えておく） */
-      const SEL = '.b-body, .mb-page, .ap-body, .px-scroll, .pscreen';
+      const SEL = '.b-body, .mb-page, .ap-body, .px-scroll, .tt-scroll, .tm-chat, [data-talk-log], .pscreen';
       const keep = [...this.devEl(dev).querySelectorAll(SEL)].map((e) => e.scrollTop);
       if (dev === 'pc') this.renderPC(); else this.renderPhone();
       this.devEl(dev).querySelectorAll(SEL).forEach((e, i) => { if (keep[i]) e.scrollTop = keep[i]; });

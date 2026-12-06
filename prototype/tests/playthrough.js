@@ -43,7 +43,7 @@ async function finish(p, expect) {
   await p.click('.vm-phone [data-vm="unlock"]'); await p.click('.vm-phone [data-app="hashire"]');
   await p.click('.vm-pc [data-vm="bm"][data-i="0"]'); await wait(p, 200);
   await p.screenshot({ path: `${OUT}/p1-check.png` });
-  await p.click('.vm-phone [data-vm="home"]'); await p.click('.vm-phone [data-app="tomo"]'); await act(p, 'consult'); await wait(p, 2500);
+  await p.click('.vm-phone [data-vm="home"]'); await p.click('.vm-phone [data-app="tomo"]'); await p.click('.vm-phone .tt-row[data-go="tomo"]'); await act(p, 'consult'); await wait(p, 2500);
   await p.click('.vm-phone [data-vm="home"]'); await p.click('.vm-phone [data-app="sms"]');
   await p.screenshot({ path: `${OUT}/p1-sms-list.png` }); await p.click('.vm-phone [data-go="phone:sms"]');
   await p.click('[data-vm="hint"]'); await wait(p, 300); await p.screenshot({ path: `${OUT}/p1-hint.png` });
@@ -152,6 +152,26 @@ async function finish(p, expect) {
   await p.evaluate(() => { window.SagiSim.timeScale = 1; });
   await p.click('a[href="#/explain/invest"]'); await p.waitForSelector('.point .mini'); await wait(p, 300);
   await p.screenshot({ path: `${OUT}/p6-explain.png`, fullPage: true });
+  // ⑥ グループに参加してから、グループのメニューで「退会」する道（トモトモのトーク一覧から入り直す）
+  await invest(p); await actp(p, 'open-a'); await wait(p, 1500); await actp(p, 'reply-a'); await wait(p, 3000); await actp(p, 'age-40'); await wait(p, 4500);
+  await actp(p, 'more'); await wait(p, 4000); await actp(p, 'join'); await wait(p, 8500);
+  await p.click('.vm-phone [data-vm="home"]'); await p.click('.vm-phone [data-app="tomo"]'); await ph(p, 'p6-tomo-list');
+  if (!(await p.$('.vm-phone .tt-row[data-go="group"]'))) errors.push('⑥E トークの一覧に、参加したグループがない');
+  await p.click('.vm-phone .tt-row[data-go="group"]'); await p.click('.vm-phone .tt-ann'); await p.click('.vm-phone [data-go="group-menu"]'); await ph(p, 'p6-group-menu');
+  await actp(p, 'leave'); console.log('⑥E', await finish(p, 'お金を入れる前にやめた'));
+  // ① 家族のグループではなく、お母さんとの1対1のトークで相談する（友だち → プロフィール → トーク）
+  await start(p, 'phishing'); await wait(p, 2300); await p.click('.vm-phone [data-vm="unlock"]'); await p.click('.vm-phone [data-app="tomo"]');
+  await p.click('.vm-phone [data-flag="tmView"][data-value="friends"]'); await p.click('.vm-phone .tt-row[data-go="tomo-p-mom"]');
+  await p.click('.vm-phone [data-go="tomo-c-mom"]'); await act(p, 'consult'); await wait(p, 2600); await ph(p, 'p1-tomo-mom');
+  if ((await p.$$('.vm-phone .tm-row.seq.show')).length !== 2) errors.push('① お母さんからの返事が2つ出ていない');
+  await p.click('.vm-phone .tm-head [data-back]'); await p.click('.vm-phone .tt-ph [data-back]'); await p.click('.vm-phone [data-flag="tmView"][data-value="talk"]');
+  const momRow = await p.textContent('.vm-phone .tt-row[data-go="tomo-done-mom"]').catch(() => '');
+  if (!momRow.includes('荷物があるか')) errors.push('① トークの一覧に、お母さんの返事が出ていない');
+  await p.click('.vm-phone [data-vm="home"]'); await p.click('.vm-phone [data-app="sms"]'); await p.click('.vm-phone [data-go="phone:sms"]');
+  await act(p, 'delete'); console.log('①C', await finish(p, '見抜けた'));
+  const log1c = await p.$$eval('.actlog li', (l) => l.map((x) => x.textContent));
+  if (!log1c.some((x) => x.includes('家族に相談した'))) errors.push('①C の記録に「家族に相談した」がない');
+  await p.evaluate(() => { window.SagiSim.timeScale = 1; });
   await p.goto(PAGE + '#/mode'); await wait(p, 200); await p.screenshot({ path: `${OUT}/mode.png`, fullPage: true });
 
   // スマホの幅：1台ずつ表示し、下のボタンで切り替える

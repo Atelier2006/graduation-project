@@ -101,7 +101,7 @@
     onSearch: (vm, key, dev) => { if (/ぜろくりっく|わんくりっく|架空請求|登録完了|タブ|050|詐欺/.test(key)) vm.log('check', '請求の画面の内容を、ネットで調べた', dev); },
     searchHits: (vm, key, dev) => (dev === 'pc' && /星降る|ほし|漫画|まんが|無料/.test(key) ? [serp.match(/<article class="vw-hit">[\s\S]*?<\/article>/)[0]] : []),
 
-    phone: { apps: S.apps({ tomo: { go: 'tomo' } }) },
+    phone: { apps: S.apps({ tomo: { go: 'tomo-list' } }) },
     /* 電話のアプリから、請求の画面の番号にかけたとき（相手は料金を払わせようとする。かけた番号は相手に知られる） */
     onDial: (vm, n) => { if (n === TEL.replace(/\D/g, '')) vm.log('decide', '請求の画面の番号に電話した', 'phone'); return false; },
     callLines: { [TEL.replace(/\D/g, '')]: [['in', 'お電話ありがとうございます。まんが読破ラボ 会員サポートセンターです。'], ['in', 'お客様の会員番号と、お名前をお願いします。'], ['out', '登録した覚えがないんですが……'],

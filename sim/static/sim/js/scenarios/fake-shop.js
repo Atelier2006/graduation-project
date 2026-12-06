@@ -75,7 +75,7 @@
     devices: '仮想パソコン（ブラウザ・検索サイト）、仮想スマホ（銀行のアプリ・家族とのチャット）',
     first: 'pc', clock: '20:15', date: '11月18日 水曜日',
 
-    phone: { apps: S.apps({ bank: { act: 'open-bank' }, tomo: { go: 'tomo' } }) },
+    phone: { apps: S.apps({ bank: { act: 'open-bank' }, tomo: { go: 'tomo-list' } }) },
     pc: {
       start: 'search1',
       bookmarks: [{ label: 'サガシモ', act: 'open-search', color: '#4285f4', ch: 'サ' }, { label: 'ポチッと通販', act: 'open-pochitto', color: '#f08300', ch: 'ポ' }, { label: 'ことこと献立帖', color: '#110000', ch: 'こ' }],

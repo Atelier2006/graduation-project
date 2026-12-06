@@ -106,7 +106,7 @@
     devices: '仮想パソコン（ブラウザ）、仮想スマホ（電話・ブラウザ・家族とのチャット）',
     first: 'pc', clock: '14:20', date: '11月18日 水曜日',
 
-    phone: { apps: S.apps({ tel: { go: 'dialer' }, browser: { go: 'm-search-home' }, tomo: { go: 'tomo' } }) },
+    phone: { apps: S.apps({ tel: { go: 'dialer' }, browser: { go: 'm-search-home' }, tomo: { go: 'tomo-list' } }) },
     pc: {
       start: 'recipe',
       bookmarks: [{ label: 'サガシモ', color: '#4285f4', ch: 'サ' }, { label: 'ことこと献立帖', go: 'recipe', color: '#110000', ch: 'こ' }, { label: 'ヒツジネット銀行', color: '#1b6fa3', ch: 'ヒ' }],

@@ -323,7 +323,10 @@
     } else if (p === 'contacts' || p === 'c') {
       if (p === 'c' && FAMILY[arg]) {
         const f = FAMILY[arg];
-        body = `<div class="ap-ct"><span class="tm-face f-${f.face}">${esc(f.name.charAt(0))}</span><h2>${esc(f.name)}</h2><div class="ap-ct-acts"><button type="button" data-go="phone:${vm.sc.screens.tomo ? (vm.sc.screens['tomo-list'] ? 'tomo-list' : 'tomo') : 'app:sms/mom'}">${g('<path d="M12 5c-4.7 0-8.5 3-8.5 6.7 0 2.1 1.2 4 3.1 5.2L6 20l3.4-1.8c.8.2 1.7.3 2.6.3 4.7 0 8.5-3 8.5-6.8S16.7 5 12 5z"/>')}メッセージ</button><button type="button" data-vm="dial" data-num="${arg}">${g('<path d="M7.5 4.5h3l1.3 4-2 1.6a11 11 0 0 0 4.6 4.6l1.6-2 4 1.3v3c0 1.1-.9 2-2 2C10.6 19 5 13.4 5 6.5c0-1.1.9-2 2-2z"/>')}発信</button></div>
+        /* 「メッセージ」は、チャットアプリのその人とのトークを開く（相談を送ったあとなら、返事のあるトーク） */
+        const tk = f.face === 'm' ? 'mom' : 'yuki';
+        const tgo = vm.sc.screens['tomo-c-' + tk] ? ((vm.flags.tmDone || {})[tk] ? 'tomo-done-' : 'tomo-c-') + tk : 'app:sms/' + tk;
+        body = `<div class="ap-ct"><span class="tm-face f-${f.face}">${esc(f.name.charAt(0))}</span><h2>${esc(f.name)}</h2><div class="ap-ct-acts"><button type="button" data-go="phone:${tgo}">${g('<path d="M12 5c-4.7 0-8.5 3-8.5 6.7 0 2.1 1.2 4 3.1 5.2L6 20l3.4-1.8c.8.2 1.7.3 2.6.3 4.7 0 8.5-3 8.5-6.8S16.7 5 12 5z"/>')}メッセージ</button><button type="button" data-vm="dial" data-num="${arg}">${g('<path d="M7.5 4.5h3l1.3 4-2 1.6a11 11 0 0 0 4.6 4.6l1.6-2 4 1.3v3c0 1.1-.9 2-2 2C10.6 19 5 13.4 5 6.5c0-1.1.9-2 2-2z"/>')}発信</button></div>
           ${group([row('携帯電話', { sub: f.show })])}</div>`;
       } else {
         body = `<h2 class="ap-big">連絡先</h2>${group([`<div class="ap-me sm"><span>山</span><b>山田 恵子<small>自分のカード　090-6218-4407</small></b></div>`])}

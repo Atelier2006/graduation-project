@@ -135,7 +135,7 @@
     /* 自分で検索しても、あやしいサイトが上の方に出てくる（スマホのとき） */
     searchHits: (vm, key, dev) => (dev === 'phone' && /あの夏|どらま|見逃し|最終話|無料/.test(key) ? [serp.match(/<article class="vw-hit">[\s\S]*?<\/article>/)[0]] : []),
 
-    phone: { apps: S.apps({ browser: { go: 'p-search' }, tomo: { go: 'tomo' } }) },
+    phone: { apps: S.apps({ browser: { go: 'p-search' }, tomo: { go: 'tomo-list' } }) },
     /* 電話のアプリから、画面に出た番号を自分で押してかけたとき */
     onDial: (vm, n) => { if (n === TEL.replace(/\D/g, '')) { vm.act('call', 'phone'); return true; } return false; },
     /* スマホの設定で、ソフトウェアが最新か確かめられる（「更新してください」の画面とくらべる） */

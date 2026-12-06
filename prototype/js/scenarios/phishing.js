@@ -90,7 +90,7 @@
     devices: '仮想スマホ（メッセージ・ハシレ運輸の公式アプリ・家族とのチャット）、仮想パソコン（ブラウザ）',
     first: 'phone', clock: '9:41', date: '11月18日 水曜日',
 
-    phone: { apps: S.apps({ hashire: { act: 'open-hs-app' }, tomo: { go: 'tomo' } }) },
+    phone: { apps: S.apps({ hashire: { act: 'open-hs-app' }, tomo: { go: 'tomo-list' } }) },
     pc: {
       start: 'newtab',
       bookmarks: [{ label: 'ハシレ運輸', act: 'open-hs-site', color: '#0a7d4f', ch: 'ハ' }, { label: 'ヒツジネット銀行', color: '#1b6fa3', ch: 'ヒ' }, { label: 'ことこと献立帖', color: '#110000', ch: 'こ' }],
