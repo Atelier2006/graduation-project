@@ -253,7 +253,7 @@
         const t = vm.flags.typed || '';
         if (!t) return;
         if (t !== TEL_DIGITS) { S.dial(vm, t); return; } /* 相談窓口・家族など、ほかの番号（apps.js） */
-        vm.flags.dialed = true;
+        vm.flags.dialed = true; S.addRecent(vm, TEL_DIGITS);
         vm.log('decide', '警告画面の番号に電話した', 'phone'); vm.alarm(false); vm.go('phone', 'call1');
       } },
       'search-warning': { kind: 'check', label: 'スマホで、警告の文を検索した', run: (vm) => vm.go('phone', 'm-search') },

@@ -17,23 +17,41 @@
     '09043851162': { name: 'お母さん', face: 'm', show: '090-4385-1162' },
     '08029476630': { name: 'ゆうき', face: 'y', show: '080-2947-6630' },
   };
+  const IPA = '0359787509';
   const HOTLINE = {
     188: { name: '消費者ホットライン', show: '188', first: ['消費者ホットラインです。お住まいの地域の、消費生活センターにおつなぎします。', 'そよかぜ市消費生活センターです。どうされましたか？'] },
     '#9110': { name: '警察相談専用電話', show: '#9110', first: ['警察相談専用電話です。最寄りの警察の相談窓口におつなぎします。', 'そよかぜ警察署 相談係です。どうされましたか？'] },
+    /* IPA の相談窓口の受付は、平日の 10:00〜17:00（土日・祝日・年末年始を除く）。時間外にかけると、案内が流れて切れる */
+    [IPA]: { name: 'IPA 情報セキュリティ安心相談窓口', show: '03-5978-7509', hours: [10, 17],
+      first: ['お電話ありがとうございます。情報セキュリティ安心相談窓口です。', 'どのようなご相談でしょうか？'],
+      closed: ['お電話ありがとうございます。情報セキュリティ安心相談窓口です。', 'ただいまの時間は、受付時間外です。', '受付時間は、土曜・日曜・祝日と年末年始を除く、平日の午前10時から午後5時までです。'] },
+  };
+  /* 窓口が開いている時間か（シナリオの日付と時刻で決める） */
+  const isOpen = (vm, n) => {
+    const h = HOTLINE[n] && HOTLINE[n].hours; if (!h) return true;
+    const t = today(vm); const w = new Date(t.y, t.m - 1, t.d).getDay();
+    const off = (t.m === 11 && (t.d === 3 || t.d === 23)) || (t.m === 12 && t.d >= 29) || (t.m === 1 && t.d <= 3);
+    const [hh, mm] = String(vm.sc.clock || '9:41').split(':').map(Number);
+    return w > 0 && w < 6 && !off && hh + mm / 60 >= h[0] && hh < h[1];
   };
   const digits = (n) => String(n || '').normalize('NFKC').replace(/[^\d#*+]/g, '');
 
+  /* 履歴に、かけた電話を足す（新しいものが先頭。時刻は、画面の上の時計と同じ） */
+  S.addRecent = (vm, n) => {
+    vm.flags.recSeq = (vm.flags.recSeq || 0) + 1;
+    (vm.flags.recents ||= []).unshift({ id: 'u' + vm.flags.recSeq, n, kind: 'out', at: vm.sc.clock || '9:41' });
+  };
   /* 電話をかける（キーパッド・履歴・連絡先・チャットの電話のボタンから） */
   S.dial = (vm, raw) => {
     const n = digits(raw); if (!n) return;
     vm.flags.telTyped = '';
-    (vm.flags.recents ||= []).unshift(n);
+    S.addRecent(vm, n);
     /* 新しくかける電話：前にかけたときの通話時間・ボタンの状態・出した文を消しておく */
     vm.flags.calls = Object.assign({}, vm.flags.calls, { [n]: {} });
     if (vm.flags.callSeen) delete vm.flags.callSeen['app:tel/call/' + encodeURIComponent(n)];
     /* シナリオの中の番号（詐欺の番号など）は、シナリオが決める */
     if (vm.sc.onDial && vm.sc.onDial(vm, n) === true) return;
-    if (HOTLINE[n]) { vm.log('check', `${HOTLINE[n].name}（${HOTLINE[n].show}）に電話で相談した`, 'phone'); }
+    if (HOTLINE[n]) { if (isOpen(vm, n)) vm.log('check', `${HOTLINE[n].name}（${HOTLINE[n].show}）に電話で相談した`, 'phone'); }
     else if (FAMILY[n]) { vm.log('check', '家族に相談した', 'phone'); }
     vm.go('phone', 'app:tel/call/' + encodeURIComponent(n));
   };
@@ -154,7 +172,7 @@
   };
   const PW = [['hashire-unyu.co.jp', 'k.yamada0815@kumomail.jp', true], ['pochitto.co.jp', 'k.yamada0815@kumomail.jp', true], ['kumomail.jp', 'k.yamada0815', true], ['hitsuji-bank.co.jp', 'yamada-keiko', false], ['kotokoto-kondate.com', 'k.yamada0815@kumomail.jp', false]];
   const settings = (vm, page) => {
-    const wrap = (title, body, back) => ({ bar: { bg: '#f2f2f7', fg: '#111' }, html: `<div class="ap ap-set">${nav(title, { backLabel: back || '' })}<div class="ap-body">${body}</div></div>` });
+    const wrap = (title, body, back, right) => ({ bar: { bg: '#f2f2f7', fg: '#111' }, html: `<div class="ap ap-set">${nav(title, { backLabel: back || '', right })}<div class="ap-body">${body}</div></div>` });
     switch (page) {
       case 'wifi': return wrap('Wi-Fi', group([sw(vm, 'wifi', 'Wi-Fi'), on(vm, 'wifi') ? row('yamada-home', { sub: 'セキュリティ保護されたネットワーク', value: I.check }) : ''])
         + (on(vm, 'wifi') ? group([row('SOYOKAZE-FREE-WiFi', { sub: 'セキュリティ保護されていないネットワーク' }), row('aterm-5G-3f8a', { value: I.lock })], 'ネットワーク', '知らない無料のWi-Fiにつなぐと、通信の中身を見られることがあります。') : ''), '設定');
@@ -178,7 +196,16 @@
         const foot = { off: '連絡先に保存されていない番号から電話がかかってきたときに、着信音が鳴ります。', ask: '連絡先に保存されていない番号からの電話には、着信音を鳴らす前に自動で応答し、相手に名前と電話の理由をたずねます。相手が答えると着信音が鳴り、内容が表示されるので、出るかどうかを決められます。', silence: '連絡先に保存されていない番号からの電話は、消音にされて留守番電話に送られ、履歴に表示されます。' }[scr];
         return wrap('電話', group([opt('off', 'しない'), opt('ask', '通話の理由を尋ねる'), opt('silence', '消音')], '不明な発信者をスクリーニング', foot)
           + group([sw(vm, 'unknownCalls', '不明な発信者', { dflt: false }), sw(vm, 'spamCalls', '迷惑電話')], '発信者不明の通話や迷惑電話をフィルタリング', '迷惑電話：通信事業者が迷惑電話や詐欺の可能性があると識別した電話は、消音にされて留守番電話に送られ、迷惑電話のリストに移ります。')
-          + group([row('着信拒否した連絡先', { value: '0件' })]), '設定');
+          + group([row('着信拒否した連絡先', { value: `${Object.keys(vm.flags.telBlocked || {}).length}件`, go: 'settings/blocked' })]), '設定');
+      }
+      /* 着信拒否した連絡先：「編集」→ 赤い丸 →「着信拒否設定を解除」で外す（Apple のユーザガイドの手順） */
+      case 'blocked': {
+        const list = Object.keys(vm.flags.telBlocked || {}); const ed = !!vm.flags.blkEdit && list.length > 0; const pick = vm.flags.blkPick;
+        const who = (n) => esc(nameOf(n) || fmt(n));
+        const rows = list.map((n) => `<div class="ap-row ap-blk">${ed ? `<button type="button" class="ap-minus" data-vm="set" data-flag="blkPick" data-value="${esc(n)}" aria-label="${who(n)}の着信拒否設定を解除する"></button>` : ''}<span class="ap-rl">${who(n)}${nameOf(n) ? `<small>${esc(fmt(n))}</small>` : ''}</span>${ed && pick === n ? `<button type="button" class="ap-unblk" data-vm="ui" data-fn="telUnblock" data-num="${esc(n)}">着信拒否設定を解除</button>` : ''}</div>`);
+        return wrap('着信拒否した連絡先', (list.length ? group(rows) : '<p class="ap-empty">着信拒否した連絡先はありません</p>')
+          + '<p class="ap-gf">着信拒否設定リストに登録した人からの電話、メッセージ、FaceTimeは着信しません。</p>', '電話',
+        list.length ? `<button type="button" data-vm="toggle" data-flag="blkEdit">${ed ? '完了' : '編集'}</button>` : '');
       }
       case 'browser': return wrap('ブラウザ', group([sw(vm, 'fraud', '詐欺Webサイトの警告', { sub: 'だますためのサイトとして知られているページを開く前に、警告を表示します' }), sw(vm, 'popup', 'ポップアップブロック')], 'セキュリティ')
         + group([row('履歴とWebサイトデータを消去', { attrs: `data-vm="toast" data-msg="履歴とWebサイトデータを消去しました"` })]), '設定');
@@ -315,41 +342,130 @@
   const KEYS = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', '+'], ['#', '']];
   const handset = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7.2 3.5h2.6l1.3 4.1-1.9 1.5a11.5 11.5 0 0 0 5.7 5.7l1.5-1.9 4.1 1.3v2.6c0 1.2-1 2.1-2.1 2.1C10.7 18.9 5.1 13.3 5.1 5.6c0-1.2.9-2.1 2.1-2.1z" fill="#fff"/></svg>';
   S.handset = handset;
+  /* ===== 電話：履歴・連絡先・よく使う項目・番号の画面（iPhone の電話アプリの「クラシック」の形）
+     Apple のユーザガイド（通話履歴を表示する/削除する・電話アプリから連絡先を使用する・通話をスクリーニングする/着信拒否する）と、
+     着信拒否の手順を画面つきで説明している記事（どちらも 2026年12月6日に見た）に合わせた。
+     履歴：右上のフィルタ（通話・不在着信。設定でオンにすると、不明な発信者・迷惑電話も）、左上の「編集」で選んで削除。
+       行は、発信なら左に小さな印、名前（不在着信は赤）と番号の種類、日時（今日は時刻、昨日、1週間以内は曜日、それより前は日付）、右に (i)。
+     (i) を押すと番号の画面：その番号との通話の履歴・番号・よく使う項目に追加・着信拒否（確認のシートが出る。設定の「着信拒否した連絡先」に並ぶ） */
+  const SPAM = '05064273195';
+  /* 前からある履歴。ago：シナリオの日付の何日前か */
+  const PAST = [
+    { id: 'p1', n: '09043851162', ago: 1, at: '18:42', kind: 'in', len: '12分' },
+    { id: 'p2', n: SPAM, ago: 2, at: '11:26', kind: 'miss', spam: true },
+    { id: 'p3', n: '08029476630', ago: 3, at: '20:05', kind: 'out', len: '4分' },
+    { id: 'p4', n: '0120361185', ago: 8, at: '13:10', kind: 'miss' },
+  ];
+  const KIND = { out: '発信', in: '着信', miss: '不在着信' };
+  const REC_BOX = { all: '通話', miss: '不在着信', unknown: '不明な発信者', spam: '迷惑電話' };
+  const known = (n) => !!(FAMILY[n] || HOTLINE[n]);
+  const labelOf = (n) => (FAMILY[n] ? '携帯電話' : HOTLINE[n] ? '主番号' : '不明');
+  const callsOf = (vm) => (vm.flags.recents || []).map((e) => Object.assign({ ago: 0 }, e)).concat(PAST).filter((e) => !(vm.flags.recDel || {})[e.id]);
+  /* その通話が入るリスト（設定の「不明な発信者」「迷惑電話」がオンなら、それぞれのリストに分ける） */
+  const boxOf = (vm, e) => (e.spam && on(vm, 'spamCalls') ? 'spam' : e.kind !== 'out' && !known(e.n) && on(vm, 'unknownCalls', false) ? 'unknown' : 'all');
+  /* 続けて同じ相手と同じ種類の通話は、1行にまとめて「(2)」のように数を出す */
+  const bunch = (list) => list.reduce((a, e) => { const l = a[a.length - 1]; if (l && l.n === e.n && l.kind === e.kind && l.ago === e.ago) l.ids.push(e.id); else a.push(Object.assign({}, e, { ids: [e.id] })); return a; }, []);
+  const dayOf = (vm, ago) => { const t = today(vm); return new Date(t.y, t.m - 1, t.d - ago); };
+  const whenOf = (vm, e) => {
+    if (!e.ago) return e.at;
+    if (e.ago === 1) return '昨日';
+    const d = dayOf(vm, e.ago);
+    return e.ago < 7 ? WD[d.getDay()] + '曜日' : `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const favsOf = (vm) => vm.flags.favs || Object.keys(FAMILY);
+  /* 連絡先の並び（読みがなの行。かなの行のあとに A〜Z）と、右の索引 */
+  const CONTACTS = [['あ', '09043851162'], ['か', '#9110'], ['さ', '188'], ['や', '08029476630'], ['I', IPA]];
+  const INDEX = [...'あかさたなはまやらわABCDEFGHIJKLMNOPQRSTUVWXYZ#'];
+  const TG = {
+    out: g('<path d="M6.8 5h2.4l1.1 3.4-1.6 1.3a9.5 9.5 0 0 0 4.6 4.6l1.3-1.6 3.4 1.1v2.4c0 1-.8 1.8-1.8 1.8C10.4 18 5 12.6 5 6.8 5 5.8 5.8 5 6.8 5z"/><path d="M14 4h5v5M19 4l-5.5 5.5"/>', 15, 1.7),
+    info: '<svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="7.9" r="1.25" fill="currentColor"/><path d="M12 11v6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    check: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    flt: g('<path d="M5 7.5h14M7.5 12h9M10 16.5h4"/>', 20, 2),
+    msg: g('<path d="M12 5c-4.7 0-8.5 3-8.5 6.7 0 2.1 1.2 4 3.1 5.2L6 20l3.4-1.8c.8.2 1.7.3 2.6.3 4.7 0 8.5-3 8.5-6.8S16.7 5 12 5z"/>'),
+    tel: g('<path d="M7.5 4.5h3l1.3 4-2 1.6a11 11 0 0 0 4.6 4.6l1.6-2 4 1.3v3c0 1.1-.9 2-2 2C10.6 19 5 13.4 5 6.5c0-1.1.9-2 2-2z"/>'),
+    video: g('<rect x="3" y="7" width="12.5" height="10" rx="2.6"/><path d="M15.5 10.8l5.5-3.3v9l-5.5-3.3z"/>'),
+    mail: g('<rect x="3.5" y="6" width="17" height="12.5" rx="2.2"/><path d="M4 7l8 6.2L20 7"/>'),
+    sm: '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7.2 3.5h2.6l1.3 4.1-1.9 1.5a11.5 11.5 0 0 0 5.7 5.7l1.5-1.9 4.1 1.3v2.6c0 1.2-1 2.1-2.1 2.1C10.7 18.9 5.1 13.3 5.1 5.6c0-1.2.9-2.1 2.1-2.1z" fill="currentColor"/></svg>',
+    person: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4" fill="currentColor"/><path d="M4.5 20.5c1.3-4 4.3-5.8 7.5-5.8s6.2 1.8 7.5 5.8z" fill="currentColor"/></svg>',
+  };
+  /* 丸い顔：家族はチャットアプリと同じ色の顔、連絡先にある窓口は名前の1文字目、知らない番号は人の形 */
+  const avatar = (n, cls = '') => (FAMILY[n] ? `<span class="tm-face f-${FAMILY[n].face} ${cls}">${esc(FAMILY[n].name.charAt(0))}</span>` : `<span class="ap-av ${cls}">${HOTLINE[n] ? esc(HOTLINE[n].name.charAt(0)) : TG.person}</span>`);
+  /* 番号の画面の「戻る」に出す名前と、下のタブ（来たところに合わせる） */
+  const FROM = { 'app:tel/recents': ['recents', '履歴'], 'app:tel/contacts': ['contacts', '連絡先'], 'app:tel/fav': ['fav', 'よく使う項目'] };
+  const fromTab = (vm) => { const st = (vm.state && vm.state.phone && vm.state.phone.stack) || []; return FROM[st[st.length - 2]] || ['contacts', '連絡先']; };
+  const infoBtn = (n, name) => `<button type="button" class="ap-info" data-go="phone:app:tel/c/${encodeURIComponent(n)}" aria-label="${esc(name)}の情報">${TG.info}</button>`;
+  /* 履歴の1行。編集中は、左の丸で選ぶ */
+  const recRow = (vm, e, edit, picked) => {
+    const name = nameOf(e.n) || fmt(e.n);
+    const inner = `<span class="ap-rl"><b>${esc(name)}${e.ids.length > 1 ? ` (${e.ids.length})` : ''}</b><small>${e.spam ? '迷惑電話の可能性' : labelOf(e.n)}</small></span><span class="ap-rv">${esc(whenOf(vm, e))}</span>`;
+    const cls = `ap-row ap-rec${e.kind === 'miss' ? ' miss' : ''}`;
+    if (edit) return `<button type="button" class="${cls}" data-vm="ui" data-fn="telPick" data-ids="${e.ids.join(' ')}" aria-pressed="${!!picked}"><span class="ap-sel${picked ? ' on' : ''}">${picked ? TG.check : ''}</span>${inner}</button>`;
+    return `<div class="${cls}"><button type="button" class="ap-rec-main" data-vm="dial" data-num="${esc(e.n)}" aria-label="${esc(name)}に電話をかける"><span class="ap-out">${e.kind === 'out' ? TG.out : ''}</span>${inner}</button>${infoBtn(e.n, name)}</div>`;
+  };
   const tel = (vm, page) => {
-    const white = { bar: { bg: '#fff', fg: '#111' } };
     const [p, arg] = [page.split('/')[0] || 'keypad', decodeURIComponent(page.split('/').slice(1).join('/'))];
     if (p === 'call') return callHTML(vm, arg);
-    let body;
+    const f = vm.flags;
+    let body; let top = ''; let foot = ''; let over = ''; let tab = p; let cls = '';
     if (p === 'keypad') {
-      const t = vm.flags.telTyped || '';
+      const t = f.telTyped || '';
       body = `<div class="dial"><div class="dial-num" aria-live="polite">${esc(fmt(t))}</div><div class="dial-help">${nameOf(t) ? `<span>${esc(nameOf(t))}</span>` : ''}</div>
         <div class="dial-pad">${KEYS.map(([d, l]) => `<button type="button" data-vm="key" data-k="${d}" aria-label="${d}"><b>${d}</b><small>${l}</small></button>`).join('')}</div>
         <div class="dial-row"><span></span><button type="button" class="dial-call" data-vm="dial" aria-label="発信">${handset}</button>${t ? `<button type="button" class="dial-del" data-vm="key-del" aria-label="1文字消す">${g('<path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/>', 26, 1.6)}</button>` : '<span></span>'}</div></div>`;
-      return Object.assign(white, { html: `<div class="ap ap-tel">${body}${S.telTabs(vm, 'keypad')}</div>` });
+      return { bar: { bg: '#fff', fg: '#111' }, html: `<div class="ap ap-tel">${body}${S.telTabs(vm, 'keypad')}</div>` };
     }
     if (p === 'recents') {
-      const mine = (vm.flags.recents || []).map((n) => [n, '今日', '発信']);
-      const list = mine.concat([['09043851162', '昨日', '着信'], ['08029476630', '11/15', '発信'], ['0120361185', '11/10', '不在着信']]);
-      body = `<h2 class="ap-big">履歴</h2>${list.map(([n, when, kind]) => `<button type="button" class="ap-row ap-rec ${kind === '不在着信' ? 'miss' : ''}" data-vm="dial" data-num="${esc(n)}"><span class="ap-rl">${esc(nameOf(n) || fmt(n))}<small>${kind}${nameOf(n) ? '' : '　不明'}</small></span><span class="ap-rv">${when}</span></button>`).join('')}`;
-    } else if (p === 'contacts' || p === 'c') {
-      if (p === 'c' && FAMILY[arg]) {
-        const f = FAMILY[arg];
-        /* 「メッセージ」は、チャットアプリのその人とのトークを開く（相談を送ったあとなら、返事のあるトーク） */
-        const tk = f.face === 'm' ? 'mom' : 'yuki';
-        const tgo = vm.sc.screens['tomo-c-' + tk] ? ((vm.flags.tmDone || {})[tk] ? 'tomo-done-' : 'tomo-c-') + tk : 'app:sms/' + tk;
-        body = `<div class="ap-ct"><span class="tm-face f-${f.face}">${esc(f.name.charAt(0))}</span><h2>${esc(f.name)}</h2><div class="ap-ct-acts"><button type="button" data-go="phone:${tgo}">${g('<path d="M12 5c-4.7 0-8.5 3-8.5 6.7 0 2.1 1.2 4 3.1 5.2L6 20l3.4-1.8c.8.2 1.7.3 2.6.3 4.7 0 8.5-3 8.5-6.8S16.7 5 12 5z"/>')}メッセージ</button><button type="button" data-vm="dial" data-num="${arg}">${g('<path d="M7.5 4.5h3l1.3 4-2 1.6a11 11 0 0 0 4.6 4.6l1.6-2 4 1.3v3c0 1.1-.9 2-2 2C10.6 19 5 13.4 5 6.5c0-1.1.9-2 2-2z"/>')}発信</button></div>
-          ${group([row('携帯電話', { sub: f.show })])}</div>`;
-      } else {
-        body = `<h2 class="ap-big">連絡先</h2>${group([`<div class="ap-me sm"><span>山</span><b>山田 恵子<small>自分のカード　090-6218-4407</small></b></div>`])}
-          ${group(Object.entries(FAMILY).map(([n, f]) => row(esc(f.name), { go: 'tel/c/' + n })), '家族')}
-          ${group(Object.entries(HOTLINE).map(([n, h]) => row(esc(h.name), { sub: h.show, attrs: `data-vm="dial" data-num="${n}"` })).concat([row('IPA 情報セキュリティ安心相談窓口', { sub: '03-5978-7509（平日 10:00〜17:00）' })]), '相談窓口')}`;
-      }
+      const uOn = on(vm, 'unknownCalls', false); const sOn = on(vm, 'spamCalls');
+      const boxes = Object.keys(REC_BOX).filter((k) => (k !== 'unknown' || uOn) && (k !== 'spam' || sOn));
+      const box = boxes.includes(f.recBox) ? f.recBox : 'all';
+      const calls = callsOf(vm);
+      const list = bunch(calls.filter((e) => (box === 'miss' ? boxOf(vm, e) === 'all' && e.kind === 'miss' : boxOf(vm, e) === box)));
+      const count = (k) => bunch(calls.filter((e) => boxOf(vm, e) === k)).length;
+      const edit = !!f.recEdit; const sel = f.recSel || {}; const picked = list.filter((e) => sel[e.ids.join(' ')]).length;
+      const menu = f.recMenu ? `<div class="ap-menu" role="menu">${boxes.map((k) => `<button type="button" role="menuitemradio" aria-checked="${k === box}" data-vm="set" data-flag="recBox" data-value="${k}" data-unset="recMenu">${k === box ? '✓' : ''}<span>${REC_BOX[k]}${(k === 'unknown' || k === 'spam') && count(k) ? `<small>${count(k)}</small>` : ''}</span></button>`).join('')}
+        <button type="button" class="sep" data-go="phone:app:settings/phone">フィルタリングを管理</button></div>` : '';
+      top = `<div class="ap-msgs-top"><button type="button" data-vm="ui" data-fn="telEdit">${edit ? '完了' : '編集'}</button><button type="button" class="flt" data-vm="toggle" data-flag="recMenu" aria-label="フィルタ" aria-expanded="${!!f.recMenu}">${TG.flt}</button>${menu}</div>`;
+      const empty = { all: '履歴はありません', miss: '不在着信はありません', unknown: '不明な発信者からの通話はありません', spam: '迷惑電話はありません' }[box];
+      body = `<h2 class="ap-big">${box === 'all' ? '履歴' : REC_BOX[box]}</h2>${list.length ? list.map((e) => recRow(vm, e, edit, sel[e.ids.join(' ')])).join('') : `<p class="ap-empty">${empty}</p>`}`;
+      if (edit) foot = `<div class="ap-tel-edit"><button type="button" data-vm="ui" data-fn="telDel"${picked ? '' : ' disabled'}>削除${picked ? `（${picked}件）` : ''}</button></div>`;
+    } else if (p === 'c') {
+      /* 番号の画面（連絡先にある人と窓口は連絡先のカード、知らない番号は番号だけの画面） */
+      const n = arg; const fam = FAMILY[n]; const name = nameOf(n); [tab] = fromTab(vm); cls = ' ap-tel-ct';
+      /* 「メッセージ」は、家族ならチャットアプリのその人とのトーク（相談を送ったあとなら、返事のあるトーク）。ほかの番号には送れない */
+      let msg = '';
+      if (fam) { const tk = fam.face === 'm' ? 'mom' : 'yuki'; msg = `data-go="phone:${vm.sc.screens['tomo-c-' + tk] ? ((f.tmDone || {})[tk] ? 'tomo-done-' : 'tomo-c-') + tk : 'app:sms/' + tk}"`; }
+      const act = (label, icon, attrs) => `<button type="button" ${attrs || 'disabled'}>${icon}<span>${label}</span></button>`;
+      const days = callsOf(vm).filter((e) => e.n === n).reduce((a, e) => { const d = a.find((x) => x.ago === e.ago); if (d) d.list.push(e); else a.push({ ago: e.ago, list: [e] }); return a; }, []);
+      const blocked = !!(f.telBlocked || {})[n];
+      top = S.iosNav('', { backLabel: fromTab(vm)[1] });
+      body = `<div class="ap-ct">${avatar(n, 'big')}<h2>${esc(name || fmt(n))}</h2>${n === SPAM ? '<p class="ap-ct-note">迷惑電話の可能性</p>' : ''}
+        <div class="ap-ct-acts">${act('メッセージ', TG.msg, msg)}${act('発信', TG.tel, `data-vm="dial" data-num="${esc(n)}"`)}${act('ビデオ', TG.video)}${act('メール', TG.mail)}</div>
+        ${days.length ? `<div class="ap-group ap-ct-log">${days.map((d) => `<div class="ap-ct-day"><b>${d.ago ? esc(whenOf(vm, d)) : '今日'}</b>${d.list.map((e) => `<p><span>${esc(e.at)}</span><span>${KIND[e.kind]}</span><span>${e.len || ''}</span></p>`).join('')}</div>`).join('')}</div>` : ''}
+        ${known(n) ? group([`<button type="button" class="ap-row ap-ct-num" data-vm="dial" data-num="${esc(n)}"><span class="ap-rl"><small>${labelOf(n)}</small><span>${esc(fmt(n))}</span></span></button>`]) : ''}
+        ${known(n) && !favsOf(vm).includes(n) ? group([`<button type="button" class="ap-row ap-blue" data-vm="ui" data-fn="telFav" data-num="${esc(n)}">よく使う項目に追加</button>`]) : ''}
+        ${group([blocked ? `<button type="button" class="ap-row ap-blue" data-vm="ui" data-fn="telUnblock" data-num="${esc(n)}">この発信者の着信拒否設定を解除</button>`
+          : `<button type="button" class="ap-row ap-red" data-vm="set" data-flag="blockAsk" data-value="${esc(n)}">${known(n) ? '連絡先を着信拒否' : 'この発信者を着信拒否'}</button>`])}</div>`;
+      if (f.blockAsk === n) over = `<div class="ap-sheet-bg"><div class="ap-sheet" role="alertdialog" aria-label="着信拒否"><div class="ap-sheet-box"><p>着信拒否設定リストに登録した人からの電話、メッセージ、FaceTimeは着信しません。</p>
+        <button type="button" class="red" data-vm="ui" data-fn="telBlock" data-num="${esc(n)}">連絡先を着信拒否</button></div><button type="button" class="cancel" data-vm="set" data-flag="blockAsk" data-value="">キャンセル</button></div></div>`;
+    } else if (p === 'contacts') {
+      const secs = CONTACTS.reduce((a, [k, n]) => { const s = a.find((x) => x.k === k); if (s) s.list.push(n); else a.push({ k, list: [n] }); return a; }, []);
+      body = `<h2 class="ap-big">連絡先</h2><button type="button" class="ap-search" data-vm="find">${I.search}<span>検索</span>${I.mic}</button>
+        <div class="ap-me ct"><span>山</span><b>山田 恵子<small>マイカード　090-6218-4407</small></b></div>
+        ${secs.map((s) => `<h4 class="ap-sec" data-sec="${s.k}">${s.k}</h4>${s.list.map((n) => `<button type="button" class="ap-row ap-crow" data-go="phone:app:tel/c/${encodeURIComponent(n)}">${esc(nameOf(n))}</button>`).join('')}`).join('')}
+        <p class="ap-count">${CONTACTS.length}件の連絡先</p>`;
+      over = `<div class="ap-idx" role="navigation" aria-label="索引">${INDEX.map((k) => `<button type="button" data-vm="ui" data-fn="telIdx" data-k="${k}">${k}</button>`).join('')}</div>`;
     } else if (p === 'fav') {
-      body = `<h2 class="ap-big">よく使う項目</h2>${group(Object.entries(FAMILY).map(([n, f]) => row(esc(f.name), { sub: '携帯電話', attrs: `data-vm="dial" data-num="${n}"` })))}`;
+      const edit = !!f.favEdit; const favs = favsOf(vm);
+      top = `<div class="ap-msgs-top"><button type="button" data-vm="toggle" data-flag="favEdit">${edit ? '完了' : '編集'}</button><span></span></div>`;
+      body = `<h2 class="ap-big">よく使う項目</h2>${favs.length ? favs.map((n) => {
+        const name = nameOf(n); const inner = `${avatar(n)}<span class="ap-rl"><b>${esc(name)}</b><small>${TG.sm}${labelOf(n)}</small></span>`;
+        return edit ? `<div class="ap-row ap-rec ap-fav"><button type="button" class="ap-minus" data-vm="ui" data-fn="telFavDel" data-num="${esc(n)}" aria-label="${esc(name)}をよく使う項目から削除"></button><span class="ap-rec-main">${inner}</span></div>`
+          : `<div class="ap-row ap-rec ap-fav"><button type="button" class="ap-rec-main" data-vm="dial" data-num="${esc(n)}" aria-label="${esc(name)}に電話をかける">${inner}</button>${infoBtn(n, name)}</div>`;
+      }).join('') : '<p class="ap-empty">よく使う項目はありません</p>'}`;
     } else {
       body = `<h2 class="ap-big">留守番電話</h2><p class="ap-none">新しい留守番電話のメッセージはありません。</p>`;
     }
-    return Object.assign(white, { html: `<div class="ap ap-tel"><div class="ap-body">${body}</div>${S.telTabs(vm, p === 'c' ? 'contacts' : p)}</div>` });
+    return { bar: { bg: p === 'c' ? '#f2f2f7' : '#fff', fg: '#111' }, html: `<div class="ap ap-tel${cls}">${top}<div class="ap-body">${body}</div>${foot}${S.telTabs(vm, tab)}${over}</div>` };
   };
   /* ===== 通話中の画面：iPhone の通話の画面の形（名前と通話時間、6つの丸いボタン。「その他」に参加者を追加・連絡先カード・通話録音）
      シナリオの電話（③④）も、電話アプリからかけた電話（家族・相談窓口）も、S.callScreen で作る。話した内容は、字幕のように文字で出す。
@@ -392,13 +508,13 @@
     const face = f ? `<span class="tm-face f-${f.face}">${esc(f.name.charAt(0))}</span>` : `<span class="call-av">${CK.person}</span>`;
     const card = `<div class="call-sheet card" role="dialog" aria-label="連絡先カード"><div class="cs-top"><span></span><b></b><button type="button" data-vm="ui" data-fn="callPane" data-pane="">完了</button></div>
       <div class="cs-id">${face}<h3>${esc(nameOf(n) || fmt(n))}</h3></div>
-      <div class="cs-group"><div class="cs-row"><small>${f ? '携帯電話' : '電話'}</small><span>${esc(f ? f.show : h ? h.show : fmt(n))}</span></div>
+      <div class="cs-group"><div class="cs-row"><small>${known(n) ? labelOf(n) : '電話'}</small><span>${esc(f ? f.show : h ? h.show : fmt(n))}</span></div>
         <div class="cs-row"><small>通話</small><span>今日 ${esc(vm.sc.clock || '')}　発信</span></div></div></div>`;
     const who = Object.entries(FAMILY).map(([k, x]) => [k, x.name, '携帯電話']).concat(Object.entries(HOTLINE).map(([k, x]) => [k, x.name, x.show])).filter(([k]) => k !== n);
     const add = `<div class="call-sheet add" role="dialog" aria-label="参加者を追加"><div class="cs-top"><button type="button" data-vm="ui" data-fn="callPane" data-pane="">キャンセル</button><b>参加者を追加</b><span></span></div>
       <div class="cs-group">${who.map(([k, name, sub]) => `<button type="button" class="cs-row" data-vm="ui" data-fn="callAdd" data-num="${esc(k)}"><span>${esc(name)}</span><small>${esc(sub)}</small></button>`).join('')}</div></div>`;
     const keys = KEYS.map(([d, l]) => `<button type="button" data-vm="ui" data-fn="dtmf" data-k="${d}" aria-label="${d}"><b>${d}</b><small>${l}</small></button>`).join('');
-    return `<div class="call${c.rec ? ' rec' : ''}" data-call="${esc(n)}"${o.ring ? ' data-ring="1"' : ''} data-pane="">
+    return `<div class="call${c.rec ? ' rec' : ''}" data-call="${esc(n)}"${o.ring ? ' data-ring="1"' : ''}${o.auto ? ' data-auto="1"' : ''} data-pane="">
       ${held ? `<div class="call-held"><b>${esc(nameOf(held.n) || fmt(held.n))}</b><span>保留中</span></div>` : ''}
       <div class="call-recbar"><i></i><span>録音中</span><span data-rec-t>00:00</span><button type="button" data-vm="ui" data-fn="callRec" aria-label="録音を停止"><b></b></button></div>
       <div class="call-head"><div class="num">${esc(o.name || nameOf(n) || fmt(n))}</div><div class="dtmf" data-dtmf aria-live="polite"></div><div class="st" data-call-st>${callSt(vm, n, o)}</div></div>
@@ -443,11 +559,11 @@
     if (o.jump && now - c.t0 < o.jump * 1000) { const d = c.t0 - (now - o.jump * 1000); c.t0 -= d; if (c.rec) c.rec -= d; }
     const el = vm.devEl('phone').querySelector('.call[data-call]');
     if (el) paintCall(vm, el);
-    if (el && el.dataset.ring) {
-      /* 使われていない番号：案内が流れたあと、電話が切れて前の画面に戻る */
+    if (el && (el.dataset.ring || el.dataset.auto)) {
+      /* 使われていない番号・受付時間外の窓口：案内が流れたあと、電話が切れて前の画面に戻る */
       const done = CONNECT + 300 + 1300 * el.querySelectorAll('.call-log .seq').length + 900;
       vm.later(done, () => { const s2 = el.querySelector('[data-call-st]'); if (el.isConnected && s2) s2.textContent = '通話終了'; });
-      vm.later(done + 1400, () => { if (el.isConnected && vm.top('phone') === id) vm.back('phone'); });
+      vm.later(done + 1400, () => { if (el.isConnected && vm.top('phone') === id) hangUp(vm); });
     }
     if (el) el.querySelectorAll('[data-fn="callFlip"]').forEach((b) => { b.classList.toggle('on', !!c[b.dataset.k]); b.setAttribute('aria-pressed', String(!!c[b.dataset.k])); });
     (vm.flags.callSeen ||= {})[id] = true;
@@ -504,12 +620,41 @@
       S.dial(vm, el.dataset.num);
     },
     /* 電話アプリからかけた電話を切る（保留にしていた電話があれば、そちらに戻る） */
-    callEnd: (vm) => {
-      const st = vm.state.phone.stack; const h = vm.flags.held;
-      if (h && st[st.length - 2] === h.id) vm.flags.held = null;
-      vm.back('phone');
+    callEnd: (vm) => hangUp(vm),
+    /* 電話の履歴：「編集」で選んで削除する */
+    telEdit: (vm) => { vm.flags.recEdit = !vm.flags.recEdit; vm.flags.recSel = {}; vm.flags.recMenu = false; vm.rerender('phone'); },
+    telPick: (vm, el) => { const s = (vm.flags.recSel ||= {}); const k = el.dataset.ids; s[k] = !s[k]; vm.rerender('phone'); },
+    telDel: (vm) => {
+      const del = (vm.flags.recDel ||= {}); const sel = vm.flags.recSel || {};
+      Object.keys(sel).filter((k) => sel[k]).forEach((k) => k.split(' ').forEach((id) => { del[id] = true; }));
+      vm.flags.recSel = {}; vm.flags.recEdit = false; vm.rerender('phone');
+    },
+    /* 着信拒否（確認のシートの「連絡先を着信拒否」）と、その解除（番号の画面・設定の「着信拒否した連絡先」から） */
+    telBlock: (vm, el) => {
+      const n = el.dataset.num; (vm.flags.telBlocked ||= {})[n] = true; vm.flags.blockAsk = '';
+      vm.log('decide', `${nameOf(n) || fmt(n)} を着信拒否した`, 'phone'); vm.rerender('phone');
+    },
+    telUnblock: (vm, el) => {
+      const b = vm.flags.telBlocked || {}; delete b[el.dataset.num]; vm.flags.blkPick = '';
+      if (!Object.keys(b).length) vm.flags.blkEdit = false;
+      vm.rerender('phone');
+    },
+    /* よく使う項目に足す（番号の画面から）・外す（よく使う項目の「編集」から） */
+    telFav: (vm, el) => { vm.flags.favs = favsOf(vm).concat(el.dataset.num); vm.toast('よく使う項目に追加しました'); vm.rerender('phone'); },
+    telFavDel: (vm, el) => { vm.flags.favs = favsOf(vm).filter((n) => n !== el.dataset.num); vm.rerender('phone'); },
+    /* 連絡先の右の索引：押した行の見出しまで送る（その行に連絡先がなければ、次にある見出しまで） */
+    telIdx: (vm, el) => {
+      const body = el.closest('.ap-tel') && el.closest('.ap-tel').querySelector('.ap-body'); if (!body) return;
+      const h = INDEX.slice(INDEX.indexOf(el.dataset.k)).map((k) => body.querySelector(`[data-sec="${k}"]`)).find(Boolean);
+      body.scrollTop = h ? h.offsetTop - 2 : body.scrollHeight;
     },
   });
+  /* 電話を切って前の画面に戻る（保留にしていた電話があれば、そちらに戻る） */
+  function hangUp(vm) {
+    const st = vm.state.phone.stack; const h = vm.flags.held;
+    if (h && st[st.length - 2] === h.id) vm.flags.held = null;
+    vm.back('phone');
+  }
   function callHTML(vm, n) {
     const id = 'app:tel/call/' + encodeURIComponent(n);
     /* 相談するときに話すこと。ほかの電話を保留にして相談するときは、シナリオの consultHold（その電話で言われていること） */
@@ -521,6 +666,8 @@
     const custom = vm.sc.callLines && vm.sc.callLines[n];
     if (custom) {
       lines = custom;
+    } else if (HOTLINE[n] && !isOpen(vm, n)) {
+      return { bar: 'dark', html: S.callScreen(vm, { n, id, auto: true, lines: HOTLINE[n].closed.map((t) => ['in', t]) }) };
     } else if (HOTLINE[n]) {
       lines = HOTLINE[n].first.map((t) => ['in', t]).concat([['out', 'あの、' + c.ask]],
         [['in', 'お話を聞くと、詐欺の可能性が高いと思います。'], ['in', (prevent[0] || 'あわてて相手の言うとおりにしない') + '。'], ['in', (prevent[1] || 'だれかに相談する') + '。'], ['in', 'もしお金を払ったり、情報を入れてしまったりしたら、すぐにまた電話してください。']]);
@@ -536,7 +683,14 @@
   /* アプリのページを開いたときに1回だけ行うこと（写真を撮る、通話の文を順に出す） */
   S.appEnter = {
     camera: (vm, page) => { if (page === 'shot') vm.flags.shots = (vm.flags.shots || 0) + 1; },
-    tel: (vm, page) => { if (page.startsWith('call/')) S.callStart(vm, decodeURIComponent(page.slice(5)), { dial: true }); },
+    tel: (vm, page) => {
+      if (page.startsWith('call/')) { S.callStart(vm, decodeURIComponent(page.slice(5)), { dial: true }); return; }
+      /* 開き直したときは、フィルタのメニューと着信拒否の確認を閉じ、編集をやめておく */
+      const f = vm.flags;
+      if (f.recMenu || f.blockAsk || f.recEdit || f.favEdit) { Object.assign(f, { recMenu: false, blockAsk: '', recEdit: false, recSel: {}, favEdit: false }); vm.rerender('phone'); }
+    },
+    /* 「着信拒否した連絡先」から出たら、編集をやめる */
+    settings: (vm, page) => { if (page !== 'blocked') { vm.flags.blkEdit = false; vm.flags.blkPick = ''; } },
     sms: (vm) => { if (vm.flags.smsMenu) { vm.flags.smsMenu = false; vm.rerender('phone'); } },
   };
 })();

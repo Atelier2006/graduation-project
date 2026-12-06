@@ -204,6 +204,30 @@ async function finish(p, expect) {
   const log3d = await p.$$eval('.actlog li', (l) => l.map((x) => x.textContent));
   for (const k of ['通話を録音した', '家族に相談した']) if (!log3d.some((x) => x.includes(k))) errors.push(`③D の記録に「${k}」がない`);
   await p.evaluate(() => { window.SagiSim.timeScale = 1; });
+  // ①E 電話のアプリ：履歴をフィルタで不在着信だけにする → (i) → 着信拒否 → 設定の「着信拒否した連絡先」で解除。
+  //     連絡先から IPA の窓口にかける（①は 9:41 なので受付時間外：案内が流れて切れる）
+  await start(p, 'phishing'); await wait(p, 2300); await p.click('.vm-phone [data-vm="unlock"]'); await p.click('.vm-phone [data-app="tel"]');
+  await p.click('.vm-phone .ap-tabs [data-go="phone:app:tel/recents"]');
+  if ((await p.$$('.vm-phone .ap-rec')).length !== 3) errors.push('①E 履歴の行が3つでない（迷惑電話は別のリスト）');
+  await p.click('.vm-phone .ap-msgs-top .flt'); await p.click('.vm-phone .ap-menu [data-value="miss"]');
+  if ((await p.$$('.vm-phone .ap-rec')).length !== 1 || (await p.$$('.vm-phone .ap-rec.miss')).length !== 1) errors.push('①E 不在着信だけにならない');
+  await p.click('.vm-phone .ap-rec .ap-info'); await p.click('.vm-phone .ap-ct .ap-red'); await ph(p, 'p1-tel-block');
+  await p.click('.vm-phone .ap-sheet .red');
+  if (!(await p.textContent('.vm-phone .ap-ct')).includes('着信拒否設定を解除')) errors.push('①E 着信拒否にならない');
+  await p.click('.vm-phone [data-vm="home"]'); await p.click('.vm-phone [data-app="settings"]'); await p.click('.vm-phone [data-go="phone:app:settings/phone"]');
+  if (!(await p.textContent('.vm-phone [data-go="phone:app:settings/blocked"]')).includes('1件')) errors.push('①E 設定に、着信拒否した数が出ない');
+  await p.click('.vm-phone [data-go="phone:app:settings/blocked"]'); await p.click('.vm-phone .ios-nav [data-flag="blkEdit"]'); await p.click('.vm-phone .ap-minus'); await p.click('.vm-phone .ap-unblk');
+  if (!(await p.textContent('.vm-phone .ap-body')).includes('着信拒否した連絡先はありません')) errors.push('①E 着信拒否を解除できない');
+  await p.click('.vm-phone [data-vm="home"]'); await p.click('.vm-phone [data-app="tel"]'); await p.click('.vm-phone .ap-tabs [data-go="phone:app:tel/contacts"]');
+  await p.click('.vm-phone .ap-crow:has-text("IPA")'); await p.click('.vm-phone .ap-ct-acts [data-vm="dial"]'); await wait(p, 2400);
+  if (!(await p.textContent('.vm-phone .call-log')).includes('受付時間外')) errors.push('①E 時間外の窓口で、案内が流れない');
+  await wait(p, 6500);
+  if (!(await p.textContent('.vm-phone .ap-ct').catch(() => '')).includes('発信')) errors.push('①E 時間外の案内のあと、電話が切れて番号の画面に戻らない');
+  await p.click('.vm-phone [data-vm="home"]'); await p.click('.vm-phone [data-app="sms"]'); await p.click('.vm-phone [data-go="phone:sms"]');
+  await act(p, 'delete'); console.log('①E', await finish(p, '見抜けた'));
+  const log1e = await p.$$eval('.actlog li', (l) => l.map((x) => x.textContent));
+  if (!log1e.some((x) => x.includes('0120-361-185 を着信拒否した'))) errors.push('①E の記録に、着信拒否がない');
+  if (log1e.some((x) => x.includes('IPA'))) errors.push('①E 時間外にかけただけなのに、相談したことになっている');
   await p.goto(PAGE + '#/mode'); await wait(p, 200); await p.screenshot({ path: `${OUT}/mode.png`, fullPage: true });
 
   // スマホの幅：1台ずつ表示し、下のボタンで切り替える

@@ -344,16 +344,75 @@ button.ap-row:active { background: #e5e5ea; }
 .ap-tabs { flex: none; display: flex; justify-content: space-around; border-top: .5px solid #c6c6c8; background: rgba(249,249,249,.96); padding: 4px 0 0; }
 .ap-tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; font: 400 10px var(--ios); color: #8e8e93; padding: 2px 0; }
 .ap-tabs button.on { color: #007aff; }
-.ap-tel { background: #fff; }
-.ap-tel .ap-group { background: #f2f2f7; }
-.ap-tel .ap-group .ap-row { background: #f2f2f7; }
-.ap-rec.miss .ap-rl { color: #ff3b30; }
-.ap-ct { text-align: center; padding-top: 10px; }
-.ap-ct .tm-face { width: 86px; height: 86px; font-size: 34px; margin: 0 auto; display: flex; align-items: center; justify-content: center; line-height: 1; }
-.ap-ct h2 { font: 500 26px var(--ios); margin: 8px 0 12px; }
-.ap-ct-acts { display: flex; justify-content: center; gap: 10px; margin-bottom: 6px; }
-.ap-ct-acts button { width: 96px; background: #f2f2f7; border-radius: 10px; padding: 8px 0; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #007aff; font-size: 12px; }
+/* 電話：履歴・連絡先・よく使う項目は白い地の一覧。番号の画面は灰色の地に白いまとまり。着信拒否の確認は下から出るシート */
+.ap-tel { background: #fff; position: relative; }
+.ap-tel .ap-body { position: relative; }
+.ap-tel .ap-empty { margin: 80px 16px; }
+.ap-rec { padding: 0 6px 0 0; gap: 0; }
+.ap-rec + .ap-rec::before { left: 34px; }
+.ap-rec-main { flex: 1; min-width: 0; min-height: 52px; display: flex; align-items: center; padding: 6px 4px 6px 0; text-align: left; color: inherit; font: inherit; }
+.ap-out { flex: none; width: 34px; display: flex; justify-content: center; color: #8e8e93; }
+.ap-rec .ap-rl b { font: 600 16px var(--ios); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-rec .ap-rl small { font-size: 13px; }
+.ap-rec.miss .ap-rl b { color: #ff3b30; }
+.ap-rec .ap-rv { font-size: 14.5px; margin-right: 4px; }
+.ap-info { flex: none; color: #007aff; display: flex; padding: 6px 4px; }
+button.ap-rec { min-height: 52px; padding: 6px 10px 6px 0; }
+.ap-sel { flex: none; width: 22px; height: 22px; margin: 0 6px; border-radius: 50%; border: 1.5px solid #c7c7cc; display: flex; align-items: center; justify-content: center; }
+.ap-sel.on { background: #007aff; border-color: #007aff; color: #fff; }
+.ap-tel-edit { flex: none; display: flex; justify-content: flex-end; padding: 9px 18px; border-top: .5px solid #c6c6c8; background: rgba(249,249,249,.96); }
+.ap-tel-edit button { font: 400 17px var(--ios); color: #ff3b30; }
+.ap-tel-edit button:disabled { color: #c7c7cc; }
+.ap-search { display: flex; align-items: center; gap: 6px; width: calc(100% - 32px); margin: 0 16px 4px; height: 36px; padding: 0 10px; border-radius: 10px; background: #eeeef0; color: #8e8e93; font: 400 16px var(--ios); text-align: left; }
+.ap-search span { flex: 1; } .ap-search svg { width: 17px; height: 17px; }
+.ap-me.ct { margin: 0 16px; padding: 10px 0; border-radius: 0; border-bottom: .5px solid #c6c6c8; }
+.ap-me.ct > span { width: 58px; height: 58px; font-size: 24px; }
+.ap-sec { margin: 0; padding: 14px 16px 3px; font: 600 13px var(--ios); color: #8e8e93; }
+.ap-crow { font-weight: 600; min-height: 42px; padding-right: 30px; }
+.ap-count { margin: 18px 0 10px; text-align: center; font: 400 13px var(--ios); color: #8e8e93; }
+.ap-idx { position: absolute; right: 1px; top: 50%; transform: translateY(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; }
+.ap-idx button { font: 600 9.5px/1.17 var(--ios); color: #007aff; padding: 0 4px; }
+.ap-av { flex: none; width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(180deg,#a6abb5,#868b94); color: #fff; display: flex; align-items: center; justify-content: center; font: 500 17px var(--ios); overflow: hidden; }
+.ap-av svg { width: 76%; height: 76%; margin-top: 22%; }
+.ap-fav .ap-rec-main { gap: 12px; padding-left: 14px; }
+.ap-fav + .ap-fav::before { left: 66px; }
+.ap-fav .tm-face { width: 40px; height: 40px; font-size: 17px; line-height: 40px; }
+.ap-fav .ap-rl small { display: flex; align-items: center; gap: 4px; }
+.ap-minus { flex: none; width: 22px; height: 22px; margin-left: 12px; border-radius: 50%; background: #ff3b30; position: relative; }
+.ap-minus::before { content: ""; position: absolute; left: 6px; right: 6px; top: 10px; height: 2px; border-radius: 1px; background: #fff; }
+.ap-fav .ap-minus + .ap-rec-main { padding-left: 12px; }
+.ap-tel-ct, .ap-tel-ct .ap-body { background: #f2f2f7; }
+.ap-tel-ct .ios-nav { background: #f2f2f7; border-bottom: 0; padding-bottom: 4px; }
+.ap-ct { text-align: center; }
+.ap-ct .big { width: 86px; height: 86px; margin: 0 auto; font-size: 34px; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.ap-ct h2 { font: 500 26px var(--ios); margin: 8px 16px 12px; word-break: break-all; }
+.ap-ct-note { margin: -8px 0 12px; font: 400 14px var(--ios); color: #8e8e93; }
+.ap-ct-acts { display: flex; justify-content: center; gap: 8px; margin: 0 16px 4px; }
+.ap-ct-acts button { flex: 1; max-width: 86px; background: #fff; border-radius: 10px; padding: 8px 0 7px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #007aff; font-size: 11.5px; }
+.ap-ct-acts button:disabled { color: #c7c7cc; }
 .ap-ct .ap-group { text-align: left; }
+.ap-ct-day { padding: 10px 14px; font: 400 14px var(--ios); }
+.ap-ct-day + .ap-ct-day { border-top: .5px solid #c6c6c8; }
+.ap-ct-day b { display: block; font: 600 14px var(--ios); margin-bottom: 4px; }
+.ap-ct-day p { margin: 2px 0; display: grid; grid-template-columns: 52px 1fr auto; color: #3c3c43; }
+.ap-ct-num .ap-rl small { color: #000; font-size: 13px; }
+.ap-ct-num .ap-rl span { color: #007aff; font-size: 16px; }
+.ap-blue { color: #007aff; } .ap-red { color: #ff3b30; }
+.ap-sheet-bg { position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,.3); display: flex; align-items: flex-end; animation: ap-fade .2s; }
+.ap-sheet { width: 100%; padding: 0 8px 30px; display: flex; flex-direction: column; gap: 8px; animation: ap-up .25s ease-out; }
+.ap-sheet-box { background: rgba(246,246,248,.98); border-radius: 14px; overflow: hidden; text-align: center; }
+.ap-sheet-box p { margin: 0; padding: 14px 18px; font: 400 13px/1.45 var(--ios); color: #8e8e93; border-bottom: .5px solid #d1d1d6; }
+.ap-sheet button { display: block; width: 100%; height: 56px; font: 400 19px var(--ios); color: #007aff; background: rgba(246,246,248,.98); text-align: center; }
+.ap-sheet .red { color: #ff3b30; }
+.ap-sheet .cancel { border-radius: 14px; font-weight: 600; background: #fff; }
+@keyframes ap-up { from { transform: translateY(40px); opacity: 0; } }
+@keyframes ap-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ap-sheet-bg, .ap-sheet { animation: none; } }
+.ap-blk { min-height: 50px; }
+.ap-blk .ap-rl { white-space: nowrap; overflow: hidden; }
+.ap-blk .ap-minus { margin: 0 2px 0 0; }
+.ap-unblk { flex: none; align-self: stretch; margin: -7px -14px -7px 0; padding: 0 14px; background: #ff3b30; color: #fff; font: 400 15px var(--ios); }
+.ios-nav > span:last-child button { color: #007aff; font: 400 17px var(--ios); }
 /* 時計 */
 .ap-dark { background: #000; color: #fff; }
 .ap-dnav { background: #000; border-bottom: 0; }
