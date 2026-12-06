@@ -50,8 +50,6 @@ body.playing { overflow: hidden; }
 .vm:fullscreen { width: 100vw; height: 100vh; }
 .fs-hold .bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: #8ab4f8; }
 .fs-hold.holding .bar { width: 100%; transition: width 1s linear; }
-.pc-closed { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #2b3a4d; color: #fff; font-size: 15px; }
-.pc-closed button { background: #fff; color: #202124; border-radius: 8px; padding: 8px 18px; font-weight: 700; }
 
 /* 「調べる」で出る説明のカード（デバイスの中） */
 .vm-info { position: absolute; left: 10px; right: 10px; bottom: 12px; z-index: 40; background: #fff; color: #202124; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.3); padding: 14px 16px; font: 400 13.5px/1.6 var(--font); border: 2px solid #3a6f99; }

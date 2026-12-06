@@ -13,7 +13,8 @@
   S.IMG = S.IMG || 'img/';
 
   const PHONE = { w: 360, h: 740 };
-  const PC = { w: 1000, h: 684 };
+  /* パソコンの画面：最大化したブラウザの窓（高さ684）の下に、タスクバー（高さ48）。解説の静止画は、窓だけを描く */
+  const PC = { w: 1000, h: 732 }, WIN_H = 684;
   const GAP = 40, LABEL = 32;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   S.esc = esc;
@@ -48,7 +49,7 @@
     tune: svg('<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>', { s: 16 }),
     star: svg('<path d="M12 4.5l2.3 4.7 5.2.8-3.8 3.6.9 5.1L12 16.3l-4.6 2.4.9-5.1L4.5 10l5.2-.8z"/>', { s: 16, w: 1.6 }),
     x: svg('<path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/>', { s: 14 }), plus: svg('<path d="M12 6v12M6 12h12"/>', { s: 16 }),
-    min: svg('<path d="M7 12h10"/>', { s: 14, w: 1.2 }), max: svg('<rect x="7" y="7" width="10" height="10"/>', { s: 14, w: 1.2 }), close: svg('<path d="M7 7l10 10M17 7L7 17"/>', { s: 14, w: 1.2 }),
+    min: svg('<path d="M7 12h10"/>', { s: 14, w: 1.2 }), max: svg('<rect x="7" y="7" width="10" height="10"/>', { s: 14, w: 1.2 }), restore: svg('<path d="M9.5 7.5V7a1 1 0 0 1 1-1h6.5a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-.5"/><rect x="6" y="9.5" width="8.5" height="8.5" rx="1"/>', { s: 14, w: 1.2 }), close: svg('<path d="M7 7l10 10M17 7L7 17"/>', { s: 14, w: 1.2 }),
     search: svg('<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5l4 4"/>'),
     user: svg('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.3-3.3 4-4.5 7-4.5s5.7 1.2 7 4.5"/>'),
     heart: svg('<path d="M12 19s-6.5-4.1-6.5-9.2A3.7 3.7 0 0 1 12 7.6a3.7 3.7 0 0 1 6.5 2.2C18.5 14.9 12 19 12 19z"/>'),
@@ -106,13 +107,60 @@
     return `<div class="b-tabs">
         ${(tabs || [{ scr, on: true }]).map(tabHTML).join('')}
         ${b('data-vm="newtab" aria-label="新しいタブ"', I.plus, 'newtab')}
-        <span class="win"><span>${I.min}</span><span>${I.max}</span>${b('data-vm="close-win" aria-label="ブラウザを閉じる"', I.close, 'cl')}</span></div>
+        <span class="win">${b('data-vm="pc-min" aria-label="最小化" title="最小化"', I.min, 'mn')}<span title="元に戻す（縮小）">${I.restore}</span>${b('data-vm="close-win" aria-label="ブラウザを閉じる" title="閉じる"', I.close, 'cl')}</span></div>
       <div class="b-bar">${b('data-back aria-label="戻る"', I.back, 'nav')}${b('data-vm="forward" aria-label="進む"', I.fwd, 'nav')}${b('data-vm="reload" aria-label="再読み込み"', I.reload, 'nav')}
         ${live ? `<button type="button" class="b-omni" data-vm="url" aria-label="アドレスを確かめる">${omni}</button>` : `<div class="b-omni">${omni}</div>`}
         ${b('data-vm="find" aria-label="ページ内検索"', I.search, 'nav')}</div>
       ${bookmarksHTML(sc, !live)}
       <div class="b-body">${html}</div>`;
   }
+
+  /* ===== パソコンのデスクトップとタスクバー =====
+     見本：Microsoft のサポート「Windows でタスク バーをカスタマイズする」（2026年12月6日に見た）。
+     左にウィジェット（天気）、真ん中にスタート・検索・タスク ビュー・アプリ、右にシステム トレイ（隠れているアイコン・ネットワーク・音量・バッテリー・時刻と日付・通知）、
+     右の端に「デスクトップを表示する」。開いているアプリはアイコンの下に短い線、いま使っているアプリは長い色の線。
+     ロゴは架空のもの（スタートは4つの緑の角丸、ブラウザは青い地球）。押せるのは、ブラウザ（開く・最小化・元に戻す）と「デスクトップを表示する」だけ */
+  const tg = (d, s = 22, vb = 24) => `<svg viewBox="0 0 ${vb} ${vb}" width="${s}" height="${s}" aria-hidden="true">${d}</svg>`;
+  const ln = (d) => `<g fill="none" stroke="#1b1b1b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
+  const GLOBE = '<circle cx="12" cy="12" r="9.5" fill="#1a73e8"/><path d="M12 2.5a9.5 9.5 0 0 1 9.2 7.2c-3.6-1.5-6.4-.4-8.4 1.6-2.3 2.3-5.2 3.4-9.9 1.7A9.5 9.5 0 0 1 12 2.5z" fill="#34a6f0"/><path d="M2.5 12h19M12 2.5c2.7 2.6 4 5.8 4 9.5s-1.3 6.9-4 9.5M12 2.5C9.3 5.1 8 8.3 8 12s1.3 6.9 4 9.5" fill="none" stroke="#fff" stroke-width="1.1" opacity=".85"/>';
+  const TB = {
+    sun: tg('<circle cx="12" cy="12" r="4.6" fill="#ffb900"/><path d="M12 2.8v2.3M12 18.9v2.3M2.8 12h2.3M18.9 12h2.3M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M5.5 18.5l1.6-1.6M16.9 7.1l1.6-1.6" stroke="#ffb900" stroke-width="1.8" stroke-linecap="round"/>', 26),
+    moon: tg('<path d="M14.8 3.6a8.6 8.6 0 1 0 5.6 13.1 7 7 0 0 1-5.6-13.1z" fill="#f4cf5d"/><circle cx="19" cy="5.5" r=".9" fill="#f4cf5d"/><circle cx="21" cy="9.5" r=".6" fill="#f4cf5d"/>', 26),
+    start: tg('<rect x="3" y="3" width="8.4" height="8.4" rx="2" fill="#2bb3a3"/><rect x="12.6" y="3" width="8.4" height="8.4" rx="2" fill="#24a596"/><rect x="3" y="12.6" width="8.4" height="8.4" rx="2" fill="#1f978a"/><rect x="12.6" y="12.6" width="8.4" height="8.4" rx="2" fill="#1a897e"/>'),
+    search: tg(ln('<circle cx="10.5" cy="10.5" r="5.5"/><path d="M14.6 14.6L19.5 19.5"/>'), 16),
+    tview: tg('<rect x="8.5" y="4" width="11.5" height="11.5" rx="2" fill="#c8c8c8"/><rect x="4" y="8.5" width="11.5" height="11.5" rx="2" fill="#3b3b3b"/>'),
+    folder: tg('<path d="M2.5 6.5A1.5 1.5 0 0 1 4 5h5.2l2 2H20a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18z" fill="#e8a915"/><path d="M2.5 10a1.5 1.5 0 0 1 1.5-1.5h16a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18z" fill="#ffcf48"/>'),
+    browser: tg(GLOBE),
+    up: tg(ln('<path d="M7.5 14l4.5-4.5 4.5 4.5"/>'), 16),
+    wifi: tg(ln('<path d="M3.5 9.6a12 12 0 0 1 17 0M6.4 12.6a7.8 7.8 0 0 1 11.2 0M9.3 15.6a3.6 3.6 0 0 1 5.4 0"/>') + '<circle cx="12" cy="18.7" r="1.2" fill="#1b1b1b"/>', 18),
+    vol: tg(ln('<path d="M4 9.5h3l4.5-3.7v12.4L7 14.5H4z"/><path d="M15 9.3a4 4 0 0 1 0 5.4M17.6 6.9a7.4 7.4 0 0 1 0 10.2"/>'), 18),
+    mute: tg(ln('<path d="M4 9.5h3l4.5-3.7v12.4L7 14.5H4z"/><path d="M15.5 9.8l4.4 4.4M19.9 9.8l-4.4 4.4"/>'), 18),
+    bat: tg(ln('<rect x="2.5" y="7.5" width="17" height="9" rx="2"/><path d="M21.5 10.5v3"/>') + '<rect x="4.5" y="9.5" width="10.5" height="5" rx="1" fill="#1b1b1b"/>', 18),
+    bell: tg(ln('<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10 20.3a2.1 2.1 0 0 0 4 0"/>'), 16),
+    bin: tg('<path d="M12 15h24l-2.3 25.6a2.6 2.6 0 0 1-2.6 2.4H16.9a2.6 2.6 0 0 1-2.6-2.4z" fill="#e3ebf4" stroke="#8ea3b8"/><rect x="9" y="10" width="30" height="5.2" rx="2" fill="#f2f6fa" stroke="#8ea3b8"/><path d="M20 20v17M24 20v17M28 20v17" stroke="#9fb2c6" stroke-width="1.5"/>', 44, 48),
+    link: tg('<g transform="translate(4 4) scale(1.67)">' + GLOBE + '</g><rect x="4" y="30" width="14" height="14" rx="2" fill="#fff" stroke="#9aa5b1"/><path d="M8 40l6-6M9.5 34h4.5v4.5" fill="none" stroke="#1a73e8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>', 44, 48),
+  };
+  /* 日付は年のない「11月18日 水曜日」から作る（6本とも2026年の曜日と合う） */
+  const ymd = (date) => { const m = /(\d+)月(\d+)日/.exec(date || ''); return m ? `2026/${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}` : ''; };
+  function taskbarHTML(vm) {
+    const st = vm.state.pc, sc = vm.sc, clock = sc.clock || '9:41';
+    const open = !st.closed, active = open && !st.min;
+    const h = parseInt(clock, 10), night = h >= 18 || h < 5;
+    const label = open ? (active ? 'ブラウザ（最小化する）' : 'ブラウザ（表示する）') : 'ブラウザ（開く）';
+    return `<div class="pc-task" aria-label="タスク バー">
+      <span class="tb-wid">${night ? TB.moon : TB.sun}<span><b>${night ? 9 : 14}°C</b><small>晴れ</small></span></span>
+      <span class="tb-mid"><span class="tb-i" title="スタート">${TB.start}</span><span class="tb-search" title="検索">${TB.search}<span>検索</span></span>
+        <span class="tb-i" title="タスク ビュー">${TB.tview}</span><span class="tb-i" title="エクスプローラー">${TB.folder}</span>
+        <button type="button" class="tb-i tb-app${open ? ' run' : ''}${active ? ' on' : ''}" data-vm="pc-task" title="ブラウザ" aria-label="${label}">${TB.browser}</button></span>
+      <span class="tb-tray"><span class="tb-t" title="隠れているインジケーターを表示します">${TB.up}</span><span class="tb-t tb-qs">${TB.wifi}${vm.opts.sound ? TB.vol : TB.mute}${TB.bat}</span>
+        <span class="tb-t tb-clock"><span>${esc(clock)}</span><span>${ymd(sc.date)}</span></span><span class="tb-t">${TB.bell}</span></span>
+      ${open ? '<button type="button" class="tb-desk" data-vm="pc-desk" title="デスクトップを表示する" aria-label="デスクトップを表示する"></button>' : '<span class="tb-desk"></span>'}
+    </div>`;
+  }
+  /* デスクトップのアイコン（1回押すと選ぶ。ブラウザは2回続けて押すと開く） */
+  const desktopHTML = () => `<div class="pc-desk-icons">
+      <button type="button" class="dk-i" data-vm="desk-sel">${TB.bin}<span>ごみ箱</span></button>
+      <button type="button" class="dk-i" data-vm="desk-sel" data-dbl="browser">${TB.link}<span>ブラウザ</span></button></div>`;
 
   /* ===== 静止画として描く（解説の画面で、見抜くポイントの印を重ねて見せる） ===== */
   S.renderStatic = (sc, id, opt = {}) => {
@@ -127,7 +175,7 @@
     /* staticTabs：解説の静止画で、ほかに開いていたタブも並べて見せる（画面の名前の並び） */
     const tabs = scr.staticTabs && scr.staticTabs.map((t) => (t === id ? { scr, on: true } : { scr: sc.screens[t], n: (scr.staticTabN || {})[t] }));
     const body = scr.fullscreen ? `<div class="pc-fs">${html}</div>` : pcChromeHTML(sc, scr, html, false, tabs);
-    return `<div class="mini" data-w="${PC.w}" data-h="${PC.h}" data-max="0.7"><div class="mini-in reveal static" inert><div class="pc-frame">${body}</div></div></div>`;
+    return `<div class="mini" data-w="${PC.w}" data-h="${WIN_H}" data-max="0.7"><div class="mini-in reveal static" inert><div class="pc-frame">${body}</div></div></div>`;
   };
   /* 静止画を、置いた場所の幅に合わせて縮める */
   S.fitMinis = (root) => {
@@ -150,7 +198,7 @@
 
   /* パソコンのブラウザ：タブごとに履歴を持つ。stack・forward は、いま見ているタブのもの */
   function pcState(start) {
-    const pc = { tabs: [{ stack: [start], forward: [] }], cur: 0, fullscreen: false, closed: false };
+    const pc = { tabs: [{ stack: [start], forward: [] }], cur: 0, fullscreen: false, closed: false, min: false };
     ['stack', 'forward'].forEach((k) => Object.defineProperty(pc, k, {
       get() { return this.tabs[this.cur][k]; }, set(v) { this.tabs[this.cur][k] = v; }, enumerable: true,
     }));
@@ -224,6 +272,7 @@
         if (e.target.matches('[data-talk]')) { e.preventDefault(); this.talkSend(e.target); } else S.web.submit(this, e);
       });
       this.el.addEventListener('click', (e) => this.click(e));
+      this.el.addEventListener('dblclick', (e) => { if (e.target.closest('[data-dbl="browser"]')) { if (this.state.pc.closed) this.reopen(); else this.minimize(false); } });
       this.el.addEventListener('pointerdown', (e) => this.holdStart(e));
       ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => this.el.addEventListener(t, (e) => this.holdEnd(e)));
     }
@@ -371,8 +420,10 @@
     }
     renderPC() {
       const fr = this.devEl('pc'); const st = this.state.pc;
-      if (st.closed) {
-        fr.innerHTML = `<div class="pc-closed"><div>ブラウザを閉じました</div><button type="button" data-vm="reopen">ブラウザをもう一度開く</button></div>`;
+      /* ブラウザを閉じたとき・最小化したときは、デスクトップとタスクバー（タスクバーのブラウザか、デスクトップのアイコンで開き直す） */
+      if (st.closed || st.min) {
+        fr.innerHTML = desktopHTML() + taskbarHTML(this);
+        this.realFs(false);
         if (this.sc.onPC) this.sc.onPC(this);
         return;
       }
@@ -387,7 +438,7 @@
         return;
       }
       const tabs = st.tabs.map((t, i) => ({ scr: i === st.cur ? scr : this.screen(t.stack[t.stack.length - 1]), on: i === st.cur }));
-      fr.innerHTML = pcChromeHTML(this.sc, scr, html, true, tabs);
+      fr.innerHTML = `<div class="pc-win">${pcChromeHTML(this.sc, scr, html, true, tabs)}</div>${taskbarHTML(this)}`;
       this.realFs(false);
       if (this.sc.onPC) this.sc.onPC(this);
     }
@@ -412,7 +463,7 @@
       if (!o.replace) st.forward = [];
       if (dev === 'phone' && (this.top('phone') === 'lock')) st.stack = ['home'];
       if (o.replace) st.stack[st.stack.length - 1] = id; else st.stack.push(id);
-      if (dev === 'pc') { st.closed = false; st.fullscreen = !!(this.screen(id) && this.screen(id).fullscreen); }
+      if (dev === 'pc') { st.closed = false; st.min = false; st.fullscreen = !!(this.screen(id) && this.screen(id).fullscreen); }
       if (dev === 'phone') this.renderPhone(); else this.renderPC();
       this.enter(dev);
     }
@@ -566,6 +617,7 @@
       const st = this.state.pc;
       if (st.closed) { st.closed = false; st.tabs = [{ stack: [id], forward: [] }]; st.cur = 0; }
       else { st.tabs.push({ stack: [id], forward: [] }); if (!o.background) st.cur = st.tabs.length - 1; }
+      if (!o.background) st.min = false;
       st.fullscreen = !o.background && !!(this.screen(id) && this.screen(id).fullscreen);
       this.renderPC(); if (!o.background) this.enter('pc');
       this.pcAttention();
@@ -579,6 +631,13 @@
     closeWindow() {
       const h = this.sc.onCloseWindow; if (h && h(this) === false) return;
       for (let i = this.state.pc.tabs.length - 1; i >= 0 && !this.state.pc.closed && !this.state.ended; i--) if (!this.closeTab(i)) return;
+    }
+    /* 最小化（窓はタスクバーにしまわれ、デスクトップが見える）と、元に戻す */
+    minimize(on) { const st = this.state.pc; if (st.closed || st.fullscreen) return; st.min = on; this.renderPC(); }
+    /* 閉じたブラウザを開き直す（新しい窓。前のタブは開かない） */
+    reopen() {
+      if (this.state.ended) return;
+      const st = this.state.pc; st.closed = false; st.min = false; st.tabs = [{ stack: [this.sc.pc.start], forward: [] }]; st.cur = 0; st.fullscreen = false; this.renderPC();
     }
 
     /* 警告音 */
@@ -700,7 +759,10 @@
       else if (v === 'tab') this.switchTab(+t.dataset.i);
       else if (v === 'newtab') { if (!this.state.ended) this.openTab('web/home/search/'); }
       else if (v === 'close-win') { if (!this.state.ended) this.closeWindow(); }
-      else if (v === 'reopen') { const st = this.state.pc; st.closed = false; st.tabs = [{ stack: [this.sc.pc.start], forward: [] }]; st.cur = 0; st.fullscreen = false; this.renderPC(); }
+      else if (v === 'pc-min') { if (!this.state.ended) this.minimize(true); }
+      else if (v === 'pc-task') { if (!this.state.ended) { if (this.state.pc.closed) this.reopen(); else this.minimize(!this.state.pc.min); } }
+      else if (v === 'pc-desk') { if (!this.state.ended && !this.state.pc.closed) this.minimize(!this.state.pc.min); }
+      else if (v === 'desk-sel') { this.devEl('pc').querySelectorAll('.dk-i.sel').forEach((x) => x.classList.remove('sel')); t.classList.add('sel'); }
       else if (v === 'result' && this.opts.onResult) this.opts.onResult(this.state.ended);
     }
     openApp(id) {

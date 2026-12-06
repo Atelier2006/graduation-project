@@ -118,6 +118,18 @@ async function finish(p, expect) {
   await act(p, 'open-cancel'); await act(p, 'send-cancel'); console.log('⑤B', await finish(p, '名前と電話番号'));
   await p.click('a[href="#/explain/zero-click"]'); await p.waitForSelector('.point .mini'); await wait(p, 300);
   await p.screenshot({ path: `${OUT}/p5-explain.png`, fullPage: true });
+  // ⑤C パソコンのタスクバー：窓を最小化 → タスクバーのブラウザで元に戻す →「デスクトップを表示する」→ もう一度押して戻す → 窓ごと閉じる
+  await start(p, 'zero-click'); await act(p, 'open-site'); await wait(p, 1300);
+  const desk = () => p.evaluate(() => { const f = document.querySelector('.vm-pc .pc-frame'); return [!!f.querySelector('.pc-win'), !!f.querySelector('.pc-task'), !!f.querySelector('.tb-app.run'), !!f.querySelector('.tb-app.on')].map(Number).join(''); });
+  if ((await desk()) !== '1111') errors.push('⑤C 窓とタスクバーが出ていない: ' + await desk());
+  await p.click('.vm-pc .win [data-vm="pc-min"]'); await wait(p, 200);
+  if ((await desk()) !== '0110') errors.push('⑤C 最小化しても、デスクトップにならない: ' + await desk());
+  await p.screenshot({ path: `${OUT}/p5-desktop.png` });
+  await p.click('.vm-pc .tb-app'); await wait(p, 200);
+  if ((await desk()) !== '1111' || (await p.locator('.vm-pc .b-tab').count()) !== 2) errors.push('⑤C タスクバーで元に戻すと、タブが変わった');
+  await p.click('.vm-pc .tb-desk'); await wait(p, 200); await p.click('.vm-pc .tb-desk'); await wait(p, 200);
+  if ((await desk()) !== '1111') errors.push('⑤C 「デスクトップを表示する」を2回押しても戻らない');
+  await p.click('.vm-pc [data-vm="close-win"]'); console.log('⑤C', await finish(p, 'ブラウザごと'));
 
   // ⑥ さくら・60歳 → グループ → 専用アプリ → 振込 → 特別枠 → 出金の手数料（時間を5分の1にする）
   const tl = (q) => q.$eval('.vm-phone [data-talk-log]', (l) => l.scrollTop + l.clientHeight >= l.scrollHeight - 4);
