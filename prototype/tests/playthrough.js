@@ -243,6 +243,11 @@ async function finish(p, expect) {
   else console.log('①F ロック画面 OK');
 
   // ①G ホーム画面の「検索」：「はしれ」でハシレ運輸、「消費」で連絡先の消費者ホットライン。ないときは「結果なし」
+  // ホーム画面を下にスワイプしても検索が開く（キャンセルで戻る）
+  const hb = await p.locator('.vm-phone .home-grid').boundingBox();
+  await p.mouse.move(hb.x + hb.width / 2, hb.y + 20); await p.mouse.down(); await p.mouse.move(hb.x + hb.width / 2, hb.y + 120, { steps: 6 }); await p.mouse.up(); await wait(p, 200);
+  if (!(await p.$('.vm-phone .ap-spot'))) errors.push('①G ホーム画面を下にスワイプしても検索が開かない');
+  await p.click('.vm-phone .ap-spot-cancel'); await wait(p, 150);
   await p.click('.vm-phone .home-search'); await wait(p, 150);
   const spotHits = async (t) => { await p.fill('.vm-phone .ap-spot input', t); await wait(p, 120); return p.$$eval('.vm-phone .ap-spot-row:not([hidden])', (l) => l.map((x) => x.textContent)); };
   if (!(await spotHits('はしれ')).some((x) => x.includes('ハシレ運輸'))) errors.push('①G 「はしれ」でハシレ運輸が出ない');

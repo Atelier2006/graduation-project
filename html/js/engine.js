@@ -597,12 +597,17 @@
     }
     holdStart(e) {
       if (e.target.closest('[data-hold]')) { e.preventDefault(); this.startHold(); }
-      /* ロック画面を上にスワイプして開く（通知やボタンの上から始めたときは、押したことにする） */
-      this.swipeY = (e.target.closest('.vm-phone .pscreen') && this.top('phone') === 'lock' && !e.target.closest('.noti,.lk')) ? e.clientY : null;
+      /* ロック画面を上にスワイプして開く。ホーム画面を下にスワイプして検索を開く（通知やボタンの上から始めて動かさなければ、押したことにする） */
+      const top = this.top('phone');
+      this.swipeY = (e.target.closest('.vm-phone .pscreen') && (top === 'lock' || top === 'home') && !e.target.closest('.noti,.lk')) ? e.clientY : null;
     }
     holdEnd(e) {
       this.cancelHold();
-      if (this.swipeY != null && e && e.type === 'pointerup' && this.top('phone') === 'lock' && this.swipeY - e.clientY > 40) { this.swipeY = null; this.unlock(); }
+      if (this.swipeY != null && e && e.type === 'pointerup') {
+        const dy = e.clientY - this.swipeY; const top = this.top('phone');
+        if (top === 'lock' && dy < -40) { this.swipeY = null; this.unlock(); }
+        else if (top === 'home' && dy > 40 && !this.state.ended) { this.swipeY = null; this.go('phone', 'app:spotlight'); }
+      }
       if (e && e.type !== 'pointerleave') this.swipeY = null;
     }
     startHold() {
