@@ -26,6 +26,8 @@
   const SUFFIX2 = ['co.jp', 'ne.jp', 'or.jp', 'go.jp', 'ac.jp', 'ed.jp', 'lg.jp', 'gr.jp', 'ad.jp'];
   S.registrable = (host) => { const p = host.split('.'); return p.slice(SUFFIX2.includes(p.slice(-2).join('.')) ? -3 : -2).join('.'); };
   const splitUrl = (url) => { const m = /^https?:\/\/([^/]+)(.*)$/.exec(url || ''); return m ? { host: m[1], path: m[2] } : { host: '', path: '' }; };
+  /* アドレスバーには、本物のブラウザと同じく、%E5… のように符号にした日本語を、元の文字に戻して出す（/ ? & = などの記号はそのまま） */
+  const shownPath = (p) => { try { return decodeURI(p); } catch (e) { return p; } };
 
   /* 警告音（音を出すと選んだときだけ）。ボタンを押したときに作る */
   let audio = null;
@@ -97,7 +99,7 @@
   function pcChromeHTML(sc, scr, html, live, tabs) {
     const u = splitUrl(scr.url);
     const b = (attrs, inner, cls) => (live ? `<button type="button" class="${cls}" ${attrs}>${inner}</button>` : `<span class="${cls}">${inner}</span>`);
-    const omni = `<span class="tune">${I.tune}</span><span class="host">${esc(u.host)}</span><span class="path">${esc(u.path)}</span><span class="star">${I.star}</span>`;
+    const omni = `<span class="tune">${I.tune}</span><span class="host">${esc(u.host)}</span><span class="path">${esc(shownPath(u.path))}</span><span class="star">${I.star}</span>`;
     const tabHTML = (t, i) => {
       const name = esc((t.scr && t.scr.title) || '新しいタブ');
       const head = live && !t.on ? `<button type="button" class="b-tsel" data-vm="tab" data-i="${i}" title="${name}">${favHTML(t.scr || {})}<span class="tt">${name}</span></button>`
@@ -564,7 +566,7 @@
       /* ブラウザのサイト情報の吹き出しと同じ：アドレスの全体を出し、登録ドメインだけを濃くする（説明は書かない） */
       const reg = S.registrable(u.host); const sub = u.host.slice(0, u.host.length - reg.length);
       const lock = /^https:/.test(scr.url);
-      this.info(dev, u.host, `<span class="url-full"><span class="dim">${lock ? 'https://' : 'http://'}${esc(sub)}</span><b>${esc(reg)}</b><span class="dim">${esc(u.path)}</span></span>
+      this.info(dev, u.host, `<span class="url-full"><span class="dim">${lock ? 'https://' : 'http://'}${esc(sub)}</span><b>${esc(reg)}</b><span class="dim">${esc(shownPath(u.path))}</span></span>
         <span class="site-sec">${lock ? '接続は保護されています' : '保護されていない通信'}</span>`);
     }
 

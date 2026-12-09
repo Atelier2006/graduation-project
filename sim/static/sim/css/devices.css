@@ -286,12 +286,12 @@ button.cs-row:active { background: rgba(255,255,255,.08); }
 .b-bar .nav { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #474747; }
 .b-bar .nav.dim { color: #c4c7c5; }
 .b-bar .prof { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #474747; }
-.b-omni { flex: 1; height: 34px; background: #eef1f5; border-radius: 17px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; font: 400 14px var(--win); text-align: left; cursor: pointer; }
+.b-omni { flex: 1; min-width: 0; height: 34px; background: #eef1f5; border-radius: 17px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; font: 400 14px var(--win); text-align: left; cursor: pointer; }
 .b-omni:hover { background: #e3e7ed; }
 .b-omni .tune { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #474747; }
-.b-omni .host { color: #1f1f1f; white-space: nowrap; }
+.b-omni .host { color: #1f1f1f; white-space: nowrap; flex: none; }
 .b-omni .path { color: #5e5e5e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
-.b-omni .star { color: #474747; }
+.b-omni .star { color: #474747; flex: none; margin-left: auto; }
 .bm { height: 28px; display: flex; gap: 4px; align-items: center; padding: 0 10px; font: 400 12px var(--win); color: #1f1f1f; border-bottom: 1px solid #e3e3e3; }
 .bmi { display: flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 12px; }
 button.bmi:hover { background: #eef1f5; }

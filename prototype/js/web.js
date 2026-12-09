@@ -279,7 +279,7 @@
     else if (kind==='doc') {const d=byId[val];body=article(d,vm,dev);title=d.title;url=urlFor(d);}
     else if (kind==='tracking') {
       body=siteHeader('ship')+'<div class="vw-article"><h2>荷物を調べる</h2><form data-tracking><label>お問い合わせ番号<input name="number" maxlength="14" inputmode="numeric" list="ship-history" autocomplete="on" placeholder="伝票番号（12桁）" required></label>'+S.web.shipHistory+'<button class="vw-primary">配送状況を確認</button></form><p role="status"></p></div>';url+='tracking';
-    } else {const tab=tabOf(kind);body=searchPage(vm,val,site,tab,dev);if(val){title=val+' - '+title;url+=(tab==='all'?'search':tab)+'?q='+encodeURIComponent(val);}else if(tab!=='all'){url+=tab;}}
+    } else {const tab=tabOf(kind);body=searchPage(vm,val,site,tab,dev);if(val){title=val+' - '+title;url+=(tab==='all'?'search':tab)+'?q='+encodeURIComponent(val).replace(/%20/g,'+');}else if(tab!=='all'){url+=tab;}}
     const html = dev==='phone'?S.mBrowser({host:sites[site][1], body}):body;
     return {url,title,html};
   }

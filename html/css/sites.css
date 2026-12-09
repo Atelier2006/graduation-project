@@ -66,7 +66,7 @@
 .ha-top { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 10px; background: #fff; }
 .ha-top .hs-logo { color: #0a7d4f; font-size: 17px; }
 .ha-user { font-size: 13px; color: #333; }
-.ha-body { flex: 1; min-height: 0; overflow: hidden; padding: 10px 14px; display: flex; flex-direction: column; gap: 7px; }
+.ha-body { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; padding: 10px 14px; display: flex; flex-direction: column; gap: 7px; }
 .ha-alert { display: flex; align-items: center; gap: 8px; width: 100%; background: #fff6f5; border: 1px solid #f0c4c0; border-radius: 8px; padding: 8px 10px; text-align: left; font-size: 11.5px; line-height: 1.45; color: #333; }
 .ha-alert > .ic:first-child { color: #c62828; }
 .ha-alert b { display: block; font-size: 12.5px; color: #b3261e; }
