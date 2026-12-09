@@ -102,7 +102,33 @@
 
 ## セットアップ（Windows）
 
-Python 3.12 か 3.13 を入れてから、リポジトリのフォルダで PowerShell を開きます。
+### はじめて動かす（VS Code）
+
+1. **Python 3.13 を入れる**：<https://www.python.org/downloads/windows/> から入れる。インストーラーの最初の画面で「Add python.exe to PATH」にも印を付ける（3.12・3.14 でも動く）。
+2. **短い場所に置く**：zip は `C:\sagisim\` のような、日本語・空白・OneDrive を含まない場所に展開する（展開したあとにフォルダを動かすと、`.venv` が壊れることがある）。
+3. **VS Code でフォルダを開く**：「ファイル → フォルダーを開く」で **`graduation-project`**（`.vscode` が入っているフォルダ）を開く。「このフォルダー内のファイルの作成者を信頼しますか？」は「信頼する」を選ぶ（信頼しないと、タスクも F5 も動かない）。右下に「おすすめの拡張機能」が出たら入れる（Python と Python Debugger）。
+4. **F5 を押す**（または左の「実行とデバッグ」で **▶ 起動（このPC）** を選んで ▷）。はじめての時は「準備」のタスクが、`.venv` を作り、ライブラリを入れ、`.env` を作って、データベースを用意する（1〜3分）。終わると、ブラウザで <http://127.0.0.1:8000/> が開く。
+5. 止めるときは、上に出るツールバーの □（停止）か Shift + F5。
+
+はじめての F5 では、右下や「出力」に「Unable to handle …\.venv\Scripts\python.exe」「Default interpreter path … could not be resolved」と出ることがあります。`.venv` がまだ無いときに、VS Code が `.venv` の Python を探して出すものです。準備のタスクが終わったら、**もう一度 F5** を押せば動きます。
+
+### うまく動かないとき
+
+| 出たもの | わけ | すること |
+| --- | --- | --- |
+| 「Unable to handle …\.venv\Scripts\python.exe」 | `.venv` がまだ無い（準備の前） | ターミナルの「準備」の表示が終わるのを待って、もう一度 F5。エクスプローラーで `graduation-project\.venv\Scripts\python.exe` があるか確かめる |
+| 赤い字で「.venv を作れませんでした」 | Python が入っていない、または PATH に無い | 手順1で Python を入れ、VS Code を開き直して F5 |
+| 赤い字で「ライブラリを入れられませんでした」 | インターネットにつながっていない（学校のネットワークなど） | つながる場所で F5（1回入れれば、あとはネットが無くても動く） |
+| 「preLaunchTask '準備' が終了コード 1 で終了しました」 | 上のどれか | 「エラーを表示」を押し、ターミナルの赤い字を読む |
+| 「You need to select a Python interpreter before you start debugging.」 | VS Code が Python を決められない | 準備が終わってから F5。直らなければ Ctrl + Shift + P →「Python: インタープリターを選択」→ `.\.venv\Scripts\python.exe` |
+| タスクも F5 の設定も出ない | 開いたフォルダが違う、または「信頼しない」を選んだ | `graduation-project` を開き直す。左下の「制限モード」を押して「信頼する」 |
+| 「No module named 'django'」 | `.venv` ではない Python で動いた | Ctrl + Shift + P →「Python: インタープリターを選択」→ `.\.venv\Scripts\python.exe` |
+
+ほかに困ったときは、VS Code のターミナルで `.\.venv\Scripts\python.exe -c "import django; print(django.get_version())"` を実行し、5.2 と出るか確かめます。「表示 → 出力」で「Python Environments」を選ぶと、VS Code が Python を探したときの記録が読めます。
+
+### コマンドで動かす
+
+Python 3.12〜3.14 を入れてから、`graduation-project` のフォルダで PowerShell を開きます。
 
 ```powershell
 py -m venv .venv
@@ -114,22 +140,15 @@ python manage.py createsuperuser   # 管理画面（/admin/）に入る人を作
 python manage.py runserver
 ```
 
-ブラウザで <http://127.0.0.1:8000/> を開きます。管理画面は <http://127.0.0.1:8000/admin/> です（シナリオの説明・結末・テストの問題を直せる。体験の記録は見るだけ）。
-
-### VS Code で起動する
-
-1. VS Code で「ファイル → フォルダーを開く」から、このフォルダ（`graduation-project`）を開く。右下に「おすすめの拡張機能」が出たら入れる（Python と Python Debugger）。
-2. 最初に1回だけ：「ターミナル → タスクの実行 → **初回の準備**」。`.venv` を作り、ライブラリを入れ、`.env` を作って、データベースを用意する。
-3. **F5** を押す（または左の「実行とデバッグ」で **▶ 起動（このPC）** を選んで ▷ を押す）。ブラウザで <http://127.0.0.1:8000/> が開く。
-4. 止めるときは、上に出るツールバーの □（停止）か Shift + F5。
+ブラウザで <http://127.0.0.1:8000/> を開きます。管理画面は <http://127.0.0.1:8000/admin/> です（シナリオの説明・結末・テストの問題を直せる。体験の記録は見るだけ）。VS Code では「ターミナル → タスクの実行 → 管理者を作る（createsuperuser）」でも作れます。
 
 「実行とデバッグ」で選べるもの：
 
 | 名前 | すること |
 | --- | --- |
-| ▶ 起動（このPC） | ふだんの起動。起動の前に `migrate` が自動で動く |
+| ▶ 起動（このPC） | ふだんの起動。起動の前に「準備」が自動で動く（できていれば数秒で終わる） |
 | ▶ 起動（Ollama なしで試す） | Ollama のまねをするモック（`tools/mock_ollama.py`）と一緒に起動する。AI の画面の動きだけを確かめるとき |
-| 展示会：体験に使うPC | `127.0.0.1:8000` で、`--insecure` を付けて起動する（`DEBUG=False` でも CSS などを配る） |
+| 展示会：体験に使うPC | `127.0.0.1:8000` で、`--insecure` を付けて起動する（`DEBUG=False` でも CSS などを配る）。データベースはサーバーPCのものを使うので、`migrate` はしない |
 | 展示会：サーバーPC（タブレット・大画面用） | `0.0.0.0:8000` で起動し、ほかの機械から開けるようにする |
 | AI の確かめ（ai_check） | `python manage.py ai_check --repeat 3` と同じ |
 | テスト（Django） | `python manage.py test` と同じ |
@@ -178,6 +197,8 @@ GRANT ALL PRIVILEGES ON sagisim.* TO 'sagisim'@'192.168.0.%';
 ### 展示会などで公開するとき
 
 `.env` を `DEBUG=False` にし、`SECRET_KEY` に長いランダムな文字列を書きます（`python -c "import secrets; print(secrets.token_urlsafe(50))"` で作れる）。`python manage.py collectstatic` で CSS・JS・写真を `staticfiles/` に集め、Web サーバーから配ります（会場のパソコン1台で動かすだけなら、`python manage.py runserver --insecure` でも配れます）。HTTPS を使わない会場では `SECURE_COOKIES=False` も書きます。
+
+体験に使うPCを何人もが続けて使うときは、`.env` に `SESSION_HOURS=3` も書きます（会員登録していない人の進み具合が、最後の操作から3時間で消える）。人が交代するときは、ホームやアンケートのお礼の画面にある「次の人に交代する」で、すぐに消せます（みんなの結果の集計には残る）。
 
 APIキーやパスワードなどの秘密の値は `.env` に書き、Git にはコミットしません（`.gitignore` で除外済み）。
 
