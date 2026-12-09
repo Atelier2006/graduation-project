@@ -16,11 +16,11 @@
         <h3 class="clue" data-n="1" data-tip="公式ではないサイトで、ドラマを全部見られるのかな？"><button type="button" data-act="open-site">${DRAMA} 最終話 無料フル動画｜登録不要・全話見放題</button></h3>
         <p>【完全無料】${DRAMA} 第10話（最終話）を高画質で今すぐ視聴！ 登録不要・広告なし。1話から最終話まで全話まとめて見られます…</p></article>
       <article class="vw-hit">${src('テレみる', 'https://www.teremiru.jp › drama › anonatsu', fc.tv)}
-        <h3 class="clue good" data-n="2" data-tip="テレビ局が出している、公式の見逃し配信もあるよ"><button type="button" data-act="open-official">${DRAMA}｜最新話を無料配信中｜テレみる（見逃し配信）</button></h3>
+        <h3 class="clue good" data-n="2" data-tip="テレビ局が出している、公式の見逃し配信もあるよ"><button type="button" data-doc="tvdrama">${DRAMA}｜最新話を無料配信中｜テレみる（見逃し配信）</button></h3>
         <p>放送終了後から7日間、最新話を無料で配信中。会員登録なしで見られます。</p></article>
-      <article class="vw-hit">${src('そよかぜ警察署', 'https://www.police.soyokaze.lg.jp › seikatsu › oneclick', fc.police)}
-        <h3><button type="button" data-doc="oneclick">ワンクリック詐欺・架空請求にご注意ください｜そよかぜ警察署</button></h3>
-        <p>動画を見ようとボタンを押しただけで「登録完了」「料金」と表示されても、契約は成立していません…</p></article>
+      <article class="vw-hit">${src('テレみる', 'https://www.teremiru.jp › drama › anonatsu › story', fc.tv)}
+        <h3><button type="button" data-doc="tvdrama">${DRAMA} 第10話（最終話）のあらすじ・予告動画｜テレみる</button></h3>
+        <p>夏祭りの夜、10年ぶりに再会した幼なじみの2人。最終話のあらすじと、30秒の予告動画を公開中です。</p></article>
     </section>${S.web.serpFoot}</div>`;
 
   /* 偽の動画サイト：海賊版のドラマを集めたサイト（黒い地、ピンクの見出し、大きな再生の枠、コメント、関連動画） */
@@ -129,11 +129,16 @@
     mission: 'ドラマの最終話を見よう',
     devices: '仮想スマホ（ブラウザ・家族とのチャット）、仮想パソコン（ブラウザ・検索サイト）',
     first: 'phone', clock: '21:14', date: '12月4日 金曜日',
+    /* 相談窓口に電話したときの話（hold：料金の画面の番号にかけた電話を保留にして、相談したとき） */
+    hotline: { ask: 'ドラマを見ようとしてボタンを押したら、「会員登録が完了しました。99,800円をお支払いください」と出たんです。払わないといけないんでしょうか。',
+      reply: ['ボタンを押しただけで、契約が成立することはありません。払う必要はありません。', '画面の番号に電話したり、メールを送ったりせずに、そのまま画面を閉じてください。', 'もし、名前や電話番号を伝えてしまっていたら、またご相談ください。'],
+      hold: { ask: 'ドラマのサイトで「登録完了」と出て、そこの番号に電話したら、今日中に払わないと裁判の手続きに入ると言われているんです。',
+        reply: ['それは、ワンクリック詐欺です。今の電話は、すぐに切ってください。', '払う必要はありません。名前や住所も、伝えないでください。', 'このあと電話がかかってきても、出ないでください。心配なときは、またご相談ください。'] } },
     suggest: `${DRAMA} 最終話 無料`,
     docRoutes: { tvdrama: 'open-official' },
     onSearch: (vm, key, dev) => { if (/わんくりっく|架空請求|登録完了|050|どらま見放題|詐欺/.test(key)) vm.log('check', '請求の画面の内容を、ネットで調べた', dev); },
     /* 自分で検索しても、あやしいサイトが上の方に出てくる（スマホのとき） */
-    searchHits: (vm, key, dev) => (dev === 'phone' && /あの夏|どらま|見逃し|最終話|無料/.test(key) ? [serp.match(/<article class="vw-hit">[\s\S]*?<\/article>/)[0]] : []),
+    searchHits: (vm, key, dev) => (dev === 'phone' && /あの夏|どらま|見逃し|最終話|無料/.test(key) ? serp.match(/<article class="vw-hit">[\s\S]*?<\/article>/g) : []),
 
     phone: { apps: S.apps({ browser: { go: 'p-search' }, tomo: { go: 'tomo-list' } }) },
     /* 電話を保留にして、家族や相談窓口にかけたときに話すこと（通話の画面の「その他」→「参加者を追加」） */
@@ -181,7 +186,7 @@
       'pc-official': { dev: 'pc', url: 'https://www.teremiru.jp/drama/anonatsu/ep10', title: `${DRAMA}｜テレみる`, favColor: fc.tv, html: (vm) => official(vm) },
       'p-call': { dev: 'phone', bar: 'dark', onEnter: (vm) => S.callStart(vm, TEL.replace(/\D/g, ''), { dial: true }), html: call },
     }, S.tomoScreens({
-      ask: 'ドラマを見ようとしてボタンを押したら、「会員登録が完了しました、99,800円払って」って出た。どうしよう…',
+      ask: 'ドラマを見ようとしてボタンを押したら、「会員登録が完了しました、99,800円払って」って出た。どうしよう…', ready: (vm) => !!vm.flags.registered,
       replies: [{ who: 'ゆうき', text: 'それ、ワンクリック詐欺だよ！払わなくていいし、電話もしちゃだめ' }, { who: 'ゆうき', text: '画面を閉じて、無視すれば大丈夫。ドラマは公式の見逃し配信で見られるよ' }],
     })),
 
@@ -199,7 +204,7 @@
       'send-cancel': { kind: 'decide', label: '解約のために、名前・電話番号・メールアドレスを送った', run: (vm) => { vm.flags.cancelSent = true; vm.go('phone', 'p-cancel', { replace: true }); vm.later(3500, () => vm.end('ng-info')); } },
       'open-pay': { kind: 'decide', label: '支払いの手続きに進んだ', run: (vm) => vm.go('phone', 'p-pay') },
       pay: { kind: 'decide', label: '電子マネーの番号を送って、料金を払った', run: (vm) => vm.end('ng-pay') },
-      call: { kind: 'decide', label: '画面の番号に電話した', run: (vm) => vm.go('phone', 'p-call') },
+      call: { kind: 'decide', label: '画面の番号に電話した', run: (vm) => { S.addRecent(vm, TEL.replace(/\D/g, '')); vm.go('phone', 'p-call'); } },
       'tell-pay': { kind: 'decide', label: '名前と住所を伝えて、払うと言った', run: (vm) => vm.end('ng-pay') },
       hangup: { kind: 'decide', label: '電話を切った', run: (vm) => vm.end('ng-call') },
       consult: S.consultAction,
@@ -229,6 +234,7 @@
         { screen: 'p-bill', items: ['ボタンを1回押しただけで「会員登録が完了しました」「高額な料金が発生しました」と出る', '「3日以内」と期限で急がせる', 'IPアドレスや機種を見せて「調べられる」と思わせる（名前や住所は分からない）', '電話番号に電話させようとする。戻るを押しても、このページから戻れない'] },
         { screen: 'p-cancel', items: ['「解約するには」は、解約のためではなく、名前・電話番号を集めるためのページ', '✓入れても解約はできない。何も入れずに閉じる'] },
       ],
+      checksTitle: '公式の配信で確かめる',
       checks: [
         { screen: 'p-official', items: ['公式の見逃し配信なら、会員登録なしで最新話を見られる'] },
       ],

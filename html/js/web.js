@@ -19,7 +19,7 @@
     comic: ['コミックひろば', 'www.comic-hiroba.jp'],
     celeb: ['桐島ゆうじ オフィシャルサイト', 'www.kirishima-yuji.jp'],
   };
-  const accounts = new Set(['ship', 'shop', 'cook', 'bank', 'market', 'comic', 'tv']);
+  const accounts = new Set(['ship', 'shop', 'cook', 'bank', 'comic', 'tv']);  // ブラウザにログインの情報が保存されているサイト（偽の店 market は入れない：初めて見つけた店）
   const docs = [
     ['delivery','ship','荷物の受け取り・配送状況','お届け予定の荷物はありません。最近のお届けは11月10日のポチッと通販です。','宅配 荷物 配送 追跡 不在通知 再配達 個人のお客様'],
     ['notice','ship','当社をかたる不審なSMSにご注意ください','ハシレ運輸はSMSで不在通知を送りません。配送状況は公式アプリの「荷物」で確認できます。','お知らせ SMS メール フィッシング 不在票 宅配'],
@@ -234,8 +234,10 @@
       && terms.length > 0 && terms.every(term => storeWords.includes(term));
     const exerciseResult = offer ? `<article class="vw-hit">${src('KUTSU-YASU MARKET','https://kutsuyasu-market.shop › sale',fvColor.market)}<h3><button data-act="open-shop">KUTSU-YASU MARKET｜スニーカー</button></h3><p>スニーカーの商品ページ。</p></article>` : '';
     const extra = site === 'search' && tab === 'all' && vm.sc.searchHits && q ? vm.sc.searchHits(vm, norm(q), dev) : [];
-    const results = exerciseResult + extra.join('') + hits.map(d => `<article class="vw-hit">${tab==='images' ? `<img src="${S.IMG}${d.photo}" alt="">` : ''}${src(sites[d.site][0],'https://'+sites[d.site][1]+' › '+d.id,fvColor[d.site])}<h3>${docBtn(d.id)}</h3><p>${esc(d.body)}</p></article>`).join('');
-    return `<div class="vw-results">${serpTop(q,site,tab)}<section class="vw-hits"><p class="vw-count" role="status">${q ? '' : '掲載ページ　'}約${hits.length + Number(offer) + extra.length}件　1ページ目</p>${results || `<p>「${esc(q)}」に一致する情報は見つかりませんでした。</p>`}</section>${site==='search' ? serpFoot : ''}</div>`;
+    /* シナリオが足した結果（extra）と同じページ（data-doc）は、二重に出さない */
+    const shown = hits.filter(d => !extra.some(h => h.includes(`data-doc="${d.id}"`)));
+    const results = exerciseResult + extra.join('') + shown.map(d => `<article class="vw-hit">${tab==='images' ? `<img src="${S.IMG}${d.photo}" alt="">` : ''}${src(sites[d.site][0],'https://'+sites[d.site][1]+' › '+d.id,fvColor[d.site])}<h3>${docBtn(d.id)}</h3><p>${esc(d.body)}</p></article>`).join('');
+    return `<div class="vw-results">${serpTop(q,site,tab)}<section class="vw-hits"><p class="vw-count" role="status">${q ? '' : '掲載ページ　'}約${shown.length + Number(offer) + extra.length}件　1ページ目</p>${results || `<p>「${esc(q)}」に一致する情報は見つかりませんでした。</p>`}</section>${site==='search' ? serpFoot : ''}</div>`;
   }
   function siteHeader(site) {
     return `<header class="vw-sitehead"><strong>${esc(sites[site][0])}</strong><nav>${goBtn('サイト内検索','results',site,'')}${accounts.has(site)?accountBtn(site):''}</nav></header>`;
@@ -316,9 +318,10 @@
       if(/(kutsu|くつやす)/i.test(key) && /評判|口コミ|れびゅー/.test(key))vm.log('check','店の名前で評判を検索した',dev);
       if(key==='人気すにーかー 激安'){vm.go(dev,'search1');return;}
     }
+    if(site==='market' && vm.sc.screens['ky-list']){vm.go(dev,'ky-list');return;}  // 偽の店の中の検索は、店の商品一覧（どの言葉でも靴が並ぶ）
     if(site==='search' && vm.sc.onSearch)vm.sc.onSearch(vm,key,dev);
     if(site==='search' && vm.sc.id==='support-scam' && /警告|ういるす|050|さぽーと|感染/.test(key)){
-      if(dev==='phone'){vm.act('search-warning','phone');return;}
+      if(dev==='phone'){vm.flags.ssQuery=q;vm.act('search-warning','phone');return;}
       vm.log('check','警告の文を検索した',dev);
     }
     vm.go(dev,route('results',site,q));
@@ -350,12 +353,19 @@
     const device=vm.devEl(dev);
     const existing=device.querySelector('.vw-find');
     if(existing){existing.querySelector('input').focus();return;}
-    const body=device.querySelector('.b-body,.mb-page,.tm-chat,.ap-body');
+    /* スマホのアプリ（ブラウザ以外）は、本物と同じように、上に検索欄を出す。一覧なら、言葉が入っている行だけにしぼりこむ */
+    const app=dev==='phone' && !device.querySelector('.mb-page');
+    const body=device.querySelector(app?'.tt-scroll,.tm-chat,.ap-body':'.b-body,.mb-page,.tm-chat,.ap-body');
     if(!body)return;
+    const rows=app?[...body.querySelectorAll('.tt-row,.ap-thread-w,.ap-crow')]:[];
+    const extras=app?[...body.querySelectorAll('.tt-chips,.tt-sec,.ap-sec,.tt-h3,.ap-me,.ap-count')]:[];
+    const covered=app?[...body.querySelectorAll('.ap-big,.tt-sbar,.ap-search'),...device.querySelectorAll('.ap-msgs-bot,.ap-idx')]:[];
     const panel=document.createElement('div');
-    panel.className='vw-find';
-    panel.innerHTML='<label>ページ内検索<input type="search" maxlength="120"></label><span role="status">0件</span><button type="button" aria-label="前の一致">↑</button><button type="button" aria-label="次の一致">↓</button><button type="button" aria-label="検索を閉じる">×</button>';
-    device.append(panel);
+    panel.className='vw-find'+(app?' ph'+(rows.length?' list':''):'');
+    panel.innerHTML=app?'<label class="ph-f">'+S.ico.search+'<input type="search" maxlength="60" placeholder="'+(body.matches('.tm-chat')?'トーク内を検索':'検索')+'" aria-label="検索"></label><span role="status"></span><button type="button" aria-label="前の一致">↑</button><button type="button" aria-label="次の一致">↓</button><button type="button" class="cx">キャンセル</button>'
+      :'<label>ページ内検索<input type="search" maxlength="120"></label><span role="status">0件</span><button type="button" aria-label="前の一致">↑</button><button type="button" aria-label="次の一致">↓</button><button type="button" aria-label="検索を閉じる">×</button>';
+    if(app)body.before(panel);else device.append(panel);
+    for(const x of covered)x.hidden=true;
     const input=panel.querySelector('input'), status=panel.querySelector('[role=status]');
     const [previous,next,close]=panel.querySelectorAll('button');
     let marks=[], current=0;
@@ -365,7 +375,9 @@
     }
     function show() {
       previous.disabled=next.disabled=!marks.length;
-      status.textContent=marks.length?(current+1)+' / '+marks.length:'0件';
+      const q=input.value.trim();
+      if(rows.length){status.textContent=q&&!marks.length?'結果なし':'';}
+      else status.textContent=marks.length?(current+1)+' / '+marks.length:(app&&!q?'':'0件');
       if(!marks.length)return;
       marks.forEach((node,i)=>node.classList.toggle('selected',i===current));
       marks[current].scrollIntoView?.({block:'nearest',inline:'nearest'});
@@ -373,6 +385,8 @@
     function update() {
       clear();
       const q=input.value.trim().toLowerCase();
+      for(const r of rows)r.hidden=false;
+      for(const x of extras)x.hidden=!!q;
       if(q){
         const walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT),nodes=[];
         while(walker.nextNode())if(!walker.currentNode.parentElement.closest('input,textarea,script,style,[hidden],svg'))nodes.push(walker.currentNode);
@@ -389,11 +403,12 @@
           frag.append(raw.slice(pos));node.replaceWith(frag);
         }
       }
+      for(const r of rows)r.hidden=!!q&&!r.querySelector('mark.vw-match');
       show();
     }
     function step(delta){if(marks.length){current=(current+delta+marks.length)%marks.length;show();}}
     previous.onclick=()=>step(-1); next.onclick=()=>step(1);
-    close.onclick=()=>{clear();panel.remove();device.querySelector('[data-vm=find]')?.focus();};
+    close.onclick=()=>{clear();for(const r of rows.concat(extras,covered))r.hidden=false;panel.remove();device.querySelector('[data-vm=find]')?.focus();};
     input.addEventListener('input',update);
     input.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Enter'){e.preventDefault();step(e.shiftKey?-1:1);}if(e.key==='Escape'){e.preventDefault();close.click();}});
     show();input.focus();

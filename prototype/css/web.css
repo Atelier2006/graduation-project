@@ -94,6 +94,20 @@
 .phone .vw-sitehead strong,.phone .vw-article h2 { font-size:19px; }
 .phone .vw-find { left:3px; right:3px; top:50px; }
 .phone .vw-find input { width:85px; }
+/* スマホのアプリの検索：上に検索欄を出し、一覧は、言葉が入っている行だけにする */
+.phone .vw-find.ph { position:static; flex:none; z-index:auto; display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0; padding:6px 14px 8px; border:0; border-radius:0; box-shadow:none; background:#fff; color:#000; font:15px/1.3 var(--ios); }
+.phone .vw-find.ph .ph-f { flex:1; min-width:0; display:flex; align-items:center; gap:5px; height:36px; padding:0 9px; border-radius:10px; background:#eeeef0; color:#8e8e93; }
+.phone .vw-find.ph .ph-f svg { flex:none; width:17px; height:17px; }
+.phone .vw-find.ph input { flex:1; width:auto; min-width:0; border:0; padding:0; background:none; color:#000; font:16px var(--ios); outline:none; }
+.phone .vw-find.ph input::-webkit-search-cancel-button { display:none; }
+.phone .vw-find.ph [role=status] { color:#8e8e93; font-size:12px; white-space:nowrap; }
+.phone .vw-find.ph [role=status]:empty { display:none; }
+.phone .vw-find.ph button { padding:2px 2px; color:#007aff; font:16px var(--ios); }
+.phone .vw-find.ph button[aria-label] { font-size:15px; }
+.phone .vw-find.ph.list button[aria-label] { display:none; }
+.phone .vw-find.ph.list [role=status] { order:9; flex-basis:100%; padding:34px 0 0; color:#000; font-size:20px; font-weight:700; text-align:center; }
+.ap-tel-ct .vw-find.ph { background:#f2f2f7; }
+.ap-body [hidden], .tt-scroll [hidden], .phone .ap-msgs-bot[hidden], .phone .ap-idx[hidden] { display:none !important; }
 .vm-info .vw-cart-order { display:block; padding:7px 12px; margin:6px 0; color:#154b47; border:1px solid #bacbc5; border-radius:4px; }
 /* 検索サイトの動画・ニュース・地図・ショッピングのタブ、フッター、中身のあるページ */
 .vw-foot nav button { color:#4d5156; font-size:12px; }

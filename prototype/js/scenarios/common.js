@@ -19,11 +19,17 @@
   /* ===== ホーム画面のアプリ =====
      ふつうのスマホと同じように、使わないアプリも並べる（押すと「表示できる内容はありません」） */
   const g = (d, fill = '#fff', vb = 30) => `<svg viewBox="0 0 ${vb} ${vb}" width="34" height="34" aria-hidden="true">${d.replace(/FILL/g, fill)}</svg>`;
+  /* カレンダーのアイコン：本物と同じように、その日の曜日と日付を出す（シナリオの date：「11月18日 水曜日」） */
+  const calGlyph = (vm) => {
+    const m = /(\d+)月(\d+)日/.exec((vm && vm.sc && vm.sc.date) || '') || [0, 11, 18];
+    const w = '日月火水木金土'.charAt(new Date(2026, m[1] - 1, m[2]).getDay());
+    return `<span class="cal"><small>${w}曜日</small><b>${+m[2]}</b></span>`;
+  };
   const APPS = [
     { id: 'hashire', name: 'ハシレ運輸', bg: '#0a7d4f', glyph: S.logo.hashire('#fff', '#0a7d4f', 34) },
     { id: 'bank', name: 'ヒツジ銀行', bg: '#dff0fa', glyph: S.logo.hitsuji(34, '#dff0fa') },
     { id: 'card', name: 'ホシゾラ', bg: '#1b2a5c', glyph: S.logo.hoshizora(34) },
-    { id: 'calendar', name: 'カレンダー', bg: '#fff', glyph: '<span class="cal"><small>水曜日</small><b>18</b></span>' },
+    { id: 'calendar', name: 'カレンダー', bg: '#fff', glyph: calGlyph },
     { id: 'clock', name: '時計', bg: '#111', glyph: g('<circle cx="15" cy="15" r="11" fill="#fff"/><path d="M15 8v7l4.5 3" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round"/>') },
     { id: 'weather', name: '天気', bg: 'linear-gradient(180deg,#3b8de0,#6db3f2)', glyph: g('<circle cx="12" cy="12" r="5" fill="#ffd54a"/><path d="M10 22h11a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.5 1.5A3.3 3.3 0 0 0 10 22z" fill="#fff"/>') },
     { id: 'camera', name: 'カメラ', bg: 'linear-gradient(180deg,#d9d9de,#a7a7ad)', glyph: g('<rect x="5" y="9" width="20" height="14" rx="3" fill="#2b2b2e"/><circle cx="15" cy="16" r="4.2" fill="#6b6b70" stroke="#fff" stroke-width="1.4"/><rect x="11" y="6.5" width="8" height="3" rx="1" fill="#2b2b2e"/>') },
@@ -82,6 +88,8 @@
     bank: { name: 'ヒツジネット銀行', kind: 'official', face: 'ヒ', color: '#dff0fa', logo: S.logo.hitsuji(46, '#dff0fa'), logoSm: S.logo.hitsuji(32, '#dff0fa'),
       log: [['day', '11/10(火)'], ['card', '不審なSMS・メールにご注意ください', '当行から、SMSやメールで、暗証番号やワンタイムパスワードの入力をお願いすることはありません。お取引の確認は、公式アプリでどうぞ。', '12:00']] },
   };
+  /* トークの中の未読の数（ホーム画面のアイコンの数字に足す。通知をオフにしたトークは数えない。開いたら減る） */
+  S.tomoUnread = (vm) => Object.keys(TT).reduce((n, k) => n + (TT[k].unread && !TT[k].mute && !vm.flags['tmRead_' + k] ? TT[k].unread : 0), 0);
   const FAM = { name: '家族', n: 3, kind: 'group', face: '家', color: '#5a8f6f', pin: true, fav: true, log: [['day', '11/17(火)'], ['out', 'ありがとう！楽しみ', '20:31']] };
   S.tomoIcons = TI;
   const tav = (c, cls = '') => `<span class="tt-av ${cls}" style="background:${c.color}">${c.logo || S.esc(c.face)}</span>`;
@@ -104,7 +112,9 @@
   const tTabs = (cur) => `<nav class="tt-tabs">${[['tomo-home', 'ホーム', TI.home], ['tomo-list', 'トーク', TI.talk], ['tomo-calls', '通話', TI.call]].map(([id, l, ic]) => `<button type="button" class="${cur === id ? 'on' : ''}" data-go="${id}" data-replace${cur === id ? ' aria-current="page"' : ''}>${ic}<span>${l}</span></button>`).join('')}</nav>`;
 
   /* rows：シナリオが足すトーク（⑥の招待制のグループ）。(vm) => [{ name, n, kind, face, color, go, last, time, unread, stamp }] */
-  S.tomoScreens = ({ ask, replies, rows }) => {
+  /* ready：相談の文（ask）に書いてあることが、もう起きたか。まだのときは、トークの下の欄を空にし、電話でも相談の話をしない */
+  S.consultReady = (vm) => { const t = vm.sc.screens && vm.sc.screens.tomo; return !(t && t.ready) || !!t.ready(vm); };
+  S.tomoScreens = ({ ask, replies, rows, ready }) => {
     const done = (vm, k) => (vm.flags.tmDone || {})[k];
     /* 1対1で相談したときは、家族の返事をその人の言葉として返す */
     const mine = (c) => replies.map((r) => ({ who: c.name, text: r.text }));
@@ -154,7 +164,7 @@
       const c = TT[k]; const seq = dn && !vm.flags['tmShown_' + k];
       const icons = `<button type="button" data-vm="find" aria-label="トーク内を検索">${TI.search}</button>${c.num ? `<button type="button" data-vm="dial" data-num="${c.num}" aria-label="${c.name}に電話">${TI.tel}</button>` : ''}${c.kind === 'friend' ? `<button type="button" data-go="tomo-p-${k}" aria-label="プロフィール">${TI.menu}</button>` : ''}`;
       const add = dn ? `<div class="tm-day">今日</div>${tomoOut(ask, tclock(vm), '既読')}${mine(c).map((r) => tomoIn(r.who, r.text, tclock(vm), seq, { color: c.color, noName: true })).join('')}` : '';
-      return `<div class="tt-room">${tHead(S.esc(c.name) + (c.n ? ` (${c.n})` : ''), icons)}<div class="tm-chat chat">${logHTML(c, c.log)}${add}</div>${tomoBar(c.num && !dn ? sendBtn : '<span class="tm-input">Aa</span>')}</div>`;
+      return `<div class="tt-room">${tHead(S.esc(c.name) + (c.n ? ` (${c.n})` : ''), icons)}<div class="tm-chat chat">${logHTML(c, c.log)}${add}</div>${tomoBar(c.num && !dn && S.consultReady(vm) ? sendBtn : '<span class="tm-input">Aa</span>')}</div>`;
     };
     const profHTML = (vm, k) => { const c = TT[k];
       return `<div class="tt-prof" style="--c:${c.color}"><div class="tt-ph"><button type="button" data-back aria-label="閉じる">${I.x}</button></div>
@@ -169,8 +179,8 @@
       'tomo-home': { dev: 'phone', bar: W, html: homeHTML },
       'tomo-calls': { dev: 'phone', bar: W, html: callsHTML },
       tomo: {
-        dev: 'phone', bar: B, consult: { ask, replies },
-        html: `${famHead}<div class="tm-chat chat">${famLog}</div>${tomoBar(sendBtn)}`,
+        dev: 'phone', bar: B, consult: { ask, replies }, ready,
+        html: (vm) => `${famHead}<div class="tm-chat chat">${famLog}</div>${tomoBar(S.consultReady(vm) ? sendBtn : '<span class="tm-input">Aa</span>')}`,
       },
       'tomo-done': {
         dev: 'phone', bar: B,

@@ -160,7 +160,7 @@
     page.innerHTML = `<div class="wrap"><h1 class="page-h">解説：${esc(sc.no)} ${esc(sc.title)}</h1>
       <p class="page-lead">体験した画面に、見るとよかった場所の印を付けました。<span style="color:#d93025;font-weight:700">赤い番号</span>＝見抜くポイント、<span style="color:#1e8e3e;font-weight:700">緑の番号</span>＝確かめると分かること です。</p>
       <h2 class="sec-h">見抜くポイント</h2>${x.points.map((p) => pointHTML(sc, p, false)).join('')}
-      <h2 class="sec-h">もう1台で確かめる</h2>${x.checks.map((p) => pointHTML(sc, p, true)).join('')}
+      <h2 class="sec-h">${esc(x.checksTitle || 'こうすれば確かめられる')}</h2>${x.checks.map((p) => pointHTML(sc, p, true)).join('')}
       <h2 class="sec-h">こうすれば防げる</h2><div class="panel"><ul class="list-dot">${x.prevent.map((t) => `<li>${t}</li>`).join('')}</ul></div>
       <h2 class="sec-h">だまされてしまったら</h2><div class="panel"><ul class="list-dot">${x.ifScammed.map((t) => `<li>${t}</li>`).join('')}</ul></div>
       <h3 class="h5 fw-bold mt-4 mb-3">相談先（本物の窓口）</h3>${contactsHTML()}

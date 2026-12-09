@@ -66,7 +66,7 @@ async function answerAll(p, pick) {
   await p.click('.vm-pc [data-vm="close-tab"]'); console.log('③', await finish(p, '見抜けた'));
 
   // ④ 公式の見逃し配信で見る道・⑤ もとのタブを閉じる道・⑥ 知らない人をブロックする道
-  await start(p, 'one-click'); await wait(p, 900); await act(p, 'open-official'); await act(p, 'watch-official'); console.log('④', await finish(p, '公式の見逃し配信'));
+  await start(p, 'one-click'); await wait(p, 900); await p.click('.vm-phone .vw-hit [data-doc="tvdrama"] >> nth=0'); await act(p, 'watch-official'); console.log('④', await finish(p, '公式の見逃し配信'));
   await start(p, 'zero-click'); await act(p, 'open-site'); await wait(p, 1300);
   check((await p.locator('.vm-pc .b-tab').count()) === 2, '⑤ 詐欺のタブが開いていない');
   await p.click('.vm-pc .b-tab >> nth=0 >> [data-vm="close-tab"]'); console.log('⑤', await finish(p, 'もとのタブ'));

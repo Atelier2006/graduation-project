@@ -85,7 +85,7 @@ async function finish(p, expect) {
   await start(p, 'support-scam'); await p.click('.kk-trap', { position: { x: 40, y: 120 } }); await p.waitForSelector('.ms-pop');
   const n0 = await p.locator('.ms-pop').count(); await p.click('.ms-pop [data-act="popup-x"] >> nth=0');
   const n1 = await p.locator('.ms-pop').count(); if (n1 < n0 + 1) errors.push(`× で警告が増えない: ${n0} → ${n1}`);
-  console.log('③C', await finish(p, '時間切れ'));
+  console.log('③C', await finish(p, '何もできなかった'));
   await p.evaluate(() => { window.SagiSim.timeScale = 1; });
   await p.click('a[href="#/explain/support-scam"]'); await p.waitForSelector('.point .mini'); await wait(p, 300);
   await p.screenshot({ path: `${OUT}/p3-explain.png`, fullPage: true });
@@ -99,7 +99,7 @@ async function finish(p, expect) {
   await act(p, 'open-cancel'); await act(p, 'send-cancel'); await wait(p, 300); await p.screenshot({ path: `${OUT}/p4-cancel.png` });
   console.log('④A', await finish(p, '名前と電話番号'));
   // ④ 公式の見逃し配信で見る道
-  await start(p, 'one-click'); await wait(p, 900); await act(p, 'open-official'); await act(p, 'watch-official');
+  await start(p, 'one-click'); await wait(p, 900); await p.click('.vm-phone .vw-hit [data-doc="tvdrama"] >> nth=0'); await act(p, 'watch-official');
   console.log('④B', await finish(p, '公式の見逃し配信'));
   await p.click('a[href="#/explain/one-click"]'); await p.waitForSelector('.point .mini'); await wait(p, 300);
   await p.screenshot({ path: `${OUT}/p4-explain.png`, fullPage: true });
@@ -130,6 +130,14 @@ async function finish(p, expect) {
   await p.click('.vm-pc .tb-desk'); await wait(p, 200); await p.click('.vm-pc .tb-desk'); await wait(p, 200);
   if ((await desk()) !== '1111') errors.push('⑤C 「デスクトップを表示する」を2回押しても戻らない');
   await p.click('.vm-pc [data-vm="close-win"]'); console.log('⑤C', await finish(p, 'ブラウザごと'));
+  // ⑤D スマホの電話のキーパッドから、請求の画面の番号にかけて切る → ④と同じく「電話番号を知られた」
+  await start(p, 'zero-click'); await act(p, 'open-site'); await wait(p, 1300);
+  await p.click('.vm-phone [data-vm="unlock"]'); await p.click('.vm-phone [data-app="tel"]');
+  if (!(await p.isVisible('.vm-phone .dial-pad'))) await p.click('.vm-phone [data-go="phone:app:tel/keypad"]');
+  for (const d of '05031847720') await p.click(`.vm-phone .dial-pad [data-k="${d}"]`);
+  await p.click('.vm-phone .dial-call'); await wait(p, 9000);
+  if (!(await p.isVisible('.vm-phone [data-act="tell-pay"]'))) errors.push('⑤D 電話の最後に、選ぶボタンが出ない');
+  await p.click('.vm-phone .call-ctl .end'); console.log('⑤D', await finish(p, '電話番号を知られた'));
 
   // ⑥ さくら・60歳 → グループ → 専用アプリ → 振込 → 特別枠 → 出金の手数料（時間を5分の1にする）
   const tl = (q) => q.$eval('.vm-phone [data-talk-log]', (l) => l.scrollTop + l.clientHeight >= l.scrollHeight - 4);
@@ -200,7 +208,7 @@ async function finish(p, expect) {
   if (!(await p.textContent('.vm-phone .call-log')).includes('サポート詐欺')) errors.push('③D 家族が詐欺だと言わない');
   await p.click('.vm-phone .call-ctl .end'); await wait(p, 300);
   if (!(await p.textContent('.vm-phone .call-log')).includes('録音はご遠慮')) errors.push('③D 保留から戻ったら、録音のあとの文が消えた');
-  await act(p, 'hangup'); console.log('③D', await finish(p, '見抜けた'));
+  await act(p, 'hangup'); console.log('③D', await finish(p, '言いなりにならずに切った'));
   const log3d = await p.$$eval('.actlog li', (l) => l.map((x) => x.textContent));
   for (const k of ['通話を録音した', '家族に相談した']) if (!log3d.some((x) => x.includes(k))) errors.push(`③D の記録に「${k}」がない`);
   await p.evaluate(() => { window.SagiSim.timeScale = 1; });

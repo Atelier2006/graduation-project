@@ -17,13 +17,29 @@
      下線のパンくず、左の小さな写真、赤い値段とSALEの札、ポイント、写真の色見本、サイズ、青いカートのボタン、黒いフッター） */
   const kyHead = (vm, lawClue) => `<div class="ky-ann"><span class="b">広告</span><span class="clue" data-n="3" data-tip="日本語が少しおかしくないかな？">全商品は送料無料させていただきます！</span>本日限りの閉店セール開催中</div>
     <div class="ky-head"><button type="button" class="ky-logo" data-go="pc:shop" aria-label="KUTSU-YASU MARKET トップ"><b>KUTSU<br>YASU</b><span>MARKET</span></button>
-      <div class="ky-hr"><div class="ky-util"><span class="tag">靴の通販なら KUTSU-YASU MARKET｜スニーカー・シューズの激安通販【公式】</span>
-        <span class="lk"><button type="button" data-go="pc:ky-first">初めてのお客様へ</button><button type="button" data-go="pc:ky-guide">ご利用ガイド</button><button type="button" data-go="pc:ky-faq">よくあるご質問</button><button type="button" data-act="open-law" ${lawClue ? 'class="clue good" data-n="4"' : ''}>会社概要</button><button type="button" data-act="contact">お問い合わせ</button></span></div>
+      <div class="ky-hr"><div class="ky-util"><span class="ky-tag">靴の通販なら KUTSU-YASU MARKET｜スニーカー・シューズの激安通販【公式】</span>
+        <span class="ky-lk"><button type="button" data-go="pc:ky-first">初めてのお客様へ</button><button type="button" data-go="pc:ky-guide">ご利用ガイド</button><button type="button" data-go="pc:ky-faq">よくあるご質問</button><button type="button" data-act="open-law" ${lawClue ? 'class="clue good" data-n="4"' : ''}>会社概要</button><button type="button" data-act="contact">お問い合わせ</button></span></div>
         <div class="ky-row2">${S.web.form('', 'market')}<nav><button type="button" data-go="pc:ky-list">カテゴリ${I.chevron}</button><button type="button" data-go="pc:ky-list">ブランド${I.chevron}</button><button type="button" data-go="pc:ky-list">絞り込み検索${I.chevron}</button></nav>
-          <div class="ky-icons"><button type="button" data-act="favorite" aria-pressed="${!!vm.flags.favorite}">${I.heart}お気に入り</button><button type="button" data-web="web/account/market/">${I.user}ログイン</button><button type="button" class="bagn" data-act="show-cart">${I.bag}<b>${vm.flags.inCart ? 1 : 0}</b>カート</button></div></div></div></div>`;
+          <div class="ky-icons"><button type="button" data-act="favorite" aria-pressed="${!!vm.flags.favorite}">${I.heart}お気に入り</button><button type="button" data-go="pc:ky-login">${I.user}ログイン</button><button type="button" class="bagn" data-act="show-cart">${I.bag}<b>${vm.flags.inCart ? 1 : 0}</b>カート</button></div></div></div></div>`;
   const kyFoot = `<div class="ky-foot"><nav><button type="button" data-act="open-law">会社概要</button><button type="button" data-act="open-law">特定商取引法に基づく表記</button><button type="button" data-act="contact">お問い合わせ</button><button type="button" data-go="pc:ky-guide">配送・返品について</button><button type="button" data-go="pc:ky-privacy">プライバシーポリシー</button></nav><small>© KUTSU-YASU MARKET All Rights Reserved.</small></div>`;
   const kyLogo = '<span class="ky-logo"><b>KUTSU<br>YASU</b><span>MARKET</span></span>';
   const kyHome = '<button type="button" data-go="pc:ky-list">靴（シューズ・スニーカー等）の激安通販 KUTSU-YASU MARKET ホーム</button>';
+  /* そよかぜ市のページの外側（見出し・メニュー・パンくず・右の欄）。o.crumb：ページの名前、o.read：読み上げの文、o.main：本文 */
+  const LIST_T = '相談が多い通販サイトの一覧';
+  const cityPage = (vm, o) => `<div class="city ${vm.flags.cityBig ? 'big' : ''}"><div class="city-in"><div class="city-head"><span class="city-logo"><i></i><span><b>そよかぜ市</b><small>くらしの安全・消費生活の情報</small></span></span>
+            <div class="city-tools"><nav><button type="button" data-vm="toggle" data-flag="cityRead" aria-pressed="${!!vm.flags.cityRead}">音声読み上げ</button><button type="button" data-vm="toggle" data-flag="cityBig" aria-pressed="${!!vm.flags.cityBig}">文字サイズ・色合い変更</button><button type="button" data-vm="toggle" data-flag="cityEn" aria-pressed="${!!vm.flags.cityEn}">${vm.flags.cityEn ? '日本語' : 'Language'}</button><button type="button" data-web="web/results/city/">サイトマップ</button></nav>${S.web.form('', 'city')}</div></div></div>
+          ${vm.flags.cityRead ? `<div class="city-read" role="status"><span class="eq"><i></i><i></i><i></i></span>読み上げ中：「${o.read}」<button type="button" data-vm="toggle" data-flag="cityRead">停止</button></div>` : ''}
+          <div class="city-gnav"><div class="city-in"><button type="button" class="home" data-web="web/results/city/">${S.svg('<path d="M4 11l8-6.5 8 6.5"/><path d="M6 10v9.5h12V10"/>', { s: 20, w: 2 })}トップ</button>
+            <button type="button" data-doc="city-kurashi"><b>くらし・手続き</b><em>届け出・証明書・ごみなど<br>くらしの手続きはこちら</em></button><button type="button" data-doc="alert"><b>防犯・防災</b><em>犯罪の手口や、災害への<br>備えの情報はこちら</em></button><button type="button" data-doc="scams"><b>消費生活</b><em>トラブルに巻き込まれた？<br>相談したい方はこちら</em></button><button type="button" data-doc="city-health"><b>健康・福祉</b><em>健康づくりや、福祉の<br>サービスはこちら</em></button></div></div>
+          <div class="city-in"><div class="city-crumb"><button type="button" data-web="web/results/city/">トップ</button> ＞ <button type="button" data-doc="scams">消費生活</button> ＞ ${o.crumb}</div>
+          <div class="city-cols"><div class="city-main">${o.main}</div>
+            <aside class="city-side"><div class="tel"><b>消費生活の相談</b><span>消費者ホットライン</span><strong>188</strong><small>いやや！と覚えてください</small></div>
+              <h4>関連情報</h4><ul><li>${o.crumb === LIST_T ? '<button type="button" data-act="open-city">偽の通販サイトにご注意ください</button>' : '<button type="button" data-act="open-city-list">' + LIST_T + '</button>'}</li><li><button type="button" data-doc="alert">偽のセキュリティ警告に注意</button></li><li><button type="button" data-doc="city-teiki">「お試し」のつもりが定期購入に</button></li><li><button type="button" data-doc="city-center">消費生活センターの場所と受付時間</button></li></ul></aside></div></div></div>`;
+  /* 偽の店のページ（閉じたときに「店を離れた」になる） */
+  /* セール終了までの残り時間（店を開いてから1秒ずつ減る。解説の静止画では 00:14:59） */
+  const saleLeft = (vm) => { const s = vm.flags.saleLeft ?? 899; return `00:${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+  const SHOP_PAGES = ['shop', 'law', 'order', 'ky-list', 'ky-first', 'ky-guide', 'ky-faq', 'ky-privacy', 'ky-login'];
+  const sawShop = (t) => !!t && [...t.stack, ...(t.forward || [])].some((id) => SHOP_PAGES.includes(id));
   /* 偽の店の中のページ（どれも、ほんの少し日本語がおかしい。支払いは銀行振込だけ） */
   const KY = {
     first: ['初めてのお客様へ', `<p>KUTSU-YASU MARKETへようこそ！当店は<span class="clue" data-n="1" data-tip="「本物」と強く言うのは、なぜだろう？">正規品のみ取り扱っておりますので、安心してお買い物してください。</span></p><p>全商品は送料無料させていただきます。ご注文後、ご入金確認でき次第、すぐ発送いたします。</p><p>閉店セールのため、在庫がなくなり次第終了となります。お早めにどうぞ！</p>`],
@@ -32,6 +48,8 @@
       <tr><th>返品・交換</th><td>お客様のご都合による返品は、承っておりません。</td></tr></tbody></table>`],
     faq: ['よくあるご質問', `<dl class="ky-qa"><dt>Q. 商品は本物ですか？</dt><dd>A. はい、100%正規品になります。安心してください。</dd><dt>Q. 注文をキャンセルしたいです。</dt><dd>A. ご入金後のキャンセルは、できかねます。</dd>
       <dt>Q. 電話で問い合わせたいです。</dt><dd><span class="clue" data-n="1" data-tip="お店に電話でつながらないと、困ったときにどうなるかな？">A. お問い合わせは、メールのみとさせていただいております。</span></dd><dt>Q. 商品がまだ届きません。</dt><dd>A. 只今、ご注文が大変混み合っております。順番に発送しておりますので、しばらくお待ちください。</dd></dl>`],
+    login: ['ログイン', `<div class="ky-login"><label>メールアドレス<input type="email" autocomplete="off"></label><label>パスワード<input type="password" autocomplete="off"></label>
+      <button type="button" class="ky-buy" data-act="ky-login">ログイン</button><p>初めてのお客様は、ご注文の時に自動で会員登録させていただきます。</p></div>`],
     privacy: ['プライバシーポリシー', `<p>当社は、お客様の個人情報を適切に管理し、<span class="clue" data-n="1" data-tip="このお店の名前と同じかな？">ROCK-SHOES STORE</span>の運営のためにのみ利用いたします。</p><p>ただし、<span class="clue" data-n="2" data-tip="さっきの文と、矛盾していないかな？">当社が必要と判断した場合、お客様の同意なく第三者に提供する場合がございます。</span></p>`],
   };
   const KY_ITEMS = [['red', '定番キャンバススニーカー ローカット レッド', 4290, 14300, 'sneaker-red.jpg', '20% 50%'], ['navy', '定番キャンバススニーカー ローカット ネイビー', 4290, 14300, 'sneaker-navy.jpg', '50% 50%'],
@@ -74,14 +92,22 @@
     mission: 'スニーカーを安全に買おう',
     devices: '仮想パソコン（ブラウザ・検索サイト）、仮想スマホ（銀行のアプリ・家族とのチャット）',
     first: 'pc', clock: '20:15', date: '11月18日 水曜日',
+    /* 相談窓口に電話したときの話 */
+    hotline: { ask: 'スニーカーが7割引きの通販サイトがあって、支払いが銀行振込しか選べないんですが、買っても大丈夫でしょうか。',
+      reply: ['とても安くて、支払いが銀行振込だけのお店は、偽の通販サイトのことがあります。', '注文する前に、お店の名前で検索して、評判や、会社の住所・電話番号がきちんと書いてあるかを確かめてください。', 'もし振り込んでしまったら、すぐに振込先の銀行と、警察にご相談ください。'] },
 
     phone: { apps: S.apps({ bank: { act: 'open-bank' }, tomo: { go: 'tomo-list' } }) },
     pc: {
       start: 'search1',
       bookmarks: [{ label: 'サガシモ', act: 'open-search', color: '#4285f4', ch: 'サ' }, { label: 'ポチッと通販', act: 'open-pochitto', color: '#f08300', ch: 'ポ' }, { label: 'ことこと献立帖', color: '#110000', ch: 'こ' }],
     },
-    onCloseTab: (vm, id) => {
-      if (['shop', 'law', 'order', 'ky-list', 'ky-first', 'ky-guide', 'ky-faq', 'ky-privacy'].includes(id)) { vm.act('close-shop', 'pc'); return false; }
+    /* 偽の店のページを見たタブを閉じたら、店を離れたことにする（「戻る」で検索結果に戻ってから閉じても同じ） */
+    onCloseTab: (vm, id, i) => {
+      if (SHOP_PAGES.includes(id) || sawShop(vm.state.pc.tabs[i])) { vm.act('close-shop', 'pc'); return false; }
+      return true;
+    },
+    onCloseWindow: (vm) => {
+      if (vm.state.pc.tabs.some(sawShop)) { vm.act('close-shop', 'pc'); return false; }
       return true;
     },
 
@@ -106,21 +132,24 @@
       /* 市の注意喚起：都の消費生活のサイト（左上のロゴと右上の小さなリンク・検索、紺のメニューと青い説明の札、パンくず、見出しの帯、右の相談窓口） */
       city: {
         dev: 'pc', url: 'https://www.city.soyokaze.lg.jp/kurashi/shohi/1004321.html', title: '偽の通販サイトにご注意ください｜そよかぜ市', favColor: '#2f6f4f',
-        html: (vm) => `<div class="city ${vm.flags.cityBig ? 'big' : ''}"><div class="city-in"><div class="city-head"><span class="city-logo"><i></i><span><b>そよかぜ市</b><small>くらしの安全・消費生活の情報</small></span></span>
-            <div class="city-tools"><nav><button type="button" data-vm="toggle" data-flag="cityRead" aria-pressed="${!!vm.flags.cityRead}">音声読み上げ</button><button type="button" data-vm="toggle" data-flag="cityBig" aria-pressed="${!!vm.flags.cityBig}">文字サイズ・色合い変更</button><button type="button" data-vm="toggle" data-flag="cityEn" aria-pressed="${!!vm.flags.cityEn}">${vm.flags.cityEn ? '日本語' : 'Language'}</button><button type="button" data-web="web/results/city/">サイトマップ</button></nav>${S.web.form('', 'city')}</div></div></div>
-          ${vm.flags.cityRead ? `<div class="city-read" role="status"><span class="eq"><i></i><i></i><i></i></span>読み上げ中：「偽の通販サイトにご注意ください。インターネットの通販サイトで買い物をして……」<button type="button" data-vm="toggle" data-flag="cityRead">停止</button></div>` : ''}
-          <div class="city-gnav"><div class="city-in"><button type="button" class="home" data-web="web/results/city/">${S.svg('<path d="M4 11l8-6.5 8 6.5"/><path d="M6 10v9.5h12V10"/>', { s: 20, w: 2 })}トップ</button>
-            <button type="button" data-doc="city-kurashi"><b>くらし・手続き</b><em>届け出・証明書・ごみなど<br>くらしの手続きはこちら</em></button><button type="button" data-doc="alert"><b>防犯・防災</b><em>犯罪の手口や、災害への<br>備えの情報はこちら</em></button><button type="button" data-doc="scams"><b>消費生活</b><em>トラブルに巻き込まれた？<br>相談したい方はこちら</em></button><button type="button" data-doc="city-health"><b>健康・福祉</b><em>健康づくりや、福祉の<br>サービスはこちら</em></button></div></div>
-          <div class="city-in"><div class="city-crumb"><button type="button" data-web="web/results/city/">トップ</button> ＞ <button type="button" data-doc="scams">消費生活</button> ＞ 偽の通販サイトにご注意ください</div>
-          <div class="city-cols"><div class="city-main">${vm.flags.cityEn ? `<div class="city-en"><h2>Beware of fake online shops</h2><p>We are receiving many reports of people who paid but never received their items. Before you buy, check: the price is not extremely low, you can pay by more than bank transfer, and the seller shows an address and phone number. If in trouble, call the Consumer Hotline: 188.</p><small>This page was translated automatically.</small></div>` : ''}<h2>偽の通販サイトにご注意ください</h2><div class="city-meta">ページ番号 1004321　更新日：2026年11月10日</div>
+        html: (vm) => cityPage(vm, { crumb: '偽の通販サイトにご注意ください', read: '偽の通販サイトにご注意ください。インターネットの通販サイトで買い物をして……', main: `${vm.flags.cityEn ? `<div class="city-en"><h2>Beware of fake online shops</h2><p>We are receiving many reports of people who paid but never received their items. Before you buy, check: the price is not extremely low, you can pay by more than bank transfer, and the seller shows an address and phone number. If in trouble, call the Consumer Hotline: 188.</p><small>This page was translated automatically.</small></div>` : ''}<h2>偽の通販サイトにご注意ください</h2><div class="city-meta">ページ番号 1004321　更新日：2026年11月10日</div>
             <p>インターネットの通販サイトで買い物をして、「お金を払ったのに商品が届かない」「店と連絡がつかない」という相談が増えています。</p>
             <div class="city-box clue good" data-n="1"><h3>次のようなサイトに注意しましょう</h3><ol>
               <li>ほかの店とくらべて、値段が極端に安い</li><li>支払い方法が銀行振込（前払い）だけ。振込先が個人の名前の口座</li>
               <li>「特定商取引法に基づく表記」に、住所・電話番号がない、またはおかしい</li><li>日本語が少し不自然。残り時間などで急がせる</li></ol></div>
             <p>あてはまるときは買わずに、店の名前で検索して評判を確かめましょう。困ったときは、消費者ホットライン（188）に相談してください。</p>
-            <div class="city-contact"><b>このページに関するお問い合わせ</b><button type="button" data-doc="city-center">そよかぜ市 消費生活センター</button>　電話：0478-52-3196（平日 9:00〜16:00）</div></div>
-            <aside class="city-side"><div class="tel"><b>消費生活の相談</b><span>消費者ホットライン</span><strong>188</strong><small>いやや！と覚えてください</small></div>
-              <h4>関連情報</h4><ul><li><button type="button" data-doc="scams">相談が多い通販サイトの一覧</button></li><li><button type="button" data-doc="alert">偽のセキュリティ警告に注意</button></li><li><button type="button" data-doc="city-teiki">「お試し」のつもりが定期購入に</button></li><li><button type="button" data-doc="city-center">消費生活センターの場所と受付時間</button></li></ul></aside></div></div></div>`,
+            <div class="city-contact"><b>このページに関するお問い合わせ</b><button type="button" data-doc="city-center">そよかぜ市 消費生活センター</button>　電話：0478-52-3196（平日 9:00〜16:00）</div>` }),
+      },
+      /* 市の消費生活センターに相談が多い通販サイトの一覧（検索結果の説明文と同じく、KUTSU-YASU MARKET の名前がある） */
+      'city-list': {
+        dev: 'pc', url: 'https://www.city.soyokaze.lg.jp/kurashi/shohi/1004322.html', title: `${LIST_T}｜そよかぜ市`, favColor: '#2f6f4f',
+        html: (vm) => cityPage(vm, { crumb: LIST_T, read: '相談が多い通販サイトの一覧。市の消費生活センターに……', main: `<h2>${LIST_T}</h2><div class="city-meta">ページ番号 1004322　更新日：2026年11月14日</div>
+            <p>市の消費生活センターに、「お金を振り込んだのに商品が届かない」という相談が続けて寄せられている通販サイトです。同じ作りのまま、名前とアドレスを変えて作り直されることがあります。</p>
+            <table class="city-table clue good" data-n="1"><thead><tr><th>サイトの名前</th><th>アドレス</th><th>主な相談の内容</th></tr></thead><tbody>
+              <tr><td>KUTSU-YASU MARKET</td><td>${SHOP}</td><td>スニーカーの代金を振り込んだが、商品が届かない。メールの返事もない</td></tr>
+              <tr><td>ROCK-SHOES STORE</td><td>（閉鎖）</td><td>振込先が個人名義の口座だった。注文後に連絡がつかなくなった</td></tr></tbody></table>
+            <p>このほかにも、ブランドのバッグや家電を「閉店セール」「70%OFF」とうたうサイトの相談があります。お金を払う前に、店の名前で検索して評判を確かめてください。困ったときは、消費者ホットライン（188）に相談してください。</p>
+            <div class="city-contact"><b>このページに関するお問い合わせ</b><button type="button" data-doc="city-center">そよかぜ市 消費生活センター</button>　電話：0478-52-3196（平日 9:00〜16:00）</div>` }),
       },
       pochitto: {
         dev: 'pc', url: 'https://www.pochitto.co.jp/search?q=スニーカー', title: '【楽しくお買い物】スニーカーの通販｜ポチッと通販', favColor: '#f08300',
@@ -137,14 +166,25 @@
       },
       shop: {
         dev: 'pc', url: `https://${SHOP}/products/canvas-low-red`, title: '【閉店セール】KUTSU-YASU MARKET', fav: kyFav,
-        onEnter: (vm) => { vm.flags.shopSeen = true; },
+        onEnter: (vm) => {
+          vm.flags.shopSeen = true;
+          if (vm.flags.saleTick) return;
+          vm.flags.saleTick = true; vm.flags.saleLeft = vm.flags.saleLeft ?? 899;
+          const tick = () => {
+            if (vm.state.ended || vm.flags.saleLeft <= 0) return;
+            vm.flags.saleLeft -= 1;
+            const b = vm.devEl('pc').querySelector('[data-ky-timer]'); if (b) b.textContent = saleLeft(vm);
+            vm.later(1000, tick);
+          };
+          vm.later(1000, tick);
+        },
         html: vm => `<div class="ky">${kyHead(vm, true)}<div class="ky-crumb">${kyHome} ＞ <button type="button" data-go="pc:ky-list">スニーカー</button> ＞ <button type="button" data-go="pc:ky-list">ローカットスニーカー</button> ＞ <b>${ITEM}</b></div>
           <div class="ky-prod"><div class="ky-thumbs">${['red','navy','shelf'].map(key=>`<button data-shoe="photo" data-value="${key}" aria-label="${key==='shelf'?'売り場':colors[key][0]}の写真" aria-pressed="${(vm.flags.shoePhoto || colorOf(vm))===key}"><img src="${S.IMG}sneaker-${key}.jpg" alt=""></button>`).join('')}</div>
             <div class="ky-mainbox"><img class="ky-main" src="${S.IMG}sneaker-${vm.flags.shoePhoto || colorOf(vm)}.jpg" alt="選択した商品写真"><span class="pg">1 / 3</span></div>
             <div class="ky-info"><div class="ky-brand">KUTSU-YASU ORIGINAL</div><h2>${ITEM}</h2>
               <div class="ky-price clue" data-n="1" data-tip="ほかの店とくらべて、安すぎないかな？"><b>￥4,290</b><span class="tax">（税込）</span><s>￥14,300（税込）</s></div>
               <div class="ky-badge"><span class="sale">SALE</span><span class="off">70%OFF</span></div>
-              <div class="ky-timer clue" data-n="2" data-tip="時間で急がせていないかな？">${S.svg('<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M9.5 3.5h5"/>', { s: 15 })}セール終了まで <b>00:14:59</b>　残りわずか：あと3点</div>
+              <div class="ky-timer clue" data-n="2" data-tip="時間で急がせていないかな？">${S.svg('<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M9.5 3.5h5"/>', { s: 15 })}セール終了まで <b data-ky-timer>${saleLeft(vm)}</b>　残りわずか：あと3点</div>
               <div class="ky-pt"><i>P</i>獲得予定ポイント <b>42pt</b></div>
               <div class="ky-svc"><span>${I.check}送料無料</span><span>${I.check}即日発送</span><span>${I.check}本物保証100%</span></div>
               <div class="ky-opt"><div class="hd"><b>カラー</b><span>選択されたカラー：${colors[colorOf(vm)][0]}</span></div><div class="ky-sw">${Object.entries(colors).map(([key,[name]])=>`<button data-shoe="color" data-value="${key}" aria-label="${name}" aria-pressed="${key===colorOf(vm)}"><img src="${S.IMG}sneaker-${key}.jpg" alt=""></button>`).join('')}</div></div>
@@ -181,7 +221,7 @@
           <article class="vw-hit">${src('通販ひょうばん帳', 'https://tsuhan-hyoban.com › shop › kutsuyasu', fc.review)}
             <h3><button type="button" data-doc="reviews">KUTSU-YASU MARKETの口コミ・評判</button></h3><p><span class="vw-stars">★☆☆☆☆ 1.2</span>　「届かない」「連絡がつかない」という口コミが多数あります…</p></article>
           <article class="vw-hit clue good" data-n="2">${src('そよかぜ市', 'https://www.city.soyokaze.lg.jp › kurashi › shohi', fc.city)}
-            <h3><button type="button" data-doc="scams">相談が多い通販サイトの一覧｜そよかぜ市</button></h3><p>商品が届かないという相談が寄せられているサイト：KUTSU-YASU MARKET ほか…</p></article>`),
+            <h3><button type="button" data-act="open-city-list">相談が多い通販サイトの一覧｜そよかぜ市</button></h3><p>商品が届かないという相談が寄せられているサイト：KUTSU-YASU MARKET ほか…</p></article>`),
       },
       order: {
         dev: 'pc', url: `https://${SHOP}/checkouts/thank-you`, title: 'ご注文完了｜KUTSU-YASU MARKET', fav: kyFav,
@@ -222,6 +262,7 @@
       'open-shop': { kind: 'decide', label: '検索結果の激安の店を開いた', run: (vm) => vm.go('pc', 'shop') },
       'open-pochitto': { kind: 'check', label: 'いつもの通販サイト（ポチッと通販）を見た', run: (vm) => vm.go('pc', 'pochitto') },
       'open-city': { kind: 'check', label: '市の注意喚起を読んだ', run: (vm) => vm.go('pc', 'city') },
+      'open-city-list': { kind: 'check', label: '市の「相談が多い通販サイトの一覧」で、店の名前を見つけた', run: (vm) => vm.go('pc', 'city-list') },
       'open-search': { run: (vm) => vm.go('pc', 'search-home') },
       'search-review': { kind: 'check', label: '店の名前で評判を検索した', run: (vm) => vm.go('pc', 'search2') },
       'open-law': { kind: 'check', label: '特定商取引法に基づく表記を確かめた', run: (vm) => vm.go('pc', 'law') },
@@ -230,6 +271,7 @@
       'ky-item': { run: (vm, dev, el) => { const c = el && el.dataset.value; if (colors[c]) { vm.flags.shoeColor = c; vm.flags.shoePhoto = c; } vm.go('pc', 'shop'); } },
       favorite: { run: vm => { vm.flags.favorite=!vm.flags.favorite;vm.renderPC();vm.toast(vm.flags.favorite?'お気に入りに追加しました':'お気に入りから外しました'); } },
       'add-cart': { run: vm => { vm.flags.inCart=true;vm.flags.cartColor=colorOf(vm);vm.flags.cartSize=sizeOf(vm);vm.renderPC();vm.act('show-cart','pc'); } },
+      'ky-login': { run: (vm) => vm.info('pc', 'ログイン', 'メールアドレスまたはパスワードが正しくありません。') },
       'show-cart': { run: vm => vm.info('pc','カート',vm.flags.inCart
         ? `キャンバススニーカー　${colors[vm.flags.cartColor][0]} / ${vm.flags.cartSize}　4,290円<button class="vw-cart-order" data-act="cart-order">注文に進む</button><button class="vw-cart-order" data-act="remove-cart">カートから削除</button>`
         : 'カートに商品はありません。') },
@@ -263,6 +305,7 @@
         { screen: 'law', items: ['住所が番地まで書かれていない', '電話番号がない', '会社なのに、だれでも作れるフリーメールのアドレス', '支払いが銀行振込（前払い）だけ'] },
         { screen: 'bank-transfer', items: ['受取人が店の名前（会社名）ではなく個人の名前', '✓振り込んだら取り消せない。ここが最後の引き返すチャンス'] },
       ],
+      checksTitle: '店の名前で調べて確かめる',
       checks: [
         { screen: 'search2', items: ['店の名前で検索すると、「届かない」という書き込みが見つかる', '市の消費生活センターの一覧にも名前が出ている'] },
         { screen: 'city', items: ['市の注意喚起に、偽の通販サイトの見分け方が書いてある'] },

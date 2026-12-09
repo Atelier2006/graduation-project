@@ -295,10 +295,10 @@
 .ky-logo span { font: 800 8.5px/1 Arial, sans-serif; letter-spacing: .24em; margin-top: 4px; background: #fff; color: #c8102e; padding: 2px 0; }
 .ky-hr { flex: 1; min-width: 0; }
 .ky-util { display: flex; justify-content: space-between; gap: 10px; font-size: 10.5px; color: #333; }
-.ky-util .tag { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ky-util .lk { display: flex; flex: none; }
-.ky-util .lk > * { padding: 0 7px; border-left: 1px solid #999; line-height: 1.1; white-space: nowrap; }
-.ky-util .lk > :first-child { border-left: 0; }
+.ky-util .ky-tag { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ky-util .ky-lk { display: flex; flex: none; }
+.ky-util .ky-lk > * { padding: 0 7px; border-left: 1px solid #999; line-height: 1.1; white-space: nowrap; }
+.ky-util .ky-lk > :first-child { border-left: 0; }
 .ky-row2 { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
 .ky .vw-search { width: 290px; border-radius: 2px; border: 1px solid #bbb; padding: 0 4px 0 10px; }
 .ky .vw-search input { font-size: 13px; padding: 7px 0; }
@@ -537,6 +537,9 @@
 .city-main h2 { font-size: 21px; font-weight: 700; background: #eef3fb; border-left: 6px solid #0b2a6f; padding: 10px 14px; margin-top: 4px !important; }
 .city-meta { font-size: 12px; color: #555; margin: 8px 0 12px; text-align: right; }
 .city-main p { font-size: 14.5px; line-height: 1.8; margin-bottom: 10px !important; }
+.city-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+.city-table th, .city-table td { border: 1px solid #c9d4cd; padding: 9px 12px; text-align: left; vertical-align: top; line-height: 1.6; }
+.city-table th { background: #eef4f0; font-weight: 700; white-space: nowrap; }
 .city-box { border: 2px solid #0b2a6f; padding: 12px 16px; margin: 12px 0; }
 .city-box h3 { font-size: 15px; font-weight: 700; color: #0b2a6f; margin-bottom: 6px !important; }
 .city-box ol { list-style: decimal; padding-left: 22px; font-size: 14px; line-height: 1.85; }
@@ -1178,6 +1181,10 @@ button.ha-card { display: block; width: 100%; text-align: left; }
 .ky-qa dt { font-weight: 700; margin-top: 12px; font-size: 14px; }
 .ky-qa dd { margin: 4px 0 0 1em; font-size: 13.5px; line-height: 1.7; }
 .ky-law p { font-size: 13.5px; line-height: 1.8; margin-bottom: 10px; }
+.ky-login { max-width: 360px; }
+.ky-login label { display: block; margin: 0 0 12px; font-size: 13px; font-weight: 700; }
+.ky-login input { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid #bbb; border-radius: 2px; font-size: 14px; }
+.ky-login p { margin-top: 12px; color: #666; }
 .ky-list { padding: 6px 22px 24px; }
 .ky-list h2 { font-size: 21px; font-weight: 700; margin: 6px 0 8px; } .ky-list h2 small { font-size: 12px; color: #777; font-weight: 400; }
 .ky-listnote { background: #c8102e; color: #fff; font-weight: 700; padding: 6px 12px; font-size: 13px; display: inline-block; margin-bottom: 12px; }

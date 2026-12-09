@@ -19,16 +19,22 @@
   };
   const IPA = '0359787509';
   const HOTLINE = {
-    188: { name: '消費者ホットライン', show: '188', first: ['消費者ホットラインです。お住まいの地域の、消費生活センターにおつなぎします。', 'そよかぜ市消費生活センターです。どうされましたか？'] },
-    '#9110': { name: '警察相談専用電話', show: '#9110', first: ['警察相談専用電話です。最寄りの警察の相談窓口におつなぎします。', 'そよかぜ警察署 相談係です。どうされましたか？'] },
+    /* 188 は、つながる先の市の消費生活センターの受付時間（平日 9:00〜16:00。市のページと同じ）だけ、人が出る */
+    188: { name: '消費者ホットライン', show: '188', hours: [9, 16], first: ['消費者ホットラインです。お住まいの地域の、消費生活センターにおつなぎします。', 'そよかぜ市消費生活センターです。どうされましたか？'],
+      closed: ['消費者ホットラインです。', 'お住まいの地域の消費生活センターは、本日の受付を終了しました。', '受付時間は、平日の午前9時から午後4時までです。おそれいりますが、受付時間内に、おかけ直しください。'] },
+    /* #9110 は、相談係の時間（平日 8:30〜17:15）の外は、当直の人が出る */
+    '#9110': { name: '警察相談専用電話', show: '#9110', day: [8.5, 17.25], first: ['警察相談専用電話です。最寄りの警察の相談窓口におつなぎします。', 'そよかぜ警察署 相談係です。どうされましたか？'],
+      night: ['警察相談専用電話です。最寄りの警察の相談窓口におつなぎします。', 'そよかぜ警察署です。ただいま相談の受付時間外のため、当直の者がうかがいます。どうされましたか？'] },
     /* IPA の相談窓口の受付は、平日の 10:00〜17:00（土日・祝日・年末年始を除く）。時間外にかけると、案内が流れて切れる */
     [IPA]: { name: 'IPA 情報セキュリティ安心相談窓口', show: '03-5978-7509', hours: [10, 17],
       first: ['お電話ありがとうございます。情報セキュリティ安心相談窓口です。', 'どのようなご相談でしょうか？'],
       closed: ['お電話ありがとうございます。情報セキュリティ安心相談窓口です。', 'ただいまの時間は、受付時間外です。', '受付時間は、土曜・日曜・祝日と年末年始を除く、平日の午前10時から午後5時までです。'] },
   };
   /* 窓口が開いている時間か（シナリオの日付と時刻で決める） */
-  const isOpen = (vm, n) => {
-    const h = HOTLINE[n] && HOTLINE[n].hours; if (!h) return true;
+  const isOpen = (vm, n) => { const h = HOTLINE[n] && HOTLINE[n].hours; return !h || inHours(vm, h); };
+  /* はじめの言葉（#9110 は、時間外なら当直） */
+  const firstOf = (vm, n) => (HOTLINE[n].night && !inHours(vm, HOTLINE[n].day) ? HOTLINE[n].night : HOTLINE[n].first);
+  const inHours = (vm, h) => {
     const t = today(vm); const w = new Date(t.y, t.m - 1, t.d).getDay();
     const off = (t.m === 11 && (t.d === 3 || t.d === 23)) || (t.m === 12 && t.d >= 29) || (t.m === 1 && t.d <= 3);
     const [hh, mm] = String(vm.sc.clock || '9:41').split(':').map(Number);
@@ -42,17 +48,22 @@
     (vm.flags.recents ||= []).unshift({ id: 'u' + vm.flags.recSeq, n, kind: 'out', at: vm.sc.clock || '9:41' });
   };
   /* 電話をかける（キーパッド・履歴・連絡先・チャットの電話のボタンから） */
+  /* 機内モードのときは、電話をかけられない */
+  S.planeBlocked = (vm) => { if (!vm.flags.on_plane) return false; vm.info('phone', '機内モード', '電話をかけるには、機内モードをオフにしてください。'); return true; };
   S.dial = (vm, raw) => {
     const n = digits(raw); if (!n) return;
+    if (S.planeBlocked(vm)) return;
     vm.flags.telTyped = '';
-    S.addRecent(vm, n);
     /* 新しくかける電話：前にかけたときの通話時間・ボタンの状態・出した文を消しておく */
     vm.flags.calls = Object.assign({}, vm.flags.calls, { [n]: {} });
     if (vm.flags.callSeen) delete vm.flags.callSeen['app:tel/call/' + encodeURIComponent(n)];
-    /* シナリオの中の番号（詐欺の番号など）は、シナリオが決める */
+    /* シナリオの中の番号（詐欺の番号など）は、シナリオが決める（履歴にも、シナリオの call が足す） */
     if (vm.sc.onDial && vm.sc.onDial(vm, n) === true) return;
-    if (HOTLINE[n]) { if (isOpen(vm, n)) vm.log('check', `${HOTLINE[n].name}（${HOTLINE[n].show}）に電話で相談した`, 'phone'); }
-    else if (FAMILY[n]) { vm.log('check', '家族に相談した', 'phone'); }
+    S.addRecent(vm, n);
+    /* 相談することが、まだ起きていないとき（S.consultReady）は、ふつうの電話なので記録しない */
+    const ready = S.consultReady(vm) || !!heldCall(vm);
+    if (HOTLINE[n]) { if (isOpen(vm, n) && ready) vm.log('check', `${HOTLINE[n].name}（${HOTLINE[n].show}）に電話で相談した`, 'phone'); }
+    else if (FAMILY[n] && ready) { vm.log('check', '家族に相談した', 'phone'); }
     vm.go('phone', 'app:tel/call/' + encodeURIComponent(n));
   };
 
@@ -60,7 +71,7 @@
   const nav = (title, opt = {}) => S.iosNav(esc(title), opt);
   const row = (label, opt = {}) => {
     const inner = `${opt.icon ? `<i class="ap-ri" style="background:${opt.color || '#8e8e93'}">${opt.icon}</i>` : ''}<span class="ap-rl">${label}${opt.sub ? `<small>${opt.sub}</small>` : ''}</span>${opt.value != null ? `<span class="ap-rv">${opt.value}</span>` : ''}`;
-    if (opt.flag) return `<button type="button" class="ap-row" data-vm="toggle" data-flag="${opt.flag}" role="switch" aria-checked="${opt.on}">${inner}<span class="ap-sw ${opt.on ? 'on' : ''}"><i></i></span></button>`;
+    if (opt.flag) return `<button type="button" class="ap-row" ${opt.fn ? `data-vm="ui" data-fn="${opt.fn}"` : 'data-vm="toggle"'} data-flag="${opt.flag}" role="switch" aria-checked="${opt.on}">${inner}<span class="ap-sw ${opt.on ? 'on' : ''}"><i></i></span></button>`;
     if (opt.go) return `<button type="button" class="ap-row" data-go="phone:app:${opt.go}">${inner}<span class="ap-chev">${I.chevron}</span></button>`;
     if (opt.attrs) return `<button type="button" class="ap-row" ${opt.attrs}>${inner}</button>`;
     return `<div class="ap-row">${inner}</div>`;
@@ -113,7 +124,7 @@
       const run = !!vm.flags.timerRun;
       body = `<div class="ap-sw-t">${run ? '0:09:58' : '0:10:00'}</div><p class="ap-none">${run ? '終了時：レーダー' : '時間を選んで、開始を押してください'}</p><div class="ap-sw-b"><button type="button" data-vm="set" data-flag="timerRun" data-value="">キャンセル</button><button type="button" class="${run ? 'stop' : 'go'}" data-vm="toggle" data-flag="timerRun">${run ? '一時停止' : '開始'}</button></div>`;
     } else {
-      body = `<h2 class="ap-big">世界時計</h2>${[['今日', 0, '東京'], ['今日', -9, 'ロンドン'], ['今日', -14, 'ニューヨーク'], ['今日', 1, 'シドニー']].map(([d, off, c]) =>
+      body = `<h2 class="ap-big">世界時計</h2>${[['今日', 0, '東京'], ['今日', -9, 'ロンドン'], ['今日', -14, 'ニューヨーク'], ['今日', 2, 'シドニー']].map(([d, off, c]) =>
         `<div class="ap-row ap-wc"><span class="ap-rl"><small>${off === 0 ? d : (h + off < 0 ? '昨日' : h + off >= 24 ? '明日' : d)}、${off >= 0 ? '+' : ''}${off}時間</small>${c}</span><b>${at(off)}</b></div>`).join('')}`;
     }
     return { bar: 'dark', html: `<div class="ap ap-dark ap-clock"><div class="ios-nav ap-dnav"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><b></b><span></span></div><div class="ap-body">${body}</div>${tabs}</div>` };
@@ -121,17 +132,20 @@
 
   /* ===== 天気（そよかぜ市） ===== */
   const weather = (vm) => {
-    const t = today(vm); const dec = t.m === 12;
-    const now = dec ? [9, 'くもり', 11, 3] : [14, '晴れ', 17, 8];
+    const t = today(vm); const wx = S.weatherNow(vm); const dec = wx.dec; const night = wx.night;
+    const now = [wx.temp, wx.sky, wx.hi, wx.lo];
     const sun = g('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>', 20);
     const cloud = g('<path d="M7 18h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.5 1.5A3.3 3.3 0 0 0 7 18z"/>', 20);
     const rain = g('<path d="M7 15h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.5 1.5A3.3 3.3 0 0 0 7 15zM9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>', 20);
-    const hours = (vm.sc.clock || '9:41').split(':')[0] | 0;
-    const hourly = Array.from({ length: 6 }, (_, i) => [i ? `${(hours + i) % 24}時` : '今', i > 3 && !dec ? cloud : dec ? cloud : sun, now[0] + (i < 3 ? i : 3 - i)]);
-    const days = Array.from({ length: 7 }, (_, i) => { const dt = new Date(t.y, t.m - 1, t.d + i); return [i ? WD[dt.getDay()] : '今日', [sun, sun, cloud, rain, cloud, sun, sun][(i + (dec ? 2 : 0)) % 7], now[3] + (i % 3) - 1, now[2] + (i % 2) - (i === 3 ? 3 : 0)]; });
-    return { bar: { bg: dec ? '#5b6b82' : '#3b7dd8', fg: '#fff' }, html: `<div class="ap ap-wx ${dec ? 'dec' : ''}"><div class="ios-nav ap-dnav"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><b></b><span></span></div><div class="ap-body">
+    const moon = g('<path d="M15.5 4.5a7.5 7.5 0 1 0 4 12.6 6 6 0 0 1-4-12.6z"/>', 20);
+    /* 1時間ごと：夜の時間は月（くもりの日は雲）、気温は時刻どおりに上がり下がりする */
+    const hourly = Array.from({ length: 6 }, (_, i) => { const h = (wx.hour + i) % 24; return [i ? `${h}時` : '今', dec ? cloud : wx.isNight(h) ? moon : sun, wx.at(h)]; });
+    /* 7日間：今日の行は、上の最高・最低と同じ */
+    const days = Array.from({ length: 7 }, (_, i) => { const dt = new Date(t.y, t.m - 1, t.d + i); return [i ? WD[dt.getDay()] : '今日', [dec ? cloud : sun, sun, cloud, rain, cloud, sun, sun][(i + (dec && i ? 2 : 0)) % 7], i ? now[3] + (i % 3) - 1 : now[3], i ? now[2] + (i % 2) - (i === 3 ? 3 : 0) : now[2]]; });
+    const say = dec ? (night ? 'くもりのまま、朝にかけて冷え込みます。' : 'くもりの一日です。夕方から冷え込みます。') : (night ? '晴れて、朝にかけて冷え込みます。' : 'このあとも、おだやかな晴れが続きます。');
+    return { bar: { bg: night ? (dec ? '#1f2633' : '#0b1a3a') : dec ? '#5b6b82' : '#3b7dd8', fg: '#fff' }, html: `<div class="ap ap-wx${dec ? ' dec' : ''}${night ? ' night' : ''}"><div class="ios-nav ap-dnav"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><b></b><span></span></div><div class="ap-body">
       <div class="ap-wx-now"><small>現在地</small><h2>そよかぜ市</h2><b>${now[0]}°</b><span>${now[1]}</span><span>最高 ${now[2]}°　最低 ${now[3]}°</span></div>
-      <div class="ap-wx-card"><p>${dec ? '夕方から冷え込みます。' : '一日中おだやかな晴れの天気です。'}最大風速は 3m/s です。</p><div class="ap-wx-h">${hourly.map(([h, ic, tp]) => `<span><small>${h}</small>${ic}<b>${tp}°</b></span>`).join('')}</div></div>
+      <div class="ap-wx-card"><p>${say}最大風速は 3m/s です。</p><div class="ap-wx-h">${hourly.map(([h, ic, tp]) => `<span><small>${h}</small>${ic}<b>${tp}°</b></span>`).join('')}</div></div>
       <div class="ap-wx-card"><h4>7日間の天気予報</h4>${days.map(([d, ic, lo, hi]) => `<div class="ap-wx-d"><span>${d}</span>${ic}<small>${lo}°</small><i><em style="left:${(lo - 0) * 5}%;right:${100 - hi * 5}%"></em></i><small>${hi}°</small></div>`).join('')}</div>
       <div class="ap-wx-card ap-wx-two"><div><h4>降水確率</h4><b>${dec ? 30 : 0}%</b></div><div><h4>警報・注意報</h4><b class="sm">発表なし</b></div></div></div></div>` };
   };
@@ -173,9 +187,9 @@
   const PW = [['hashire-unyu.co.jp', 'k.yamada0815@kumomail.jp', true], ['pochitto.co.jp', 'k.yamada0815@kumomail.jp', true], ['kumomail.jp', 'k.yamada0815', true], ['hitsuji-bank.co.jp', 'yamada-keiko', false], ['kotokoto-kondate.com', 'k.yamada0815@kumomail.jp', false]];
   /* 設定の検索で探せる項目：[名前, どこにあるか, 開くページ] */
   const SET_INDEX = [
-    ['Wi-Fi', '', 'wifi'], ['通知', '', 'notify'], ['通知のプレビューを表示', '通知', 'notify'],
-    ['一般', '', 'general'], ['情報', '一般', 'about'], ['ソフトウェア・アップデート', '一般', 'update'], ['自動アップデート', '一般 > ソフトウェア・アップデート', 'update'], ['VPNとデバイス管理', '一般', 'general'],
-    ['プライバシーとセキュリティ', '', 'privacy'], ['位置情報サービス', 'プライバシーとセキュリティ', 'privacy'], ['安全チェック', 'プライバシーとセキュリティ', 'privacy'],
+    ['機内モード', '', ''], ['Wi-Fi', '', 'wifi'], ['Bluetooth', '', ''], ['モバイル通信', '', ''], ['通知', '', 'notify'], ['通知のプレビューを表示', '通知', 'notify'], ['画面共有中の通知', '通知', 'notify'],
+    ['一般', '', 'general'], ['情報', '一般', 'about'], ['ソフトウェア・アップデート', '一般', 'update'], ['自動アップデート', '一般 > ソフトウェア・アップデート', 'update'], ['日付と時刻', '一般', 'general'], ['言語と地域', '一般', 'general'], ['VPNとデバイス管理', '一般', 'general'],
+    ['プライバシーとセキュリティ', '', 'privacy'], ['位置情報サービス', 'プライバシーとセキュリティ', 'privacy'], ['Appからのトラッキング要求を許可', 'プライバシーとセキュリティ', 'privacy'], ['写真', 'プライバシーとセキュリティ', 'privacy'], ['カメラ', 'プライバシーとセキュリティ', 'privacy'], ['マイク', 'プライバシーとセキュリティ', 'privacy'], ['安全チェック', 'プライバシーとセキュリティ', 'privacy'],
     ['パスワード', '', 'passwords'],
     ['メッセージ', '', 'messages'], ['不明な差出人をフィルタ', 'メッセージ', 'messages'], ['リンクのプレビュー', 'メッセージ', 'messages'], ['迷惑メッセージの報告', 'メッセージ', 'messages'],
     ['電話', '', 'phone'], ['不明な発信者', '電話', 'phone'], ['迷惑電話', '電話', 'phone'], ['着信拒否した連絡先', '電話', 'blocked'],
@@ -185,9 +199,9 @@
     const wrap = (title, body, back, right) => ({ bar: { bg: '#f2f2f7', fg: '#111' }, html: `<div class="ap ap-set">${nav(title, { backLabel: back || '', right })}<div class="ap-body">${body}</div></div>` });
     switch (page) {
       case 'wifi': return wrap('Wi-Fi', group([sw(vm, 'wifi', 'Wi-Fi'), on(vm, 'wifi') ? row('yamada-home', { sub: 'セキュリティ保護されたネットワーク', value: I.check }) : ''])
-        + (on(vm, 'wifi') ? group([row('SOYOKAZE-FREE-WiFi', { sub: 'セキュリティ保護されていないネットワーク' }), row('aterm-5G-3f8a', { value: I.lock })], 'ネットワーク', '知らない無料のWi-Fiにつなぐと、通信の中身を見られることがあります。') : ''), '設定');
+        + (on(vm, 'wifi') ? group([row('SOYOKAZE-FREE-WiFi', { sub: 'セキュリティ保護されていないネットワーク' }), row('aterm-5G-3f8a', { value: I.lock })], 'その他のネットワーク') : ''), '設定');
       case 'notify': return wrap('通知', group([row('通知のプレビューを表示', { value: '常に' }), row('画面共有中の通知', { value: 'オフ' })]) + group([['メッセージ', 'バナー、サウンド、バッジ'], ['電話', 'バナー、サウンド'], ['ヒツジ銀行', 'バナー、サウンド、バッジ'], ['ホシゾラ', 'バナー、サウンド、バッジ'], ['ハシレ運輸', 'バナー'], ['トモトモ', 'バナー、サウンド、バッジ']].map(([a, d]) => row(a, { sub: d, value: '' })), '通知のスタイル'), '設定');
-      case 'general': return wrap('一般', group([row('情報', { go: 'settings/about' }), row('ソフトウェア・アップデート', { go: 'settings/update' })]) + group([row('日付と時刻', { value: '自動' }), row('言語と地域', { value: '日本語' })]) + group([row('VPNとデバイス管理', { value: 'なし' })], '', '会社や学校から渡されたスマホでなければ、ここに知らないプロファイルが入っていることはありません。'), '設定');
+      case 'general': return wrap('一般', group([row('情報', { go: 'settings/about' }), row('ソフトウェア・アップデート', { go: 'settings/update' })]) + group([row('日付と時刻', { value: '自動' }), row('言語と地域', { value: '日本語' })]) + group([row('VPNとデバイス管理', { value: 'なし' })]), '設定');
       case 'about': return wrap('情報', group([['名前', '恵子のスマホ'], ['ソフトウェアのバージョン', '26.1'], ['機種名', 'スマートフォン 15'], ['容量', '128 GB'], ['使用可能', '61.4 GB']].map(([a, b]) => row(a, { value: b }))), '一般');
       case 'update': return wrap('ソフトウェア・アップデート', `<div class="ap-upd">${ICON.upd}<b>ソフトウェア 26.1</b><p>お使いのソフトウェアは最新です。</p><small>最終確認：今日 ${esc(vm.sc.clock || '9:41')}</small></div>`
         + group([sw(vm, 'autoupd', '自動アップデート', { sub: '夜間に、充電中で Wi-Fi に接続しているときにインストールします' })]), '一般');
@@ -223,7 +237,7 @@
       default: return wrap('設定', `<label class="ap-set-search">${I.search}<input type="search" placeholder="検索" aria-label="設定を検索" autocomplete="off" enterkeyhint="search" spellcheck="false"></label>
         <div class="ap-set-res" hidden><template>${SET_INDEX.map(([t, path, go]) => `<button type="button" class="ap-row ap-set-hit" data-go="phone:app:settings/${go}" data-q="${esc(spotKey(t))}"><span class="ap-rl">${esc(t)}${path ? `<small>${esc(path)}</small>` : ''}</span><span class="ap-chev">${I.chevron}</span></button>`).join('')}</template><div class="ap-group ap-set-list" hidden></div><p class="ap-set-none" hidden>結果なし</p></div>
         <div class="ap-set-main"><div class="ap-me"><span>山</span><b>山田 恵子<small>アカウント、バックアップ、購入の管理</small></b></div>`
-        + group([sw(vm, 'plane', '機内モード', { icon: ICON.plane, color: '#ff9500', dflt: false }), row('Wi-Fi', { icon: ICON.wifi, color: '#007aff', go: 'settings/wifi', value: on(vm, 'wifi') ? 'yamada-home' : 'オフ' }), sw(vm, 'bt', 'Bluetooth', { icon: ICON.bt, color: '#007aff' }), row('モバイル通信', { icon: ICON.cell, color: '#34c759', value: '' })])
+        + group([sw(vm, 'plane', '機内モード', { icon: ICON.plane, color: '#ff9500', dflt: false, fn: 'plane' }), row('Wi-Fi', { icon: ICON.wifi, color: '#007aff', go: 'settings/wifi', value: on(vm, 'wifi') ? 'yamada-home' : 'オフ' }), sw(vm, 'bt', 'Bluetooth', { icon: ICON.bt, color: '#007aff' }), row('モバイル通信', { icon: ICON.cell, color: '#34c759', value: '' })])
         + group([row('通知', { icon: ICON.bell, color: '#ff3b30', go: 'settings/notify' }), row('一般', { icon: ICON.gear, color: '#8e8e93', go: 'settings/general' }), row('プライバシーとセキュリティ', { icon: ICON.hand, color: '#007aff', go: 'settings/privacy' }), row('パスワード', { icon: ICON.key, color: '#8e8e93', go: 'settings/passwords' })])
         + group([row('メッセージ', { icon: ICON.msg, color: '#34c759', go: 'settings/messages' }), row('電話', { icon: ICON.tel, color: '#34c759', go: 'settings/phone' }), row('ブラウザ', { icon: ICON.globe, color: '#007aff', go: 'settings/browser' })]) + '</div>', '');
     }
@@ -337,7 +351,6 @@
       <div class="ap-msgs-top"><button type="button" data-vm="toggle" data-flag="smsEdit">${f.smsEdit ? '完了' : '編集'}</button><button type="button" class="flt" data-vm="toggle" data-flag="smsMenu" aria-label="フィルタ" aria-expanded="${!!f.smsMenu}">${g('<path d="M5 7.5h14M7.5 12h9M10 16.5h4"/>', 20, 2)}</button>${menu}</div>
       <div class="ap-body"><h2 class="ap-big">${BOXES[box]}</h2>
         ${filter && box === 'all' && unknownN ? `<button type="button" class="ap-filter-note" data-vm="set" data-flag="smsBox" data-value="unknown">${g('<circle cx="12" cy="9" r="3.6"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/>', 18)}<span>不明な差出人<small>連絡先にない人からの ${unknownN} 件</small></span>${I.chevron}</button>` : ''}
-        ${box === 'unknown' ? '<p class="ap-gf">連絡先にない人からのメッセージです。リンクは、差出人を確かめてから開きましょう。</p>' : ''}
         ${list.length ? list.map((t) => smsRow(t, f.smsEdit && box !== 'deleted')).join('') : `<p class="ap-empty">${empty}</p>`}</div>
       <div class="ap-msgs-bot"><button type="button" class="srch" data-vm="find">${I.search}<span>検索</span>${I.mic}</button><button type="button" class="new" data-go="phone:app:sms/new" aria-label="新規メッセージ">${g('<path d="M5 19l1-4L16.5 4.5a2 2 0 0 1 3 3L9 18z"/><path d="M14.5 6.5l3 3"/>', 22, 1.8)}</button></div></div>` };
   };
@@ -464,7 +477,7 @@
       const secs = CONTACTS.reduce((a, [k, n]) => { const s = a.find((x) => x.k === k); if (s) s.list.push(n); else a.push({ k, list: [n] }); return a; }, []);
       body = `<h2 class="ap-big">連絡先</h2><button type="button" class="ap-search" data-vm="find">${I.search}<span>検索</span>${I.mic}</button>
         <div class="ap-me ct"><span>山</span><b>山田 恵子<small>マイカード　090-6218-4407</small></b></div>
-        ${secs.map((s) => `<h4 class="ap-sec" data-sec="${s.k}">${s.k}</h4>${s.list.map((n) => `<button type="button" class="ap-row ap-crow" data-go="phone:app:tel/c/${encodeURIComponent(n)}">${esc(nameOf(n))}</button>`).join('')}`).join('')}
+        ${secs.map((s) => `<h4 class="ap-sec" data-sec="${s.k}">${s.k}</h4>${s.list.map((n) => `<button type="button" class="ap-row ap-crow" data-go="phone:app:tel/c/${encodeURIComponent(n)}"><span>${esc(nameOf(n))}</span></button>`).join('')}`).join('')}
         <p class="ap-count">${CONTACTS.length}件の連絡先</p>`;
       over = `<div class="ap-idx" role="navigation" aria-label="索引">${INDEX.map((k) => `<button type="button" data-vm="ui" data-fn="telIdx" data-k="${k}">${k}</button>`).join('')}</div>`;
     } else if (p === 'fav') {
@@ -635,6 +648,7 @@
     /* 電話アプリからかけた電話を切る（保留にしていた電話があれば、そちらに戻る） */
     callEnd: (vm) => hangUp(vm),
     /* 電話の履歴：「編集」で選んで削除する */
+    plane: (vm) => { const f = vm.flags; f.on_plane = !f.on_plane; if (f.on_plane) { f.planeWifiOff = !!f.off_wifi; f.off_wifi = true; } else f.off_wifi = !!f.planeWifiOff; vm.rerender('phone'); },
     telEdit: (vm) => { vm.flags.recEdit = !vm.flags.recEdit; vm.flags.recSel = {}; vm.flags.recMenu = false; vm.rerender('phone'); },
     telPick: (vm, el) => { const s = (vm.flags.recSel ||= {}); const k = el.dataset.ids; s[k] = !s[k]; vm.rerender('phone'); },
     telDel: (vm) => {
@@ -674,16 +688,22 @@
     const base = (vm.sc.screens.tomo && vm.sc.screens.tomo.consult) || { ask: '変なメッセージが届いたんだけど、どうしたらいい？', replies: [{ text: 'あわてないで。だれかに相談してから決めよう' }] };
     const held = heldCall(vm); const hold = held && vm.sc.consultHold;
     const c = (hold && (typeof hold === 'function' ? hold(vm, held.id) : hold)) || base;
-    const prevent = (vm.sc.explain && vm.sc.explain.prevent) || [];
+    const early = !held && !S.consultReady(vm);
     let lines;
     const custom = vm.sc.callLines && vm.sc.callLines[n];
     if (custom) {
       lines = custom;
     } else if (HOTLINE[n] && !isOpen(vm, n)) {
       return { bar: 'dark', html: S.callScreen(vm, { n, id, auto: true, lines: HOTLINE[n].closed.map((t) => ['in', t]) }) };
+    } else if (HOTLINE[n] && early) {
+      lines = firstOf(vm, n).map((t) => ['in', t]).concat([['out', 'あ、すみません。番号をまちがえました'], ['in', 'さようでございますか。失礼いたします。']]);
     } else if (HOTLINE[n]) {
-      lines = HOTLINE[n].first.map((t) => ['in', t]).concat([['out', 'あの、' + c.ask]],
-        [['in', 'お話を聞くと、詐欺の可能性が高いと思います。'], ['in', (prevent[0] || 'あわてて相手の言うとおりにしない') + '。'], ['in', (prevent[1] || 'だれかに相談する') + '。'], ['in', 'もしお金を払ったり、情報を入れてしまったりしたら、すぐにまた電話してください。']]);
+      /* 窓口の人の話：シナリオの hotline（保留にした詐欺の電話があるときは hotline.hold）。窓口には、ていねいな言葉で話す */
+      const hl = vm.sc.hotline || {}; const h = (held && hl.hold) || hl;
+      const reply = h.reply || ['お話を聞くと、詐欺の可能性が高いと思います。', 'あわてて相手の言うとおりにせず、お金を払ったり、名前や電話番号を伝えたりしないでください。', 'もしお金を払ったり、情報を伝えてしまったりしたら、すぐにまたお電話ください。'];
+      lines = firstOf(vm, n).map((t) => ['in', t]).concat([['out', 'あの、' + (h.ask || c.ask)]], reply.map((t) => ['in', t]));
+    } else if (FAMILY[n] && early) {
+      lines = [['in', 'もしもし、どうしたの？'], ['out', 'ううん、なんでもない。ちょっと声が聞きたくなって'], ['in', 'そう？元気ならよかった。またね']];
     } else if (FAMILY[n]) {
       lines = [['in', 'もしもし、どうしたの？'], ['out', c.ask]].concat(c.replies.map((r) => ['in', r.text]));
     } else {
@@ -699,7 +719,7 @@
   const spotKey = (s) => String(s).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[-‐・\s]/g, '');
   const spotlight = (vm) => {
     const apps = vm.sc.phone.apps.filter((a) => !a.when || a.when(vm));
-    const ico = (a) => `<i style="background:${a.bg}">${a.glyph}</i>`;
+    const ico = (a) => `<i style="background:${a.bg}">${S.glyphOf(vm, a)}</i>`;
     const setApp = apps.find((a) => a.id === 'settings') || {};
     const row = (attrs, icon, name, kind, key) => `<button type="button" class="ap-spot-row" ${attrs} data-q="${esc(spotKey(key))}">${icon}<span>${esc(name)}</span><small>${kind}</small></button>`;
     const rows = [
@@ -750,7 +770,7 @@
       if (f.recMenu || f.blockAsk || f.recEdit || f.favEdit) { Object.assign(f, { recMenu: false, blockAsk: '', recEdit: false, recSel: {}, favEdit: false }); vm.rerender('phone'); }
     },
     /* 「着信拒否した連絡先」から出たら、編集をやめる */
-    settings: (vm, page) => { if (page !== 'blocked') { vm.flags.blkEdit = false; vm.flags.blkPick = ''; } },
+    settings: (vm, page) => { vm.flags.smsMenu = false; vm.flags.recMenu = false; if (page !== 'blocked') { vm.flags.blkEdit = false; vm.flags.blkPick = ''; } },
     sms: (vm) => { if (vm.flags.smsMenu) { vm.flags.smsMenu = false; vm.rerender('phone'); } },
   };
 })();

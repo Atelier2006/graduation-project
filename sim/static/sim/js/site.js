@@ -96,7 +96,7 @@
         <ol>${p.items.map((t, i) => { const g = good || t.startsWith('✓'); return `<li><span class="pnum ${g ? 'good' : ''}">${i + 1}</span><span>${t.replace(/^✓/, '')}</span></li>`; }).join('')}</ol></div>`;
     };
     box.innerHTML = `<h2 class="sec-h">見抜くポイント</h2>${x.points.map((p) => pointHTML(p, false)).join('')}
-      <h2 class="sec-h">もう1台で確かめる</h2>${x.checks.map((p) => pointHTML(p, true)).join('')}
+      <h2 class="sec-h">${S.esc(x.checksTitle || 'こうすれば確かめられる')}</h2>${x.checks.map((p) => pointHTML(p, true)).join('')}
       <h2 class="sec-h">こうすれば防げる</h2><div class="panel"><ul class="list-dot">${x.prevent.map((t) => `<li>${t}</li>`).join('')}</ul></div>
       <h2 class="sec-h">だまされてしまったら</h2><div class="panel"><ul class="list-dot">${x.ifScammed.map((t) => `<li>${t}</li>`).join('')}</ul></div>`;
     const fit = () => S.fitMinis(box);

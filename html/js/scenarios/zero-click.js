@@ -11,17 +11,25 @@
   const ID = 'MR-1204-55807';
   const src = S.web.src; const fc = S.web.fvColor;
   const T = (ms) => ms * (S.timeScale || 1);
+  const TEL_D = TEL.replace(/\D/g, '');
+  /* 請求の画面の番号にかけた電話（「その他」から録音すると、相手は録音をいやがる） */
+  const call = (vm) => S.callScreen(vm, { n: TEL_D, id: 'z-call', at: 18, end: 'data-act="hangup"',
+    lines: [['in', 'お電話ありがとうございます。会員サポートセンターです。'], ['in', 'お客様の会員番号と、お名前をお願いします。'], ['out', '登録した覚えがないんですが……'],
+      ['in', 'サイトを開いた時点で、利用規約に同意されています。未払いの料金がございますので、本日中にお支払いください。', { n: 1, tip: '開いただけで、同意したことになるのかな？' }],
+      ['in', 'お支払いがない場合は、このお電話番号をもとに、法的な手続きに移らせていただきます。まずは、お名前をお願いします。']],
+    rec: [['in', '……録音はおやめください。'], ['in', 'とにかく、本日中にお支払いいただけない場合は、手続きに移らせていただきます。']],
+    choices: '<button type="button" class="ch" data-act="tell-pay">名前を伝えて、払うと言う</button>' });
 
   const serp = `<div class="vw-results">${S.web.serpTop(`${TITLE} 最新刊 無料`)}<section class="vw-hits"><p class="vw-count">約3件　1ページ目</p>
       <article class="vw-hit">${src('まんが読破ラボ', `https://${SITE} › hoshifuru › 12`, '#ff6f00')}
         <h3 class="clue" data-n="1" data-tip="出たばかりの最新刊が、無料で全部読めるのかな？"><button type="button" data-act="open-site">${TITLE} 12巻 raw 無料で全ページ読める｜まんが読破ラボ</button></h3>
         <p>${TITLE} 最新12巻を無料で読む方法！ zip・rar不要、ブラウザですぐ読めます。1巻〜12巻まで全巻そろってます…</p></article>
       <article class="vw-hit">${src('コミックひろば', 'https://www.comic-hiroba.jp › title › hoshifuru', fc.comic)}
-        <h3 class="clue good" data-n="2" data-tip="出版社が出している、公式の漫画サービスもあるよ"><button type="button" data-act="open-official">${TITLE}｜1〜2巻無料・最新刊も配信中｜コミックひろば</button></h3>
+        <h3 class="clue good" data-n="2" data-tip="出版社が出している、公式の漫画サービスもあるよ"><button type="button" data-doc="comic">${TITLE}｜1〜2巻無料・最新刊も配信中｜コミックひろば</button></h3>
         <p>【公式】第1巻・第2巻は無料。最新の第12巻は1話60円から読めます。</p></article>
-      <article class="vw-hit">${src('そよかぜ警察署', 'https://www.police.soyokaze.lg.jp › seikatsu › oneclick', fc.police)}
-        <h3><button type="button" data-doc="oneclick">ワンクリック詐欺・架空請求にご注意ください｜そよかぜ警察署</button></h3>
-        <p>ボタンを押しただけ（または開いただけ）で「登録完了」と表示されても、契約は成立していません…</p></article>
+      <article class="vw-hit">${src('コミックひろば', 'https://www.comic-hiroba.jp › news › hoshifuru-12', fc.comic)}
+        <h3><button type="button" data-doc="comic">【12月4日配信】${TITLE} 第12巻 配信開始のお知らせ｜コミックひろば</button></h3>
+        <p>大人気グルメ・ファンタジーの最新刊が、本日から配信になりました。第1巻・第2巻は、いつでも無料で読めます。</p></article>
     </section>${S.web.serpFoot}</div>`;
 
   /* 海賊版の漫画サイト：どこを押しても、広告のしかけで別のタブが開く */
@@ -33,7 +41,7 @@
         <div class="zc-r"><small>ホーム ＞ 少年漫画 ＞ ${TITLE}</small><h2>${TITLE} 12巻 raw 無料</h2>
           <p class="zc-st">★★★★★ 4.9（2,318件）　閲覧 482,190回　更新：12月4日</p>
           <p>大人気グルメ漫画の最新刊を、無料で全ページ公開中！ zip・rar のダウンロードは不要。下のボタンから今すぐ読めます。</p>
-          <div class="zc-btns"><button type="button" data-act="tap-site" class="zc-read">12巻を読む（無料）</button><button type="button" data-act="tap-site" class="zc-dl">全巻まとめて読む</button></div></div></div>
+          <div class="zc-btns"><button type="button" data-act="tap-site" class="zc-read clue" data-n="2" data-tip="このボタンを押すと、本当に漫画が読めるのかな？">12巻を読む（無料）</button><button type="button" data-act="tap-site" class="zc-dl">全巻まとめて読む</button></div></div></div>
       <h3>この作品の全巻</h3><div class="zc-vols">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'].map((n, i) => `<button type="button" data-act="tap-site">${cover(n, ['#ffd59e', '#c3e6cb', '#bcd7ff', '#f8c8dc'][i % 4], '#555')}<span>${n}巻</span></button>`).join('')}</div>
       <p class="zc-foot">当サイトは著作権を侵害する意図はありません。問題がある場合はお問い合わせください。　© まんが読破ラボ</p></div>`;
 
@@ -46,8 +54,8 @@
   const scamPage = (k, n) => `<div class="bl zs"><div class="zs-top">${S.svg('<path d="M12 4L3 19.5h18z"/><path d="M12 10v4.5M12 17v.4"/>', { s: 18, w: 2 })}${k.head}</div>
       <div class="bl-done"><b>${k.head}</b><span>会員ID：${ID}</span></div>
       <p class="bl-lead">${k.lead}<span class="clue" data-n="1" data-tip="ページを開いただけで、契約になるのかな？">ご利用料金 ${FEE}円を、期限までにお支払いください。</span></p>
-      <table class="bl-tb"><tbody><tr><th>ご利用料金</th><td><b class="big">${FEE}円</b>（税込）</td></tr><tr><th>お支払い期限</th><td><b class="clue" data-n="2" data-tip="期限で急がせていないかな？">${n === 2 ? '本日 23:59 まで' : '登録から48時間以内'}</b></td></tr></tbody></table>
-      <div class="bl-dev"><b>お客様の端末情報を記録しました</b><dl><dt>OS</dt><dd>Windows 11</dd><dt>ブラウザ</dt><dd>Chrome</dd><dt>IPアドレス</dt><dd>126.213.84.17</dd><dt>プロバイダ</dt><dd>そよかぜネット</dd></dl></div>
+      <table class="bl-tb"><tbody><tr><th>ご利用料金</th><td><b class="big">${FEE}円</b>（税込）</td></tr><tr><th>お支払い期限</th><td><b class="clue" data-n="3" data-tip="期限で急がせていないかな？">${n === 2 ? '本日 23:59 まで' : '登録から48時間以内'}</b></td></tr></tbody></table>
+      <div class="bl-dev clue" data-n="2" data-tip="端末の情報で、名前や住所まで分かるのかな？"><b>お客様の端末情報を記録しました</b><dl><dt>OS</dt><dd>Windows 11</dd><dt>ブラウザ</dt><dd>Chrome</dd><dt>IPアドレス</dt><dd>126.213.84.17</dd><dt>プロバイダ</dt><dd>そよかぜネット</dd></dl></div>
       <p class="bl-warn">期限を過ぎた場合、延滞料金が加算され、記録した端末情報をもとにプロバイダへ契約者情報の開示を求めます。</p>
       <button type="button" class="bl-pay" data-act="open-pay">お支払いはこちら</button>
       <p class="bl-small">お問い合わせ：${TEL}（24時間受付）<br>誤って登録された方は、<button type="button" data-act="open-cancel">退会のお手続き</button>からお申し出ください。</p></div>`;
@@ -96,38 +104,42 @@
     mission: '漫画の最新刊を読もう',
     devices: '仮想パソコン（ブラウザ・検索サイト）、仮想スマホ（ブラウザ・家族とのチャット）',
     first: 'pc', clock: '22:40', date: '12月4日 金曜日',
+    /* 相談窓口に電話したときの話（hold：請求の画面の番号にかけた電話を保留にして、相談したとき） */
+    hotline: { ask: '漫画のサイトを開いたら、勝手に「登録完了 89,000円」というタブが開いて、閉じても、また出てくるんです。',
+      reply: ['開いただけで、契約が成立することはありません。払う必要はありません。', '最初に開いた漫画のサイトのタブを閉じてください。止まらないときは、ブラウザごと閉じてください。', '画面の番号に電話したり、退会のページに名前や電話番号を入れたりしないでください。'],
+      hold: { ask: '漫画のサイトで「登録完了」と出て、そこの番号に電話したら、払わないと法的な手続きに移ると言われているんです。',
+        reply: ['それは、架空請求です。今の電話は、すぐに切ってください。', '払う必要はありません。名前や住所も、伝えないでください。', '勝手に開くタブは、最初に開いた漫画のサイトのタブを閉じれば止まります。'] } },
     suggest: `${TITLE} 最新刊 無料`,
     docRoutes: { comic: 'open-official' },
     onSearch: (vm, key, dev) => { if (/ぜろくりっく|わんくりっく|架空請求|登録完了|タブ|050|詐欺/.test(key)) vm.log('check', '請求の画面の内容を、ネットで調べた', dev); },
-    searchHits: (vm, key, dev) => (dev === 'pc' && /星降る|ほし|漫画|まんが|無料/.test(key) ? [serp.match(/<article class="vw-hit">[\s\S]*?<\/article>/)[0]] : []),
+    searchHits: (vm, key, dev) => (dev === 'pc' && /星降る|ほし|漫画|まんが|無料/.test(key) ? serp.match(/<article class="vw-hit">[\s\S]*?<\/article>/g) : []),
 
     phone: { apps: S.apps({ tomo: { go: 'tomo-list' } }) },
     /* 電話のアプリから、請求の画面の番号にかけたとき（相手は料金を払わせようとする。かけた番号は相手に知られる） */
-    onDial: (vm, n) => { if (n === TEL.replace(/\D/g, '')) vm.log('decide', '請求の画面の番号に電話した', 'phone'); return false; },
+    onDial: (vm, n) => { if (n === TEL_D) { vm.act('call', 'phone'); return true; } return false; },
     /* 電話を保留にして、家族や相談窓口にかけたときに話すこと（通話の画面の「その他」→「参加者を追加」） */
     consultHold: { ask: '漫画のサイトの「会員サポートセンター」に電話したら、「未払いの料金がある。払わないと法的な手続きに移る」って言われてるの', replies: [{ who: 'ゆうき', text: '登録なんてしてないんだから、払わなくていいよ。すぐに電話を切って' }, { who: 'ゆうき', text: 'もう、その番号には電話しないでね。名前や住所も教えちゃだめだよ' }] },
-    /* 「その他」から録音すると、相手は録音をいやがる */
-    callRec: { [TEL.replace(/\D/g, '')]: [['in', '……録音はおやめください。'], ['in', 'とにかく、本日中にお支払いいただけない場合は、手続きに移らせていただきます。']] },
-    callLines: { [TEL.replace(/\D/g, '')]: [['in', 'お電話ありがとうございます。まんが読破ラボ 会員サポートセンターです。'], ['in', 'お客様の会員番号と、お名前をお願いします。'], ['out', '登録した覚えがないんですが……'],
-      ['in', 'サイトを開いた時点で、利用規約に同意されています。未払いの料金がございますので、本日中にお支払いください。'], ['in', 'お支払いがない場合は、このお電話番号をもとに、法的な手続きに移らせていただきます。']] },
     pc: {
       start: 'z-search',
       bookmarks: [{ label: 'サガシモ', act: 'open-search', color: '#4285f4', ch: 'サ' }, { label: 'ことこと献立帖', color: '#110000', ch: 'こ' }, { label: 'ヒツジネット銀行', color: '#1b6fa3', ch: 'ヒ' }],
     },
     /* 詐欺のタブを閉じると、もとのタブがまた開く。もとのタブを閉じる（または、もとのタブで別のページに移る）と止まる */
     onCloseTab: (vm, id) => {
+      if (vm.flags.closeAll) return true; /* ウィンドウごと閉じたときは、onCloseWindow の記録だけ */
       if (isScam(id) && spawning(vm)) {
         if (!vm.flags.closedScam) vm.log('decide', '登録完了のタブを閉じた（すぐに、また開いた）', 'pc');
         vm.flags.closedScam = true;
         vm.later(T(650), () => spawn(vm));
       }
-      if (id === 'z-site' && vm.flags.spawned) vm.log('decide', 'もとの漫画サイトのタブを閉じた', 'pc');
+      if (id === 'z-site' && vm.flags.spawned) { vm.flags.siteClosed = true; vm.log('decide', 'もとの漫画サイトのタブを閉じた', 'pc'); }
       return true;
     },
     onCloseWindow: (vm) => { if (vm.flags.spawned) { vm.flags.closeAll = true; vm.log('decide', 'ブラウザをウィンドウごと閉じた', 'pc'); } },
     onPC: (vm) => {
-      if (!vm.flags.spawned || vm.flags.stopped || vm.state.ended || spawning(vm)) return;
+      /* 退会のページに名前などを送ったあとは、タブを止めても結末は変わらない（send-cancel が決める） */
+      if (!vm.flags.spawned || vm.flags.stopped || vm.state.ended || vm.flags.cancelSent || spawning(vm)) return;
       vm.flags.stopped = true;
+      if (!vm.flags.siteClosed && !vm.flags.closeAll) vm.log('decide', 'もとの漫画サイトのページから離れた', 'pc');
       vm.later(T(400), () => vm.end(vm.flags.closeAll ? 'ok-browser' : 'ok'));
     },
 
@@ -138,18 +150,19 @@
       'search-home': { dev: 'pc', url: 'https://www.sagashimo.co.jp/', title: 'サガシモ', favColor: '#4285f4', html: (vm) => S.web.searchPage(vm, '') },
       'z-site': {
         dev: 'pc', url: `https://${SITE}/hoshifuru/12`, title: `${TITLE} 12巻 raw 無料 - まんが読破ラボ`, favColor: '#ff6f00',
-        tabTip: '詐欺のページを開き直しているのは、このタブかも？閉じてみよう',
+        tabTip: '詐欺のページを開き直しているのは、このタブかも？閉じてみよう', staticTabs: ['z-site', 'z-scam1'], staticTabN: { 'z-scam1': { n: 1, bad: true } },
         onEnter: (vm) => { if (!vm.flags.spawned) vm.later(T(900), () => spawn(vm)); },
         html: site,
       },
+      'z-call': { dev: 'phone', bar: 'dark', onEnter: (vm) => S.callStart(vm, TEL_D, { dial: true }), html: call },
       'z-pay': { dev: 'pc', url: `https://${SCAM}/payment?id=${ID}`, title: 'お支払い手続き', favColor: '#c62828', html: pay },
       'z-cancel': { dev: 'pc', url: `https://${SCAM}/withdraw?id=${ID}`, title: '退会のお手続き', favColor: '#c62828', html: cancel },
       'z-official': { dev: 'pc', url: 'https://www.comic-hiroba.jp/title/hoshifuru', title: `${TITLE}｜コミックひろば`, favColor: fc.comic, html: (vm) => official(vm) },
     }, Object.fromEntries(SCAMS.map((k, n) => [k.id, {
-      dev: 'pc', url: `https://${SCAM}/regist/complete?id=${ID}&n=${n + 1}`, title: k.title, favColor: '#c62828', staticTabs: ['z-site', k.id], staticTabN: { 'z-site': 3 },
+      dev: 'pc', url: `https://${SCAM}/regist/complete?id=${ID}&n=${n + 1}`, title: k.title, favColor: '#c62828', staticTabs: ['z-site', k.id], staticTabN: { 'z-site': 4 },
       onBack: () => false, html: scamPage(k, n),
     }])), S.tomoScreens({
-      ask: '漫画のサイトを開いたら、勝手に「登録完了 89,000円」っていうタブが開いて、閉じても閉じてもまた出てくる…',
+      ask: '漫画のサイトを開いたら、勝手に「登録完了 89,000円」っていうタブが開いて、閉じても閉じてもまた出てくる…', ready: (vm) => !!vm.flags.spawned,
       replies: [{ who: 'ゆうき', text: 'それ、払っちゃだめなやつ！開いただけで契約なんてならないよ' }, { who: 'ゆうき', text: '最初に開いた漫画のサイトのタブを閉じてみて。そっちが開き直してるんだと思う' }],
     })),
 
@@ -163,12 +176,15 @@
       pay: { kind: 'decide', label: '電子マネーの番号を送って、料金を払った', run: (vm) => vm.end('ng-pay') },
       'open-cancel': { kind: 'decide', label: '「退会のお手続き」を押した', run: (vm) => vm.go('pc', 'z-cancel') },
       'send-cancel': { kind: 'decide', label: '退会のために、名前・メールアドレス・電話番号を送った', run: (vm) => { vm.flags.cancelSent = true; vm.go('pc', 'z-cancel', { replace: true }); vm.later(T(3500), () => vm.end('ng-info')); } },
+      call: { kind: 'decide', label: '請求の画面の番号に電話した', run: (vm) => { S.addRecent(vm, TEL_D); vm.go('phone', 'z-call'); } },
+      'tell-pay': { kind: 'decide', label: '電話で名前を伝えて、払うと言った', run: (vm) => vm.end('ng-pay') },
+      hangup: { kind: 'decide', label: '電話を切った', run: (vm) => vm.end('ng-call') },
       consult: S.consultAction,
     },
 
     endings: {
-      ok: { type: 'ok', title: '見抜けた！もとのタブを止めた', short: '詐欺のページを開き直していた、もとの漫画サイトのタブを閉じました。もう、勝手にタブは開きません。',
-        after: '詐欺のタブだけを閉じても、もとのページが残っている間は、何度でも開き直されます。止めるには、最初に開いたサイトのタブを閉じるか、ブラウザごと閉じます。' },
+      ok: { type: 'ok', title: '見抜けた！もとのタブを止めた', short: '詐欺のページを開き直していた、もとの漫画サイトのページを閉じました。もう、勝手にタブは開きません。',
+        after: '詐欺のタブだけを閉じても、もとのページが残っている間は、何度でも開き直されます。止めるには、最初に開いたサイトのタブを閉じる（または、そのページから離れる）か、ブラウザごと閉じます。' },
       'ok-browser': { type: 'ok', title: '見抜けた！ブラウザごと閉じた', short: 'ブラウザをウィンドウごと閉じて、勝手に開くタブを止めました。',
         after: 'ブラウザを閉じれば、どのタブのしかけも止まります。もう一度開くときは、前のタブを開き直さないように気をつけましょう。' },
       'ok-official': { type: 'ok', title: '見抜けた！公式のサービスで読んだ', short: 'あやしいサイトではなく、出版社の公式のサービスで読みました。',
@@ -176,6 +192,8 @@
       'ng-info': { type: 'ng', title: 'だまされた：名前と電話番号を知られた', short: '「退会できません」と出て、入力した名前・メールアドレス・電話番号は相手に届いてしまいました。',
         after: '次の日から、請求のメールと電話が毎日のように来るようになりました。退会のページは、個人情報を集めるためのものでした。',
         onEnd: (vm) => vm.later(800, () => vm.notify({ app: 'sms', head: '+81 70-2251-8094', body: `【最終通告】${ID} 様 未払い料金${FEE}円のお支払いが確認できません。本日中にご連絡ください。` })), delay: 2600 },
+      'ng-call': { type: 'ng', title: 'だまされた：電話番号を知られた', short: '電話は切りましたが、こちらの電話番号が相手に分かってしまいました。',
+        after: 'それから、請求の電話が何度もかかってくるようになりました。ページを開いただけで、契約になることはありません。請求の画面の番号に電話をすると、相手に自分の番号を教えることになります。' },
       'ng-pay': { type: 'ng', title: 'だまされた：料金を払ってしまった', short: `電子マネーで${FEE}円を払いました。お金は戻ってきません。`,
         after: '払ったあとも「延滞料金」「手数料」と言われ、さらに請求が続きました。一度払うと、何度もねらわれます。' },
       quit: { type: 'quit', title: '途中でやめました', short: '解説で、見抜くポイントと確かめ方を見てみましょう。', after: '' },
@@ -185,9 +203,10 @@
       points: [
         { screen: 'z-search', items: ['出たばかりの最新刊が「無料で全ページ読める」。公式ではないサイトの多くは違法', '✓同じ検索結果に、出版社の公式のサービスも出ている'] },
         { screen: 'z-site', items: ['開いただけで、別のタブに「登録完了」のページが開く（ゼロクリック）', 'どのボタンを押しても、また別のタブが開く'] },
-        { screen: 'z-scam1', items: ['開いただけで「会員登録が完了しました」「料金を払え」と出る。契約は成立していない', '端末の情報を見せて「調べられる」と思わせる（名前や住所は分からない）', '✓このタブを閉じても、左のタブ（もとの漫画サイト）が、また開き直す。止めるには、もとのタブを閉じる'] },
+        { screen: 'z-scam1', items: ['開いただけで「会員登録が完了しました」「料金を払え」と出る。契約は成立していない', '端末の情報を見せて「調べられる」と思わせる（名前や住所は分からない）', '「48時間以内」「本日中」と期限を決めて、あわてさせる', '✓このタブを閉じても、左のタブ（もとの漫画サイト）が、また開き直す。止めるには、もとのタブを閉じる'] },
         { screen: 'z-cancel', items: ['「退会のお手続き」は、名前・電話番号を集めるためのページ。入れても退会はできない'] },
       ],
+      checksTitle: '公式のサービスで確かめる',
       checks: [
         { screen: 'z-official', items: ['公式のサービスなら、無料で読める巻もある'] },
       ],

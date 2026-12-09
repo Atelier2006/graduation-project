@@ -37,6 +37,12 @@
 .phone::before { content: ""; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 98px; height: 28px; border-radius: 16px; background: #000; z-index: 30; }
 .sbar { height: 46px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 6px 28px 0 32px; font: 600 15px/1 var(--ios); position: relative; z-index: 2; }
 .sbar .ind { display: flex; gap: 5px; align-items: center; }
+.sbar .g5 { font: 600 12px var(--ios); letter-spacing: -.2px; }
+/* 機内モードのときのブラウザ：ページの代わりに「ページを開けません」 */
+.phone.offline .mb-page { background: #fff; }
+.phone.offline .mb-page > * { display: none !important; }
+.phone.offline .mb-page::before { content: 'ページを開けません'; display: block; margin: 40% 24px 8px; text-align: center; font: 600 20px var(--ios); color: #1c1c1e; }
+.phone.offline .mb-page::after { content: 'インターネットに接続されていないため、ページを開けません。'; display: block; margin: 0 30px; text-align: center; font: 400 14px/1.6 var(--ios); color: #6e6e73; }
 .home-ind { height: 22px; flex: none; display: flex; justify-content: center; align-items: center; cursor: pointer; background: transparent; }
 .home-ind::after { content: ""; width: 128px; height: 5px; border-radius: 3px; background: #111; }
 .pscreen { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; }
@@ -485,6 +491,8 @@ button.ap-rec { min-height: 52px; padding: 6px 10px 6px 0; }
 /* 天気 */
 .ap-wx { background: linear-gradient(180deg, #3b7dd8 0%, #6aa6ec 100%); color: #fff; }
 .ap-wx.dec { background: linear-gradient(180deg, #5b6b82 0%, #8494aa 100%); }
+.ap-wx.night { background: linear-gradient(180deg, #0b1a3a 0%, #2a3f6e 100%); }
+.ap-wx.night.dec { background: linear-gradient(180deg, #1f2633 0%, #424c5e 100%); }
 .ap-wx .ap-dnav { background: transparent; } .ap-wx .ap-dnav .back { color: #fff; }
 .ap-wx-now { text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,.15); }
 .ap-wx-now small { font-size: 12px; letter-spacing: 1px; }

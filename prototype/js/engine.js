@@ -9,6 +9,17 @@
   S.scenarios = S.scenarios || {};
   S.order = S.order || [];
   S.register = (sc) => { S.scenarios[sc.id] = sc; S.order.push(sc.id); };
+  /* アプリのアイコンの絵。カレンダーのように、シナリオの日付で変わるものは関数にしておく */
+  S.glyphOf = (vm, a) => (typeof a.glyph === 'function' ? a.glyph(vm) : a.glyph || '');
+  /* そよかぜ市の天気。パソコンのタスクバーとスマホの天気アプリで同じものを使う（シナリオの日付と時刻で決める）
+     気温は朝5時がいちばん低く、昼の14時がいちばん高い。at(h)：その時の気温 */
+  S.weatherNow = (vm) => {
+    const sc = vm.sc || {}; const m = /(\d+)月/.exec(sc.date || ''); const dec = !!m && +m[1] === 12;
+    const hour = parseInt(sc.clock || '9:41', 10) || 0; const isNight = (h) => h >= 17 || h < 7;
+    const hi = dec ? 11 : 17; const lo = dec ? 3 : 8;
+    const at = (h) => { const x = (h - 5 + 24) % 24; const f = x <= 9 ? Math.sin((x / 9) * Math.PI / 2) : 1 - Math.sin(((x - 9) / 15) * Math.PI / 2); return Math.round(lo + (hi - lo) * f); };
+    return { dec, hour, night: isNight(hour), isNight, hi, lo, at, temp: at(hour), sky: dec ? 'くもり' : '晴れ' };
+  };
   /* 写真の置き場所。Django のページでは、読み込む前に window.SagiSim.IMG に static のアドレスを入れる */
   S.IMG = S.IMG || 'img/';
 
@@ -72,16 +83,19 @@
     camera: svg('<path d="M4.5 8.5h3l1.5-2h6l1.5 2h3v10h-15z"/><circle cx="12" cy="13" r="3.2"/>', { s: 20 }),
     signal: '<svg class="ic" viewBox="0 0 18 12" width="17" height="11" aria-hidden="true" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg>',
     wifi: '<svg class="ic" viewBox="0 0 16 12" width="15" height="11" aria-hidden="true" fill="currentColor"><path d="M8 2.3c2.3 0 4.4.9 6 2.4l1.3-1.4A10.1 10.1 0 0 0 8 .3 10.1 10.1 0 0 0 .7 3.3L2 4.7a8.1 8.1 0 0 1 6-2.4zm0 3.6c1.4 0 2.6.5 3.6 1.4l1.3-1.4A7 7 0 0 0 8 3.9a7 7 0 0 0-4.9 2l1.3 1.4C5.4 6.4 6.6 5.9 8 5.9zm0 5.8l2.1-2.2a3 3 0 0 0-4.2 0z"/></svg>',
+    plane: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" aria-label="機内モード" role="img" fill="currentColor"><path d="M21 15.6v-1.9l-7.7-4.8V4.3a1.3 1.3 0 0 0-2.6 0V8.9L3 13.7v1.9l7.7-2.4v5l-2 1.5v1.4l3.3-1 3.3 1v-1.4l-2-1.5v-5z"/></svg>',
     battery: '<svg class="ic" viewBox="0 0 27 12" width="25" height="11" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.8" fill="currentColor"/><path d="M24 4v4c.8-.3 1.5-1 1.5-2S24.8 4.3 24 4z" fill="currentColor" opacity=".45"/></svg>',
   };
   const I = S.ico;
 
   /* 状態バー（時刻・電波・Wi-Fi・電池） */
-  const sbarHTML = (sc, bar) => {
+  /* f：設定のスイッチ（機内モード on_plane のときは飛行機の印。Wi-Fi を切ったとき off_wifi は、機内モードでなければ「5G」） */
+  const sbarHTML = (sc, bar, f = {}) => {
     const st = typeof bar === 'object' ? ` style="background:${bar.bg};color:${bar.fg}"` : '';
     /* ロック画面では、時刻は大きく出すので、左上は通信会社の名前（架空の「そよかぜモバイル」） */
     const left = bar === 'lock' ? '<span class="t carrier">SOYOKAZE</span>' : `<span class="t">${esc(sc.clock || '9:41')}</span>`;
-    return `<div class="sbar"${st}>${left}<span class="ind">${I.signal}${I.wifi}${I.battery}</span></div>`;
+    const ind = (f.on_plane ? I.plane + (f.off_wifi ? '' : I.wifi) : I.signal + (f.off_wifi ? '<span class="g5">5G</span>' : I.wifi)) + I.battery;
+    return `<div class="sbar"${st}>${left}<span class="ind">${ind}</span></div>`;
   };
   const barClass = (bar) => (typeof bar === 'string' ? `bar-${bar}` : 'bar-custom');
 
@@ -106,7 +120,7 @@
         : `${favHTML(t.scr || {})}<span class="tt">${name}</span>`;
       /* tabTip：ヒントで、このタブ自体を光らせる */
       const tip = live && t.scr && t.scr.tabTip ? ` data-tip="${esc(t.scr.tabTip)}"` : t.n ? ` data-n="${t.n}"` : '';
-      return `<div class="b-tab${t.on ? ' on' : ''}${tip ? ' clue good' : ''}"${tip}>${head}${b(`data-vm="close-tab" data-i="${i}" aria-label="タブを閉じる：${name}"`, I.x, 'x')}</div>`;
+      return `<div class="b-tab${t.on ? ' on' : ''}${tip ? (t.bad && !live ? ' clue' : ' clue good') : ''}"${tip}>${head}${b(`data-vm="close-tab" data-i="${i}" aria-label="タブを閉じる：${name}"`, I.x, 'x')}</div>`;
     };
     return `<div class="b-tabs">
         ${(tabs || [{ scr, on: true }]).map(tabHTML).join('')}
@@ -129,6 +143,7 @@
   const GLOBE = '<circle cx="12" cy="12" r="9.5" fill="#1a73e8"/><path d="M12 2.5a9.5 9.5 0 0 1 9.2 7.2c-3.6-1.5-6.4-.4-8.4 1.6-2.3 2.3-5.2 3.4-9.9 1.7A9.5 9.5 0 0 1 12 2.5z" fill="#34a6f0"/><path d="M2.5 12h19M12 2.5c2.7 2.6 4 5.8 4 9.5s-1.3 6.9-4 9.5M12 2.5C9.3 5.1 8 8.3 8 12s1.3 6.9 4 9.5" fill="none" stroke="#fff" stroke-width="1.1" opacity=".85"/>';
   const TB = {
     sun: tg('<circle cx="12" cy="12" r="4.6" fill="#ffb900"/><path d="M12 2.8v2.3M12 18.9v2.3M2.8 12h2.3M18.9 12h2.3M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M5.5 18.5l1.6-1.6M16.9 7.1l1.6-1.6" stroke="#ffb900" stroke-width="1.8" stroke-linecap="round"/>', 26),
+    cloud: tg('<path d="M7 18.5h10.2a4.2 4.2 0 0 0 .4-8.4 5.8 5.8 0 0 0-11 1.6A3.4 3.4 0 0 0 7 18.5z" fill="#c9d1dc" stroke="#9aa7b8" stroke-width="1"/>', 26),
     moon: tg('<path d="M14.8 3.6a8.6 8.6 0 1 0 5.6 13.1 7 7 0 0 1-5.6-13.1z" fill="#f4cf5d"/><circle cx="19" cy="5.5" r=".9" fill="#f4cf5d"/><circle cx="21" cy="9.5" r=".6" fill="#f4cf5d"/>', 26),
     start: tg('<rect x="3" y="3" width="8.4" height="8.4" rx="2" fill="#2bb3a3"/><rect x="12.6" y="3" width="8.4" height="8.4" rx="2" fill="#24a596"/><rect x="3" y="12.6" width="8.4" height="8.4" rx="2" fill="#1f978a"/><rect x="12.6" y="12.6" width="8.4" height="8.4" rx="2" fill="#1a897e"/>'),
     search: tg(ln('<circle cx="10.5" cy="10.5" r="5.5"/><path d="M14.6 14.6L19.5 19.5"/>'), 16),
@@ -149,10 +164,10 @@
   function taskbarHTML(vm) {
     const st = vm.state.pc, sc = vm.sc, clock = sc.clock || '9:41';
     const open = !st.closed, active = open && !st.min;
-    const h = parseInt(clock, 10), night = h >= 18 || h < 5;
+    const wx = S.weatherNow(vm);
     const label = open ? (active ? 'ブラウザ（最小化する）' : 'ブラウザ（表示する）') : 'ブラウザ（開く）';
     return `<div class="pc-task" aria-label="タスク バー">
-      <span class="tb-wid">${night ? TB.moon : TB.sun}<span><b>${night ? 9 : 14}°C</b><small>晴れ</small></span></span>
+      <span class="tb-wid">${wx.dec ? TB.cloud : wx.night ? TB.moon : TB.sun}<span><b>${wx.temp}°C</b><small>${wx.sky}</small></span></span>
       <span class="tb-mid"><span class="tb-i" title="スタート">${TB.start}</span><span class="tb-search" title="検索">${TB.search}<span>検索</span></span>
         <span class="tb-i" title="タスク ビュー">${TB.tview}</span><span class="tb-i" title="エクスプローラー">${TB.folder}</span>
         <button type="button" class="tb-i tb-app${open ? ' run' : ''}${active ? ' on' : ''}" data-vm="pc-task" title="ブラウザ" aria-label="${label}">${TB.browser}</button></span>
@@ -174,10 +189,11 @@
     if (scr.dev === 'phone') {
       const bar = scr.bar || 'light';
       return `<div class="mini" data-w="${PHONE.w}" data-h="${PHONE.h}" data-max="0.82"><div class="mini-in reveal static" inert>
-        <div class="phone ${barClass(bar)}">${sbarHTML(sc, bar)}<div class="pscreen">${html}</div><div class="home-ind"></div></div></div></div>`;
+        <div class="phone ${barClass(bar)}">${sbarHTML(sc, bar, dummy.flags)}<div class="pscreen">${html}</div><div class="home-ind"></div></div></div></div>`;
     }
     /* staticTabs：解説の静止画で、ほかに開いていたタブも並べて見せる（画面の名前の並び） */
-    const tabs = scr.staticTabs && scr.staticTabs.map((t) => (t === id ? { scr, on: true } : { scr: sc.screens[t], n: (scr.staticTabN || {})[t] }));
+    /* staticTabN：そのタブに付ける印の番号（緑）。{ n, bad: true } は見抜くポイントの印（赤） */
+    const tabs = scr.staticTabs && scr.staticTabs.map((t) => { if (t === id) return { scr, on: true }; const v = (scr.staticTabN || {})[t]; return { scr: sc.screens[t], n: v && v.n ? v.n : v, bad: !!(v && v.bad) }; });
     const body = scr.fullscreen ? `<div class="pc-fs">${html}</div>` : pcChromeHTML(sc, scr, html, false, tabs);
     return `<div class="mini" data-w="${PC.w}" data-h="${WIN_H}" data-max="0.7"><div class="mini-in reveal static" inert><div class="pc-frame">${body}</div></div></div>`;
   };
@@ -294,8 +310,8 @@
       else if (id === 'home') { inner = this.homeHTML(); bar = 'home'; }
       else if (id.startsWith('app:')) { const r = this.appHTML(id.slice(4)); inner = r.html; bar = r.bar || 'light'; }
       else { const scr = this.screen(id, 'phone'); inner = screenHTML(scr, this); bar = scr.bar || 'light'; }
-      el.className = `phone ${barClass(bar)}`;
-      el.innerHTML = `${sbarHTML(this.sc, bar)}<div class="pscreen">${inner}</div>
+      el.className = `phone ${barClass(bar)}${this.flags.on_plane && this.flags.off_wifi ? ' offline' : ''}`;
+      el.innerHTML = `${sbarHTML(this.sc, bar, this.flags)}<div class="pscreen">${inner}</div>
         <div class="home-ind" data-vm="home" role="button" tabindex="0" aria-label="ホーム画面に戻る" ${typeof bar === 'object' ? `style="background:${bar.bg2 || '#fff'}"` : ''}></div>`;
       const scr = this.sc.screens[id];
       if (scr && scr.talk) this.mountTalk(id, el);
@@ -399,14 +415,14 @@
     appOf(id) { return this.sc.phone.apps.find((x) => x.id === id) || {}; }
     notiHTML(n, i) {
       const a = this.appOf(n.app);
-      return `<button type="button" class="noti" data-vm="note" data-i="${i}"><span class="ni" style="background:${a.bg || '#8e8e93'}">${a.glyph || ''}</span>
+      return `<button type="button" class="noti" data-vm="note" data-i="${i}"><span class="ni" style="background:${a.bg || '#8e8e93'}">${S.glyphOf(this, a)}</span>
         <span class="nb"><span class="nh"><b>${esc(n.head || n.title || a.name || '')}</b><span class="nt">${esc(n.when || '今')}</span></span><span class="nx">${n.bodyHTML || esc(n.body || '')}</span></span></button>`;
     }
     homeHTML() {
       const apps = this.sc.phone.apps;
-      const unread = (id) => this.state.phone.notes.filter((n) => n.app === id && !n.read).length;
+      const unread = (id) => this.state.phone.notes.filter((n) => n.app === id && !n.read).length + (id === 'tomo' && S.tomoUnread ? S.tomoUnread(this) : 0);
       const icon = (a) => { const u = unread(a.id);
-        return `<button type="button" class="hicon" data-vm="app" data-app="${a.id}"><i style="background:${a.bg}">${a.glyph}</i><span>${esc(a.name)}</span>${u ? `<b class="badge-n">${u}</b>` : ''}</button>`; };
+        return `<button type="button" class="hicon" data-vm="app" data-app="${a.id}"><i style="background:${a.bg}">${S.glyphOf(this, a)}</i><span>${esc(a.name)}</span>${u ? `<b class="badge-n">${u}</b>` : ''}</button>`; };
       /* when：入れたあとだけホーム画面に出るアプリ */
       return `<div class="home-grid">${apps.filter((a) => !a.dock && (!a.when || a.when(this))).map(icon).join('')}</div>
         <button type="button" class="home-search" data-go="phone:app:spotlight">${I.search}<span>検索</span></button>
@@ -477,6 +493,7 @@
     enter(dev) {
       const id = this.top(dev); const scr = this.sc.screens[id];
       if (scr && scr.onEnter) scr.onEnter(this);
+      if (id.startsWith('web/') && this.sc.onWeb) this.sc.onWeb(this, id, dev);  /* 仮想Webのページを開いたとき（シナリオが「調べた」を数える） */
       /* アプリの中のページで、確かめたことになるもの（シナリオの appChecks に書いたものだけ） */
       if (!id.startsWith('app:')) return;
       const chk = this.sc.appChecks && this.sc.appChecks[id.slice(4)];
@@ -579,7 +596,7 @@
       const after = [...box.querySelectorAll('.after-seq')];
       after.forEach((a) => a.classList.add('wait'));
       /* チャットは、いちばん新しい文が見えるように下まで送る */
-      const toEnd = () => box.querySelectorAll('.chat, [data-talk-log]').forEach((c) => { c.scrollTop = c.scrollHeight; });
+      const toEnd = () => box.querySelectorAll('.chat, [data-talk-log], .call-log').forEach((c) => { c.scrollTop = c.scrollHeight; });
       toEnd();
       let t = first;
       items.forEach((it) => { this.later(t, () => { it.classList.add('show'); toEnd(); }); t += gap; });

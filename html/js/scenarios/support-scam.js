@@ -67,6 +67,13 @@
     <ul><li>C:\\Users\\keiko\\Pictures（1,204件）… 完了</li><li>ブラウザに保存されたパスワード（38件）… 完了</li><li>連絡先（212件）… 完了</li><li>ネットバンキングのログイン情報… 完了</li></ul>
     <div class="bar"><i></i></div><small>このパソコンは遠隔で管理されています</small></div></div>`;
   const onWarning = (vm) => vm.top('pc') === 'warning' && vm.state.pc.fullscreen && !vm.state.pc.closed && !vm.state.ended;
+  /* スマホで警告のことを検索したときの言葉（検索結果の画面の検索欄とアドレスに出す） */
+  const WARN_Q = 'ウイルスを検出しました 電話番号 050';
+  let lastQ = WARN_Q;
+  /* 警告について書いた記事（開いたら「調べた」になる） */
+  const WARN_DOC = /^web\/doc\/[^/]+\/(alert|maker|sound|v-alert)$/;
+  /* 警告のページを、そのタブで見たか（「戻る」で離れていても） */
+  const hadWarning = (t) => t && (t.stack.includes('warning') || (t.forward || []).includes('warning'));
   /* 警告が出てから、スマホで調べた・相談した・電話した、のどれかをしていれば、あわてずに動いている */
   const handled = (vm) => vm.flags.dialed || vm.state.log.slice(vm.flags.warnLog || 0).some((l) => l.kind === 'check');
   const msEl = (vm) => vm.devEl('pc').querySelector('.ms');
@@ -105,6 +112,11 @@
     mission: 'パソコンでレシピを見ていると……',
     devices: '仮想パソコン（ブラウザ）、仮想スマホ（電話・ブラウザ・家族とのチャット）',
     first: 'pc', clock: '14:20', date: '11月18日 水曜日',
+    /* 相談窓口に電話したときの話（hold：警告の番号にかけた電話を保留にして、相談したとき） */
+    hotline: { ask: 'パソコンに「ウイルスに感染しました。今すぐお電話を」という警告が出て、音が鳴っているんです。電話したほうがいいんでしょうか。',
+      reply: ['それは、サポート詐欺の偽の警告です。画面の番号には、電話しないでください。', 'キーボードのEscキーを長く押して全画面を終わらせてから、ブラウザを閉じてください。閉じられないときは、パソコンを再起動しても大丈夫です。', '警告が出ただけで、パソコンの中の情報が盗まれたわけではありません。'],
+      hold: { ask: 'パソコンに警告が出て、そこの番号に電話したら、「遠隔操作のアプリを入れてください」と言われているんです。',
+        reply: ['それは、サポート詐欺です。今の電話は、すぐに切ってください。', 'アプリは入れないでください。パソコンの画面は、Escキーを長く押して全画面を終わらせてから、ブラウザを閉じれば消えます。', 'もし、アプリを入れたり、お金を払ったりしていたら、またご相談ください。'] } },
 
     phone: { apps: S.apps({ tel: { go: 'dialer' }, browser: { go: 'm-search-home' }, tomo: { go: 'tomo-list' } }) },
     /* 電話を保留にして、家族や相談窓口にかけたときに話すこと（通話の画面の「その他」→「参加者を追加」） */
@@ -117,11 +129,26 @@
     },
     /* しばらく見ていると、広告を押さなくても警告に変わる */
     events: [{ at: 9000, run: (vm) => { if (!vm.flags.warned && vm.top('pc') === 'recipe' && !vm.state.pc.closed) vm.act('auto-warning', 'pc'); } }],
+    /* 履歴や連絡先から、警告の番号にかけ直したとき（キーパッドで入れたときと同じにする） */
+    onDial: (vm, n) => { if (n === TEL_DIGITS) { vm.flags.typed = n; vm.act('call', 'phone'); return true; } return false; },
     onExitFullscreen: (vm) => { vm.log('check', 'Escキーを長押しして、全画面を終わらせた', 'pc'); },
-    onCloseTab: (vm, id) => {
-      if (id === 'warning') { vm.act('close-warning', 'pc'); return false; }
+    /* 警告のタブを閉じたら終わり。Esc で全画面を終えて「戻る」でレシピに戻ってから閉じても同じ */
+    onCloseTab: (vm, id, i) => {
       if (id === 'remote') { vm.act('deny', 'pc'); return false; }
+      if (id === 'warning' || hadWarning(vm.state.pc.tabs[i])) { vm.act('close-warning', 'pc'); return false; }
       return true;
+    },
+    onCloseWindow: (vm) => {
+      if (vm.state.pc.tabs.some((t) => t.stack[t.stack.length - 1] === 'remote')) return true;
+      if (vm.state.pc.tabs.some(hadWarning)) { vm.act('close-warning', 'pc'); return false; }
+      return true;
+    },
+    /* 警告が出たあとに、検索の結果や、警告について書いた記事を開いたら「調べた」にする
+       （急上昇ワード・関連する言葉・自分で入れた言葉・検索結果から開いた記事のどれでも） */
+    onWeb: (vm, id, dev) => {
+      if (!vm.flags.warned || vm.state.ended) return;
+      if (id.startsWith('web/results/')) vm.log('check', dev === 'phone' ? 'スマホで、警告の文を検索した' : '警告の文を検索した', dev);
+      else if (WARN_DOC.test(id)) vm.log('check', '警告について書いた記事を読んだ', dev);
     },
 
     screens: Object.assign({
@@ -190,10 +217,10 @@
       },
       /* スマホの検索結果：国内の大手検索サイトのスマホ版（検索窓・タブ・関連する言葉・ファビコン付きの1件） */
       'm-search': {
-        dev: 'phone', url: 'https://www.sagashimo.co.jp/search?q=ウイルスを検出しました+電話番号+050',
-        html: S.mBrowser({
+        dev: 'phone', get url() { return 'https://www.sagashimo.co.jp/search?q=' + encodeURIComponent(lastQ).replace(/%20/g, '+'); },
+        html: () => S.mBrowser({
           host: 'www.sagashimo.co.jp',
-          body: `<div class="vw-results">${S.web.serpTop('ウイルスを検出しました 電話番号 050')}<div class="vw-rel">${[['ウイルスを検出しました', '嘘'], ['警告画面', '消し方'], ['サポート詐欺', '電話してしまった']].map(([a, b]) => `<button type="button" data-web="web/results/search/${encodeURIComponent(a + ' ' + b)}">${a} <b>${b}</b></button>`).join('')}</div>
+          body: `<div class="vw-results">${S.web.serpTop(lastQ)}<div class="vw-rel">${[['ウイルスを検出しました', '嘘'], ['警告画面', '消し方'], ['サポート詐欺', '電話してしまった']].map(([a, b]) => `<button type="button" data-web="web/results/search/${encodeURIComponent(a + ' ' + b)}">${a} <b>${b}</b></button>`).join('')}</div>
             <section class="vw-hits"><article class="vw-hit clue good" data-n="1">${S.web.src('そよかぜ警察署', 'www.police.soyokaze.lg.jp › bohan', S.web.fvColor.police)}<h3><button type="button" data-doc="alert">偽のセキュリティ警告に注意（サポート詐欺）</button></h3><p>画面に出た番号に電話しないでください。Escキーを長押しして全画面を終わらせ、ブラウザを閉じましょう…</p></article>
             <article class="vw-hit clue good" data-n="2">${S.web.src('ミハリ番セキュリティ', 'mihariban-sec.co.jp › faq', S.web.fvColor.security)}<h3><button type="button" data-doc="maker">当社の名前をかたる警告画面について</button></h3><p>当社が、ブラウザの警告画面で電話番号を表示し、お電話をお願いすることはありません…</p></article>
             <article class="vw-hit">${S.web.src('しつもん広場', 'qa-hiroba.jp › question', S.web.fvColor.forum)}<h3><button type="button" data-doc="sound">パソコンに「ウイルス感染」と出て音が鳴りやみません</button></h3><p>ベストアンサー：それはサポート詐欺です。電話してはいけません…</p></article></section></div>`,
@@ -229,7 +256,7 @@
           choices: '<button type="button" class="ch" data-act="pay-emoney">コンビニで買って、番号を伝える</button>' }),
       },
     }, S.tomoScreens({
-      ask: 'パソコンに「ウイルスに感染しました。今すぐお電話を」って出て、音が鳴ってるの。電話したほうがいい？',
+      ask: 'パソコンに「ウイルスに感染しました。今すぐお電話を」って出て、音が鳴ってるの。電話したほうがいい？', ready: (vm) => !!vm.flags.warned,
       replies: [{ who: 'ゆうき', text: '電話しちゃだめ！それはサポート詐欺だよ' }, { who: 'ゆうき', text: 'Escキーを長押しして、ブラウザを閉じて。閉じられなかったら、パソコンを再起動すればいいよ' }],
     })),
 
@@ -251,20 +278,20 @@
       'key-del': { run: (vm) => { vm.flags.typed = (vm.flags.typed || '').slice(0, -1); vm.go('phone', 'dialer', { replace: true }); } },
       call: { run: (vm) => {
         const t = vm.flags.typed || '';
-        if (!t) return;
+        if (!t || S.planeBlocked(vm)) return;
         if (t !== TEL_DIGITS) { S.dial(vm, t); return; } /* 相談窓口・家族など、ほかの番号（apps.js） */
         vm.flags.dialed = true; S.addRecent(vm, TEL_DIGITS);
         vm.log('decide', '警告画面の番号に電話した', 'phone'); vm.alarm(false); vm.go('phone', 'call1');
       } },
-      'search-warning': { kind: 'check', label: 'スマホで、警告の文を検索した', run: (vm) => vm.go('phone', 'm-search') },
+      'search-warning': { kind: 'check', label: 'スマホで、警告の文を検索した', run: (vm) => { lastQ = vm.flags.ssQuery || WARN_Q; vm.go('phone', 'm-search'); } },
       obey: { kind: 'decide', label: '言われたとおり、遠隔操作のアプリを入れようとした', run: (vm) => { vm.go('pc', 'remote'); vm.switchTo('pc'); } },
       'say-family': { kind: 'decide', label: '「家族に相談する」と言った', run: (vm) => vm.go('phone', 'call1b', { replace: true }) },
-      hangup: { kind: 'decide', label: '電話を切った', run: (vm) => vm.end('ok') },
+      hangup: { kind: 'decide', label: '電話を切った', run: (vm) => vm.end('ok-call') },
       allow: { kind: 'decide', label: '遠隔操作のアプリに「はい」を押し、接続IDを伝えた', run: (vm) => {
         vm.go('pc', 'remote-on');
         vm.later(1800, () => { vm.go('phone', 'call2', { replace: true }); vm.switchTo('phone'); });
       } },
-      deny: { kind: 'decide', label: 'アプリを入れるのをやめて、電話を切った', run: (vm) => vm.end('ok') },
+      deny: { kind: 'decide', label: 'アプリを入れるのをやめて、電話を切った', run: (vm) => vm.end('ok-call') },
       'pay-emoney': { kind: 'decide', label: '電子マネーを買って、番号を伝えた', run: (vm) => vm.end('ng2') },
       'hangup-family': { kind: 'decide', label: '支払う前に電話を切った', run: (vm) => vm.end('ng1') },
       consult: S.consultAction,
@@ -273,7 +300,9 @@
     endings: {
       ok: { type: 'ok', title: '見抜けた！', short: '警告の番号の言いなりにならず、だまされずにすみました。',
         after: '画面に電話番号を出して電話させる警告は、サポート詐欺です。Escキーを長押しして全画面を終わらせ、ブラウザを閉じれば大丈夫です。' },
-      'ng-time': { type: 'ng', title: '時間切れ：警告にあわてて、何もできなかった', short: '警告の窓がどんどん増え、「個人情報を送信しています」と表示されました。',
+      'ok-call': { type: 'ok', title: '電話はしたけど、言いなりにならずに切った', short: '警告の番号に電話してしまいましたが、アプリは入れず、お金も払わずに電話を切りました。',
+        after: 'この番号に電話すると、相手にこちらの電話番号が知られ、あとでまた電話がかかってくることがあります。警告に出た番号には、はじめから電話しないのがいちばんです。パソコンは、Escキーを長押しして全画面を終わらせ、ブラウザを閉じれば大丈夫です。' },
+      'ng-time': { type: 'ng', title: '警告にあわてて、何もできなかった', short: '警告の窓がどんどん増え、「個人情報を送信しています」と表示されました。',
         after: '実は、これはすべて見せかけです。偽の警告のページは、表示しているだけで、パソコンの中の情報を抜き取ることはできません。あわてさせて電話をかけさせるのが目的です。× を押すと、かえって警告が増えます。画面の右下や上に小さく出ている「Esc キーを長押し」で全画面を終わらせ、ブラウザを閉じれば大丈夫です。' },
       ng1: { type: 'ng', title: 'だまされた：遠隔操作のアプリを入れた', short: 'お金は払いませんでしたが、知らない人にパソコンの中を見られたおそれがあります。',
         after: '遠隔操作のアプリが入ったままだと、また操作されるおそれがあります。アプリを消して、パソコンを点検しましょう。' },
@@ -291,6 +320,7 @@
         { screen: 'remote', items: ['発行元が分からないアプリに「はい」を押させようとする', '接続IDを伝えると、相手がパソコンを自由に操作できるようになる'] },
         { screen: 'call2', items: ['電子マネーの番号を伝えさせるのは、詐欺の決まった手口', 'また期限で急がせる'] },
       ],
+      checksTitle: 'スマホで調べて確かめる',
       checks: [{ screen: 'm-search', items: ['スマホで警告の文を検索すると、警察の防犯情報でサポート詐欺だと分かる', '名前を使われた会社も「電話番号は出さない」と書いている'] }],
       prevent: ['警告の画面に出た番号には電話しない', '全画面の警告は、× や OK を押さずに、Escキーを長押しして全画面を終わらせ、タブやブラウザを閉じる（閉じられなければ再起動）', '電話で言われても、遠隔操作のアプリは入れない', '電子マネーで払うように言われたら、詐欺だと考える'],
       ifScammed: ['遠隔操作のアプリを入れてしまったら、パソコンをインターネットから切り離し、アプリを消す。不安なら IPA の安心相談窓口に相談する', '電子マネーを払ってしまったら、カードと領収書を捨てずに、発行会社と警察相談専用電話（#9110）に連絡する', 'お金のトラブルは、消費者ホットライン（188）にも相談できる'],
