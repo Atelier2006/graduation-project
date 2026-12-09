@@ -77,8 +77,11 @@
     p2: ['5521-0087-3346', 'ふるさとカゴさまより', [['10月26日 15:05', '荷物を受け付けました', 'ふるさとカゴ 出荷場'], ['10月28日 7:10', '配達店に着きました', 'そよかぜ営業所'], ['10月28日 13:48', '配達が完了しました', '宅配ボックス']]],
   };
 
-  /* 公式アプリ・公式サイト・家族などで確かめたか（確かめてから片づけると、いちばんよい結末になる） */
-  const checked = (vm) => vm.state.log.some((l) => l.kind === 'check');
+  /* 公式アプリ・公式サイト・家族などで確かめたか（確かめてから片づけると、いちばんよい結末になる）。
+     偽のページを開いたあとにアドレスバーを見ただけのものは入れない */
+  const checked = (vm) => vm.state.log.some((l) => l.kind === 'check' && !/アドレスバー/.test(l.label));
+  /* SMSやページを片づけたときの結末：それまでにしたことを見る（IDを入れた → リンクを押した → 確かめた の順） */
+  const tidy = (vm) => (vm.flags.gaveId ? 'ng1' : vm.flags.tapped ? 'ok-close' : checked(vm) ? 'ok-check' : 'ok');
 
   S.register({
     id: 'phishing', no: '①', title: 'フィッシング', color: '#0a7d4f',
@@ -210,11 +213,11 @@
     actions: {
       'training-menu': { run: vm => vm.info('phone','メニュー','ご利用ガイド<br>よくあるご質問<br>お問い合わせ<br>ログイン') },
       'account-help': { run: vm => vm.info('phone','パスワードの再設定','ただいまアクセスが集中しています。しばらくたってから、もう一度お試しください。') },
-      'tap-link': { kind: 'decide', label: 'SMSのリンクを押した', run: (vm) => vm.go('phone', 'fake-login') },
-      report: { kind: 'decide', label: '迷惑メッセージとして報告した', run: (vm) => vm.end(checked(vm) ? 'ok-check' : 'ok') },
-      delete: { kind: 'decide', label: 'SMSを削除した', run: (vm) => vm.end(checked(vm) ? 'ok-check' : 'ok') },
-      'close-fake': { kind: 'decide', label: 'おかしいと気づいて、ページを閉じた', run: (vm) => vm.end('ok-close') },
-      login: { kind: 'decide', label: 'IDとパスワードを入力した', run: (vm) => vm.go('phone', 'fake-pay') },
+      'tap-link': { kind: 'decide', label: 'SMSのリンクを押した', run: (vm) => { vm.flags.tapped = true; vm.go('phone', 'fake-login'); } },
+      report: { kind: 'decide', label: '迷惑メッセージとして報告した', run: (vm) => vm.end(tidy(vm)) },
+      delete: { kind: 'decide', label: 'SMSを削除した', run: (vm) => vm.end(tidy(vm)) },
+      'close-fake': { kind: 'decide', label: 'おかしいと気づいて、ページを閉じた', run: (vm) => vm.end(tidy(vm)) },
+      login: { kind: 'decide', label: 'IDとパスワードを入力した', run: (vm) => { vm.flags.gaveId = true; vm.go('phone', 'fake-pay'); } },
       pay: { kind: 'decide', label: 'カード番号を入力して支払った', run: (vm) => vm.end('ng2') },
       'quit-pay': { kind: 'decide', label: '手数料の支払いはやめた', run: (vm) => vm.end('ng1') },
       'open-hs-app': { kind: 'check', label: 'ハシレ運輸の公式アプリで、荷物を確かめた', run: (vm) => vm.go('phone', 'hs-app') },
@@ -227,7 +230,7 @@
         after: '本物のハシレ運輸は、SMSで不在のお知らせを送りません。SMSの番号を公式で調べても、荷物は見つかりません。迷ったら、SMSのリンクではなく、公式アプリやブックマークから確かめましょう。' },
       ok: { type: 'ok', title: '見抜けた！', short: 'SMSのリンクを押さず、だまされずにすみました。',
         after: '本物のハシレ運輸は、SMSで不在のお知らせを送りません。迷ったときは、公式アプリや前に登録したブックマークから確かめるのが安全です。' },
-      'ok-close': { type: 'ok', title: '気づいて引き返せた', short: 'リンクは押しましたが、IDやパスワードを入れる前にページを閉じました。',
+      'ok-close': { type: 'ok', title: '気づいて引き返せた', short: 'リンクは押しましたが、IDやパスワードを入れずに引き返しました。',
         after: 'リンクを押しただけなら、多くの場合は被害はありません。でも、偽のサイトはそっくりに作られています。次からは、SMSのリンクを押す前に、公式アプリで確かめましょう。' },
       ng1: { type: 'ng', title: 'だまされた：IDとパスワードを盗まれた', short: '支払いはやめましたが、入力したIDとパスワードは、もう相手に届いています。',
         after: 'しばらくすると、知らない端末からあなたのアカウントにログインがありました。同じパスワードを使っているほかのサービスも、乗っ取られるおそれがあります。',

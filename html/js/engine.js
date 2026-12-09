@@ -522,6 +522,8 @@
     }
     log(kind, label, dev) {
       if (kind === 'check' && this.state.log.some((l) => l.kind === 'check' && l.label === label)) return;
+      const last = this.state.log[this.state.log.length - 1];
+      if (last && last.kind === kind && last.label === label) return;  // 戻ってもう一度押したときに、同じ行が続けて並ばないように
       this.state.log.push({ kind, label, dev });
     }
 

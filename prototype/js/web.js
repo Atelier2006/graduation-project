@@ -219,7 +219,7 @@
     const items = PRODUCTS.filter((x) => loose.length && loose.some((w) => norm(x[1]+' '+x[5]).split(/\s+/).some((t) => t.includes(w) || w.includes(t))));
     if (!items.length) return shell(`<p>「${esc(q)}」に一致する商品は見つかりませんでした。</p>`, 0);
     const pr = items.map((x) => x[2]);
-    return shell(`<div class="vw-price">価格の目安：<b>${Math.min(...pr).toLocaleString()}円〜${Math.max(...pr).toLocaleString()}円</b>（${items.length}件・送料込み）</div><div class="vw-shop">${items.map(([id,name,price,store,rate,,img]) => `<article><button type="button" data-doc="${id}" class="im"><img src="${S.IMG}${img}" alt=""></button><h3>${docBtn(id,name)}</h3><b>${price.toLocaleString()}円</b><small>${esc(store)}</small><small class="vw-stars">★ ${rate}</small></article>`).join('')}</div><p class="vw-note">掲載しているのは、提携しているショッピングモールの商品です。</p>`, items.length);
+    return shell(`<div class="vw-price">価格の目安：<b>${Math.min(...pr).toLocaleString()}円〜${Math.max(...pr).toLocaleString()}円</b>（${items.length}件・送料込み）</div><div class="vw-shopgrid">${items.map(([id,name,price,store,rate,,img]) => `<article><button type="button" data-doc="${id}" class="im"><img src="${S.IMG}${img}" alt=""></button><h3>${docBtn(id,name)}</h3><b>${price.toLocaleString()}円</b><small>${esc(store)}</small><small class="vw-stars">★ ${rate}</small></article>`).join('')}</div><p class="vw-note">掲載しているのは、提携しているショッピングモールの商品です。</p>`, items.length);
   }
   function searchPage(vm, q, site = 'search', tab = 'all', dev = 'pc') {
     if (site === 'search' && ['videos','news','maps','shopping'].includes(tab) && (q || tab !== 'shopping')) return tabPage(vm, q, tab, dev);
