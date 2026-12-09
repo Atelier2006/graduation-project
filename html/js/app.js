@@ -22,6 +22,7 @@
   const S = window.SagiSim; const esc = S.esc; const D = S.data;
   const page = document.getElementById('page');
   const vmRoot = document.getElementById('vm-root');
+  const container = document.getElementById('container') || document.createElement('div'), skipLink = document.querySelector('.skip') || document.createElement('a');
   let vm = null;
 
   /* ===== 記録（このブラウザの中だけ）。使えないブラウザでは、ページを閉じるまで覚える ===== */
@@ -182,6 +183,7 @@
   function play(sc) {
     document.title = `${sc.no} ${sc.title}｜詐欺シミュ`;
     document.body.classList.add('playing');
+    container.inert = true; skipLink.hidden = true;  // 後ろに隠れたヘッダー・メニュー・フッターに Tab で行かない
     page.innerHTML = '';
     let saved = null;
     vm = new S.VM(vmRoot, sc, {
@@ -469,7 +471,7 @@
 
   /* ===== 画面の切り替え ===== */
   function route() {
-    if (vm) { vm.destroy(); vm = null; vmRoot.innerHTML = ''; document.body.classList.remove('playing'); }
+    if (vm) { vm.destroy(); vm = null; vmRoot.innerHTML = ''; document.body.classList.remove('playing'); container.inert = false; skipLink.hidden = false; }
     const parts = (location.hash || '#/').replace(/^#\/?/, '').split('/');
     const name = parts[0] || ''; const arg = parts[1] || ''; const sc = S.scenarios[arg]; const num = Number(parts[2] || arg);
     setNav(name);

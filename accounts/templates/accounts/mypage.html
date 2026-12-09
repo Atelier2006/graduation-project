@@ -2,7 +2,8 @@
 {% block title %}マイページ｜詐欺シミュ{% endblock %}
 {% block content %}
 <div class="wrap"><h1 class="page-h">{{ profile.nickname }} さんのマイページ</h1>
-  <p class="page-lead">見抜けたシナリオ：<b>{{ ok_count }}</b> / {{ progress|length }}本　<a class="small ms-2" href="{% url 'accounts:profile' %}">会員の情報を変える</a></p>
+  <p class="page-lead">見抜けたシナリオ：<b>{{ ok_count }}</b> / {{ progress|length }}本　<a class="small ms-2" href="{% url 'accounts:profile' %}">会員の情報を変える</a>
+    <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-link small p-0 ms-2 align-baseline">ログアウト</button></form></p>
 
   <h2 class="sec-h">シナリオごとの記録</h2>
   <div class="progress-grid">{% for r in progress %}

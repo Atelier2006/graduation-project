@@ -9,23 +9,24 @@
     <section class="panel stat">
       <h3 class="h5 fw-bold">{{ r.sc.number }} {{ r.sc.title }}<small>{{ r.total }}回</small></h3>
       {% if r.total %}
-      <div class="bar" role="img" aria-label="見抜けた {{ r.ok }}%、だまされた {{ r.ng }}%、途中でやめた {{ r.quit }}%"><i class="ok" style="width:{{ r.ok }}%"></i><i class="ng" style="width:{{ r.ng }}%"></i><i class="quit" style="width:{{ r.quit }}%"></i></div>
+      {% if r.total < 5 %}<p class="few-note">まだ{{ r.total }}回なので、参考の数字です。</p>{% endif %}
+      <div class="bar{% if r.total < 5 %} few{% endif %}" role="img" aria-label="見抜けた {{ r.ok }}%、だまされた {{ r.ng }}%、途中でやめた {{ r.quit }}%"><i class="ok" style="width:{{ r.ok }}%"></i><i class="ng" style="width:{{ r.ng }}%"></i><i class="quit" style="width:{{ r.quit }}%"></i></div>
       <ul class="legend"><li><i class="ok"></i>見抜けた {{ r.ok }}%</li><li><i class="ng"></i>だまされた {{ r.ng }}%</li><li><i class="quit"></i>やめた {{ r.quit }}%</li></ul>
       <h4 class="stat-h">「調べる」操作をした人・しなかった人の、見抜けた割合</h4>
-      <div class="pair"><span>調べた（{{ r.checked_n }}回）</span><div class="bar thin"><i class="ok" style="width:{{ r.checked_ok }}%"></i></div><b>{{ r.checked_ok }}%</b></div>
-      <div class="pair"><span>調べなかった（{{ r.unchecked_n }}回）</span><div class="bar thin"><i class="ok" style="width:{{ r.unchecked_ok }}%"></i></div><b>{{ r.unchecked_ok }}%</b></div>
+      <div class="pair"><span>調べた（{{ r.checked_n }}回）</span>{% if r.checked_n %}<div class="bar thin{% if r.checked_n < 5 %} few{% endif %}"><i class="ok" style="width:{{ r.checked_ok }}%"></i></div><b>{{ r.checked_ok }}%</b>{% else %}<span class="none">まだありません</span>{% endif %}</div>
+      <div class="pair"><span>調べなかった（{{ r.unchecked_n }}回）</span>{% if r.unchecked_n %}<div class="bar thin{% if r.unchecked_n < 5 %} few{% endif %}"><i class="ok" style="width:{{ r.unchecked_ok }}%"></i></div><b>{{ r.unchecked_ok }}%</b>{% else %}<span class="none">まだありません</span>{% endif %}</div>
       {% if r.talk %}<h4 class="stat-h">{% if r.sc.slug == "invest" %}チャットの相手（AI）{% else %}電話の相手（AI）{% endif %}と自由に話した人の、見抜けた割合</h4>
-      <div class="pair"><span>話した（{{ r.talked_n }}回）</span><div class="bar thin"><i class="ok" style="width:{{ r.talked_ok }}%"></i></div><b>{{ r.talked_ok }}%</b></div>{% endif %}
-      {% if r.traps %}<h4 class="stat-h">だまされた人が、最後に選んだこと</h4><ol class="traps">{% for label, n in r.traps %}<li>{{ label }}<small>{{ n }}人</small></li>{% endfor %}</ol>{% endif %}
+      <div class="pair"><span>話した（{{ r.talked_n }}回）</span>{% if r.talked_n %}<div class="bar thin{% if r.talked_n < 5 %} few{% endif %}"><i class="ok" style="width:{{ r.talked_ok }}%"></i></div><b>{{ r.talked_ok }}%</b>{% else %}<span class="none">まだありません</span>{% endif %}</div>{% endif %}
+      {% if r.traps %}<h4 class="stat-h">だまされた人が、最後に選んだこと</h4><ol class="traps">{% for label, n in r.traps %}<li>{{ label }}<small>{{ n }}回</small></li>{% endfor %}</ol>{% endif %}
       {% else %}<p class="text-secondary mb-0">まだ体験した人がいません。</p>{% endif %}
     </section>{% endfor %}
   </div>
 
   <h2 class="sec-h">力だめしテスト（体験の前と後）</h2>
   <div class="panel">
-    <div class="pair"><span>体験の前（{{ tests.pre.n }}回）</span><div class="bar thin"><i class="pre" style="width:{{ tests.pre.rate }}%"></i></div><b>{{ tests.pre.rate }}%</b></div>
-    <div class="pair"><span>体験の後（{{ tests.post.n }}回）</span><div class="bar thin"><i class="ok" style="width:{{ tests.post.rate }}%"></i></div><b>{{ tests.post.rate }}%</b></div>
-    <p class="small text-secondary mt-2 mb-0">平均の正答率です。同じ10問を、体験の前と後に解いてもらっています。</p>
+    <div class="pair"><span>体験の前（{{ tests.pre.n }}回）</span>{% if tests.pre.n %}<div class="bar thin{% if tests.pre.n < 5 %} few{% endif %}"><i class="pre" style="width:{{ tests.pre.rate }}%"></i></div><b>{{ tests.pre.rate }}%</b>{% else %}<span class="none">まだありません</span>{% endif %}</div>
+    <div class="pair"><span>体験の後（{{ tests.post.n }}回）</span>{% if tests.post.n %}<div class="bar thin{% if tests.post.n < 5 %} few{% endif %}"><i class="ok" style="width:{{ tests.post.rate }}%"></i></div><b>{{ tests.post.rate }}%</b>{% else %}<span class="none">まだありません</span>{% endif %}</div>
+    <p class="small text-secondary mt-2 mb-0">平均の正答率です。同じ10問を、体験の前と後に解いてもらっています。{% if tests.pre.n and tests.pre.n < 5 or tests.post.n and tests.post.n < 5 %}5回より少ないものは、参考の数字です。{% endif %}</p>
   </div>
 
   {% if survey_n %}<h2 class="sec-h">アンケート（{{ survey_n }}人・5段階の平均）</h2>

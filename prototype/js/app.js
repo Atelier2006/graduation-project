@@ -18,6 +18,7 @@
     document.getElementById('main').focus();
   });
   const vmRoot = document.getElementById('vm-root');
+  const container = document.getElementById('container') || document.createElement('div'), skipLink = document.querySelector('.skip') || document.createElement('a');
   let vm = null;
 
   /* ブラウザの中だけに置く記録（このブラウザを閉じると消える）。使えないときは記録しない */
@@ -117,6 +118,7 @@
   function play(sc) {
     document.title = `${sc.no} ${sc.title}｜詐欺シミュ`;
     document.body.classList.add('playing');
+    container.inert = true; skipLink.hidden = true;  // 後ろに隠れたヘッダー・メニュー・フッターに Tab で行かない
     page.innerHTML = '';
     vm = new S.VM(vmRoot, sc, {
       sound: pref.get('sound', 'off') === 'on',
@@ -178,7 +180,7 @@
   }
 
   function route() {
-    if (vm) { vm.destroy(); vm = null; vmRoot.innerHTML = ''; document.body.classList.remove('playing'); }
+    if (vm) { vm.destroy(); vm = null; vmRoot.innerHTML = ''; document.body.classList.remove('playing'); container.inert = false; skipLink.hidden = false; }
     const parts = (location.hash || '#/').replace(/^#\/?/, '').split('/');
     const name = parts[0] || ''; const sc = parts[1] && S.scenarios[parts[1]];
     setNav(name);

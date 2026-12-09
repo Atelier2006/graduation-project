@@ -90,6 +90,9 @@ body.playing { overflow: hidden; }
 .vm-sheet-card.ok h3 { color: #137333; }
 .vm-sheet-card.ng h3 { color: #b3261e; }
 .vm-sheet-card p { margin: 0 0 14px; font-size: 15px; line-height: 1.7; }
+.vm-ask-btns { display: flex; gap: 10px; }
+.vm-ask-btns .vm-primary { flex: 1; }
+.vm-plain { flex: none; border: 1px solid #c4ccd4; border-radius: 10px; background: #fff; color: #3c4043; font-size: 16px; font-weight: 700; padding: 12px 24px; }
 .vm-primary { display: block; width: 100%; border: 0; border-radius: 10px; background: #1f3a5f; color: #fff; font-size: 17px; font-weight: 800; padding: 13px; }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 

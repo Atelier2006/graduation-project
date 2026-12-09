@@ -68,6 +68,8 @@
     const sc = S.scenarios[id];
     const root = document.getElementById('vm-root');
     document.body.classList.add('playing');
+    const back = document.getElementById('container'); if (back) back.inert = true;  // 後ろに隠れたヘッダー・メニュー・フッターに Tab で行かない
+    document.querySelector('.skip')?.setAttribute('hidden', '');
     let saved = null, saving = null, wantResult = false;
     const go = () => { location.href = saved ? saved.result_url : fallback; };
     const save = (r) => postJSON(api, {

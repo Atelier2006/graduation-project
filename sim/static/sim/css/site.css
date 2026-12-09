@@ -7,6 +7,7 @@
 .account-box form { margin: 0; }
 .account-box .btn-sub { padding: .35rem .8rem; font-size: .82rem; gap: 0; }
 .account-box .btn-link { color: var(--navy); font-size: .82rem; font-weight: 700; text-underline-offset: 3px; }
+.account-box .btn-sub, .account-box .btn-link { white-space: nowrap; }
 .messages { padding-bottom: 0; }
 .messages .alert { margin: 0; border-radius: 4px; font-size: .92rem; }
 .messages .alert-info { background: var(--light-color); border-color: var(--bg-border-color); color: var(--ink); }
@@ -101,6 +102,9 @@
 .pair { display: flex; align-items: center; gap: .8rem; margin: .45rem 0; font-size: .85rem; }
 .pair > span { flex: none; width: 9.5em; color: var(--sub); }
 .pair > b { flex: none; width: 3.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.pair > .none { color: var(--sub); }
+.bar.few i { opacity: .5; }
+.few-note { margin: .2rem 0 .4rem; font-size: .8rem; color: var(--sub); }
 .traps { margin: 0; padding-left: 1.3rem; font-size: .86rem; line-height: 1.8; }
 .traps small { margin-left: .5rem; color: var(--sub); }
 .survey-avg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; text-align: center; font-size: .85rem; color: var(--sub); }
@@ -109,6 +113,9 @@
 .rank td:first-child { font-weight: 800; color: var(--navy); width: 4em; }
 
 /* ===== スマホ ===== */
+@media (max-width: 900px) {
+  .brand small { display: none; }  /* 「ネット犯罪体験教材」は、文字サイズとボタンが1行に入る幅でだけ出す */
+}
 @media (max-width: 860px) {
   .stat-grid, .home-more, .progress-grid { grid-template-columns: 1fr; }
 }
@@ -124,7 +131,13 @@
   .table { font-size: .85rem; }
 }
 @media (max-width: 420px) {
-  .account-box .btn-link { display: none; }
+  .account-box .btn-link { display: none; }  /* 新規登録はログイン画面から、ログアウトはマイページから */
+}
+@media (max-width: 380px) {
+  .brand { font-size: 1.05rem; }
+  .brand svg { width: 24px; }
+  #f-size button { min-width: 2rem; }
+  #menubar a { white-space: nowrap; padding-inline: .15rem; font-size: .8rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .more-card { transition: none; }

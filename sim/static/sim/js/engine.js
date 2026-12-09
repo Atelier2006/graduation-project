@@ -593,6 +593,7 @@
         }
         return;
       }
+      if (e.key === 'Escape' && e.type === 'keydown' && this.el.querySelector('.vm-sheet .ask')) { this.closeAsk(); return; }
       if (e.key !== 'Escape' || !this.state.pc.fullscreen) return;
       if (e.type === 'keydown' && !e.repeat) this.startHold();
       if (e.type === 'keyup') this.cancelHold();
@@ -728,6 +729,21 @@
       s.hidden = false; s.querySelector('button').focus();
     }
 
+    /* 「やめる」は、押しまちがいで体験が終わらないように、一度だけ確かめる */
+    askQuit() {
+      if (this.state.ended) return;
+      const s = this.el.querySelector('.vm-sheet');
+      s.innerHTML = `<div class="vm-sheet-card ask" role="alertdialog" aria-modal="true" aria-labelledby="vm-ask-h"><h3 id="vm-ask-h">体験をやめますか？</h3>
+        <p>やめると、この体験は最初からになります。</p><div class="vm-ask-btns"><button type="button" class="vm-primary" data-vm="quit-no">続ける</button><button type="button" class="vm-plain" data-vm="quit-yes">やめる</button></div></div>`;
+      s.hidden = false; s.querySelector('[data-vm="quit-no"]').focus();
+    }
+    closeAsk() {
+      const s = this.el.querySelector('.vm-sheet');
+      if (this.state.ended || !s.querySelector('.ask')) return;
+      s.hidden = true; s.innerHTML = '';
+      this.el.querySelector('[data-vm="quit"]')?.focus();
+    }
+
     /* ----- 押されたもの ----- */
     click(e) {
       const t = e.target.closest('[data-vm],[data-act],[data-go],[data-back],[data-shoe],[data-web],[data-doc],[data-web-action]');
@@ -756,7 +772,9 @@
       }
       const v = t.dataset.vm;
       if (v === 'hint') this.hint();
-      else if (v === 'quit') this.end('quit');
+      else if (v === 'quit') this.askQuit();
+      else if (v === 'quit-yes') this.end('quit');
+      else if (v === 'quit-no') this.closeAsk();
       else if (v === 'switch') this.switchTo(t.dataset.to);
       else if (v === 'zoom') { this.state.pcZoom = !this.state.pcZoom; this.fit(); }
       else if (v === 'find') S.web.findInPage(this, dev);
