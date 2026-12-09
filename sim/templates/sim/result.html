@@ -17,7 +17,8 @@
   <div class="quiz-steps">
     {% if next %}<a class="panel qstep" href="{% url 'sim:start' next.slug %}"><span class="qnum">{{ next.number }}</span><div><b>{{ next.title }}を体験する</b><small>{{ next.scene_title }}</small></div><span class="go">はじめる →</span></a>
     {% else %}<a class="panel qstep" href="{% url 'sim:mode' %}"><span class="qnum">✓</span><div><b>ほかのシナリオは、すべて見抜けました</b><small>もう一度体験して、ちがう選び方も試せます</small></div><span class="go">選ぶ →</span></a>{% endif %}
-    <a class="panel qstep" href="{% url 'quiz:take' 'post' %}"><span class="qnum">✎</span><div><b>体験の後のテスト</b><small>{% if post_done %}もう一度受けて、点数を比べられます{% else %}体験の前のテストと、同じ10問で比べる{% endif %}</small></div><span class="go">受ける →</span></a>
+    {% if pre_done %}<a class="panel qstep" href="{% url 'quiz:take' 'post' %}"><span class="qnum">✎</span><div><b>体験の後のテスト</b><small>{% if post_done %}もう一度受けて、点数を比べられます{% else %}体験の前のテストと、同じ10問で比べる{% endif %}</small></div><span class="go">受ける →</span></a>
+    {% else %}<a class="panel qstep" href="{% url 'quiz:take' 'pre' %}"><span class="qnum">✎</span><div><b>体験の前のテスト</b><small>まだなら、ほかの体験の前に10問で今の力を確かめる</small></div><span class="go">受ける →</span></a>{% endif %}
     <a class="panel qstep" href="{% url 'sim:help' %}"><span class="qnum">☎</span><div><b>困ったときの相談先</b><small>#9110・188 など、本物の窓口</small></div><span class="go">見る →</span></a>
   </div>
 </div>

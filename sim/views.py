@@ -2,10 +2,12 @@ import json
 from collections import Counter, defaultdict
 
 from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import logout
 from django.core.cache import cache
 from django.db.models import Count
 from django.http import Http404, JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
@@ -58,14 +60,15 @@ def next_scenario(cards, exclude=None):
 
 def journey(request, cards):
     """はじめての方への手順（テスト → 体験 → 解説 → テスト）と、この人の進み具合。"""
-    tests = set(TestAttempt.objects.filter(owner_filter(request)).values_list("phase", flat=True))
+    tests = TestAttempt.objects.filter(owner_filter(request))
+    pre, post = tests.filter(phase=TestAttempt.PRE).first(), tests.filter(phase=TestAttempt.POST).first()
     played = sum(1 for c in cards if c["last"])
     lasts = [c["last"] for c in cards if c["last"]]
     return {
         "recent": max(lasts, key=lambda p: p.created_at).scenario if lasts else None,
         "total": len(cards), "played": played,
         "ok": sum(1 for c in cards if c["last"] and c["last"].ending.kind == Ending.OK),
-        "pre": TestAttempt.PRE in tests, "post": TestAttempt.POST in tests,
+        "pre": pre, "post": post,  # いちばん新しい結果（受けていなければ None）
         "next": next_scenario(cards),
         "rate": round(played * 100 / len(cards)) if cards else 0,
     }
@@ -207,8 +210,19 @@ def result(request, play_id):
         "play": p, "sc": p.scenario, "steps": p.steps.all(),
         "same": {"n": total, "pct": pct(same, total)},
         "next": next_scenario(cards, exclude=p.scenario_id),
+        "pre_done": TestAttempt.objects.filter(owner_filter(request), phase=TestAttempt.PRE).exists(),
         "post_done": TestAttempt.objects.filter(owner_filter(request), phase=TestAttempt.POST).exists(),
     })
+
+
+def handoff(request):
+    """展示会などで同じブラウザを次の人に渡すとき、このブラウザに残っている進み具合を消す。
+    記録そのものは消さない（みんなの結果の集計には残る）。会員の人はログアウトになる。"""
+    if request.method == "POST":
+        logout(request)  # セッションを作り直すので、会員登録していない人の記録とのつながり（sim_anon）も消える
+        messages.success(request, "前の人の進み具合を消しました。ここから始めてください。")
+        return redirect("sim:home")
+    return render(request, "sim/handoff.html")
 
 
 def explain(request, slug):

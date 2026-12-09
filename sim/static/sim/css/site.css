@@ -9,6 +9,7 @@
 .account-box .btn-link { color: var(--navy); font-size: .82rem; font-weight: 700; text-underline-offset: 3px; }
 .messages { padding-bottom: 0; }
 .messages .alert { margin: 0; border-radius: 4px; font-size: .92rem; }
+.messages .alert-info { background: var(--light-color); border-color: var(--bg-border-color); color: var(--ink); }
 
 .wrap.narrow { max-width: 760px; }
 .mark-red { color: #d93025; font-weight: 700; }
@@ -136,6 +137,7 @@
 .journey-meter { display: flex; gap: 1.2rem; margin: 0; color: var(--sub); font-size: .92rem; }
 .journey-meter b { color: var(--ink); font-size: 1.3rem; }
 .journey .bar { margin: .3rem 0 1rem; }
+.journey-foot { margin: .8rem 0 0; text-align: right; font-size: .9rem; color: var(--sub); }
 .journey-steps { list-style: none; padding: 0; margin: 0; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .8rem; }
 .journey-steps .qstep { height: 100%; margin: 0; padding: .9rem 1rem; gap: .8rem; }
 .journey-steps .go { display: none; }

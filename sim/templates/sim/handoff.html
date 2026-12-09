@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}次の人に交代する｜詐欺シミュ{% endblock %}
+{% block content %}
+<div class="wrap narrow"><h1 class="page-h">次の人に交代する</h1>
+  <p class="page-lead">このブラウザに残っている、体験とテストの進み具合を消して、はじめの状態に戻します。</p>
+  <div class="panel">
+    <ul class="mb-0">
+      <li>消したあとは、このブラウザでは前の結果を見られなくなります。</li>
+      <li>みんなの結果の集計には、そのまま残ります。</li>
+      {% if user.is_authenticated %}<li>ログアウトします。記録はマイページに残っていて、ログインすれば見られます。</li>{% else %}<li>結果を残しておきたいときは、先に<a href="{% url 'accounts:signup' %}">会員登録</a>をしてください（今までの記録を引き継ぎます）。</li>{% endif %}
+    </ul>
+  </div>
+  <form method="post" class="btn-row">{% csrf_token %}<button type="submit" class="btn btn-main btn-lg">消して交代する</button><a class="btn btn-sub" href="{% url 'sim:home' %}">やめる</a></form>
+</div>
+{% endblock %}

@@ -87,6 +87,9 @@ def attempt(request, pk):
 
 
 def survey(request):
+    if SurveyResponse.objects.filter(owner_filter(request)).exists():
+        messages.info(request, "アンケートには、もう答えていただいています。")
+        return redirect("quiz:survey_thanks")
     form = SurveyForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         s = form.save(commit=False)

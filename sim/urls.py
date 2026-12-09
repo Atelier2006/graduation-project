@@ -12,6 +12,7 @@ urlpatterns = [
     path("results/<int:play_id>/", views.result, name="result"),
     path("stats/", views.stats, name="stats"),
     path("help/", views.help_page, name="help"),
+    path("handoff/", views.handoff, name="handoff"),
     path("about/", views.about, name="about"),
     path("terms/", views.terms, name="terms"),
     path("privacy/", views.privacy, name="privacy"),

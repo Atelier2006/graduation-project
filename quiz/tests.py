@@ -68,6 +68,16 @@ class QuizTests(TestCase):
         self.assertRedirects(res, reverse("quiz:survey_thanks"))
         s = SurveyResponse.objects.get()
         self.assertEqual((s.clarity, s.again, s.user), (5, 3, None))
+        # 2回目は送れず、お礼の画面に戻る（みんなの結果の人数が重ならない）
+        again = self.client.post(reverse("quiz:survey"), {"clarity": 1, "tension": 1, "usefulness": 1, "again": 1})
+        self.assertRedirects(again, reverse("quiz:survey_thanks"))
+        self.assertEqual(SurveyResponse.objects.count(), 1)
+        self.assertContains(self.client.get(reverse("quiz:index")), "答えていただきました")
+
+    def test_survey_has_only_five_choices(self):
+        page = self.client.get(reverse("quiz:survey"))
+        self.assertNotContains(page, "---------")
+        self.assertEqual([v for v, _ in page.context["form"].fields["clarity"].choices], [1, 2, 3, 4, 5])
 
     def test_member_attempt_belongs_to_user(self):
         u = User.objects.create_user("m", password="Sagisim-2026-x")

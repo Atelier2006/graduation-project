@@ -138,6 +138,12 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = env_bool("SECURE_COOKIES", True)
     CSRF_COOKIE_SECURE = env_bool("SECURE_COOKIES", True)
 
+# 会員登録をしていない人の進み具合を、このブラウザで見られる時間。書かなければ Django の決まり（2週間）。
+# 展示会の体験用PCでは SESSION_HOURS=3 などにすると、最後の操作からその時間がたったとき、前の人の進み具合が消える
+if env("SESSION_HOURS"):
+    SESSION_COOKIE_AGE = int(float(env("SESSION_HOURS")) * 3600)
+    SESSION_SAVE_EVERY_REQUEST = True  # 最後に操作してからの時間で数える
+
 # 体験の記録として受け付ける行動の数の上限（送られてくる記録が大きすぎないようにする）
 SIM_MAX_STEPS = 200
 

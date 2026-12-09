@@ -96,6 +96,33 @@ class JourneyTests(TestCase):
         self.assertEqual(page.context["next"].slug, "fake-shop")  # 今のシナリオ以外で、まだ体験していないもの
         self.assertContains(page, "この結末になった人")
 
+    def test_done_tests_link_to_their_results(self):
+        from quiz.models import TestAttempt
+        from quiz.tests import answers
+        self.client.post(reverse("quiz:take", args=["pre"]), {"seed": "1"} | answers(correct=False))
+        self.client.post(reverse("quiz:take", args=["post"]), {"seed": "2"} | answers())
+        pre, post = TestAttempt.objects.get(phase="pre"), TestAttempt.objects.get(phase="post")
+        res = self.client.get(reverse("sim:home"))
+        self.assertContains(res, reverse("quiz:attempt", args=[pre.id]))
+        self.assertContains(res, reverse("quiz:attempt", args=[post.id]))
+        self.assertContains(res, "体験の前 0点 → 体験の後 10点")
+
+    def test_result_suggests_pre_test_first(self):
+        page = self.client.get(post_play(self.client, ending="ok").json()["result_url"])
+        self.assertContains(page, reverse("quiz:take", args=["pre"]))
+        self.assertNotContains(page, reverse("quiz:take", args=["post"]))
+
+    def test_handoff_clears_progress_on_this_browser(self):
+        post_play(self.client, ending="ok")
+        self.assertContains(self.client.get(reverse("sim:home")), reverse("sim:handoff"))
+        self.assertEqual(self.client.get(reverse("sim:handoff")).status_code, 200)
+        res = self.client.post(reverse("sim:handoff"))
+        self.assertRedirects(res, reverse("sim:home"), fetch_redirect_response=False)
+        home = self.client.get(reverse("sim:home"))
+        self.assertEqual(home.context["journey"]["played"], 0)
+        self.assertContains(home, "前の人の進み具合を消しました")
+        self.assertEqual(Play.objects.count(), 1)  # 集計のための記録は残る
+
     def test_next_is_unsolved_when_all_played(self):
         for slug in ("phishing", "fake-shop", "support-scam", "one-click", "zero-click", "invest"):
             post_play(self.client, scenario=slug, ending="quit" if slug == "zero-click" else "ok-block" if slug == "invest" else "ok")

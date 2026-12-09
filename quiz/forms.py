@@ -13,3 +13,9 @@ class SurveyForm(forms.ModelForm):
         }
         labels = {"clarity": "体験は分かりやすかったですか", "tension": "本物のような緊張感がありましたか",
                   "usefulness": "実際の生活で役に立ちそうですか", "again": "また使いたい・人にすすめたいですか", "comment": "感想（自由に）"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # 1〜5だけを出す（ModelForm は、選択肢の前に空の「---------」を足し、何も選んでいないときにそれを選んだ状態にする）
+        for f in ("clarity", "tension", "usefulness", "again"):
+            self.fields[f].choices = SurveyResponse.SCALE
