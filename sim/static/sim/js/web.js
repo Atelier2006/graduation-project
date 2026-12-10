@@ -98,7 +98,7 @@
       html:'<p>「口座が凍結されました」「お取引を一時的に制限しています」などと書いて、偽のサイトに案内するメール・SMSが届いています。</p>'+li(['当行が、メールやSMSのリンクから、ログインをお願いすることはありません','暗証番号や、ワンタイムパスワードを電話でおたずねすることもありません','入力してしまったら、すぐにアプリの「カード・口座の利用停止」をお使いください'])},
     {id:'bank-invest',site:'bank',title:'SNSで知り合った人からの投資の勧誘にご注意ください',tags:'投資 SNS 勧誘 詐欺 注意 振込',body:'SNSやマッチングアプリで知り合った人から、投資アプリや「先生のグループ」に誘われ、個人名義の口座へ振り込ませる被害が増えています。',
       html:'<p>SNSやマッチングアプリで知り合った人から、投資アプリや「先生のグループ」に誘われ、個人名義の口座へ振り込ませる被害が増えています。次のような話は、詐欺のおそれがあります。</p>'+li(['「必ずもうかる」「元本保証」など、もうけを約束する話','振込先が、会社ではなく個人名義の口座になっている','App Store や Google Play にない、専用のアプリを入れるように言われる','「出金するには手数料や税金が先に必要」と言われる'])+'<p>アプリの画面の「残高」は、相手が自由に書きかえられる数字です。振り込む前に、ご家族や、警察相談専用電話（#9110）、消費者ホットライン（188）にご相談ください。当行の窓口でも、振込の前にご相談をうかがっています。</p>'},
-    {id:'bank-atm',site:'bank',title:'年末年始の ATM のご利用について',tags:'ATM 年末年始',body:'12月31日から1月3日まで、一部の提携ATMで、ご利用時間が短くなります。',
+    {id:'bank-atm',site:'bank',title:'年末年始のATMのご利用について',tags:'ATM 年末年始',body:'12月31日から1月3日まで、一部の提携ATMで、ご利用時間が短くなります。',
       html:'<p>12月31日〜1月3日は、一部の提携ATMのご利用時間が 9:00〜18:00 になります。お振込みは、アプリからいつでもできます（他行あての振込は、1月4日のお取り扱いになります）。</p>'},
     /* 警察（ニュース） */
     {id:'police-sms',site:'police',title:'宅配業者をかたるSMSの相談が増えています',tags:'SMS 宅配 不在 フィッシング 相談 ニュース',body:'「お荷物をお届けにあがりましたが不在のため持ち帰りました」というSMSのリンクから、偽のサイトに誘導される被害が続いています。',
@@ -161,6 +161,13 @@
     + (site === 'search' ? `<nav class="vw-tabs" aria-label="検索の種類">${TABS.map(([t,label,kind])=>btn(label,`data-web="${esc(route(kind,site,q))}" aria-pressed="${t===tab}"`)).join('')}</nav>` : '');
   const serpFoot = '<footer class="vw-foot"><nav>'+[['sg-privacy','プライバシーポリシー'],['sg-terms','利用規約'],['sg-help','ヘルプ・お問い合わせ'],['sg-ads','検索結果への広告掲載'],['sg-disclaimer','免責事項']].map(([id,t])=>`<button type="button" data-doc="${id}">${t}</button>`).join('')+'</nav><small>© SAGASHIMO</small></footer>';
   const norm = text => text.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c => String.fromCharCode(c.charCodeAt(0)-96));
+  /* 検索サイトの件数：画面に出す結果の数ではなく、言葉ごとに決まった、もっともらしい数（言葉が多いほど少ない） */
+  const hitCount = q => {
+    const t = norm(q).trim().split(/\s+/).filter(Boolean);
+    let h = 7; for (const c of t.join(' ')) h = (h * 33 + c.codePointAt(0)) >>> 0;
+    const base = t.length <= 1 ? 120000 : t.length === 2 ? 18000 : 2400;
+    return `約${(Math.round(base * (1 + (h % 400) / 100) / 100) * 100).toLocaleString('ja-JP')}件`;
+  };
   function find(q, site) {
     const words = norm(q).trim().split(/\s+/).filter(Boolean);
     return docs.filter(d => site === 'search' || d.site === site).map(d => {
@@ -177,7 +184,7 @@
   /* 動画・ニュース・地図・ショッピングのタブ */
   function tabPage(vm, q, tab, dev) {
     const words = norm(q).trim().split(/\s+/).filter(Boolean);
-    const shell = (inner, n) => `<div class="vw-results">${serpTop(q,'search',tab)}<section class="vw-hits vw-${tab}">${n != null ? `<p class="vw-count" role="status">約${n}件</p>` : ''}${inner}</section>${serpFoot}</div>`;
+    const shell = (inner, n) => `<div class="vw-results">${serpTop(q,'search',tab)}<section class="vw-hits vw-${tab}">${n && q.trim() ? `<p class="vw-count" role="status">${hitCount(q+' '+tab)}</p>` : ''}${inner}</section>${serpFoot}</div>`;
     /* 絞り込みのボタン（選んだものは黒）：[フラグ, [値, 文字]...] */
     const chips = (flag, list, cur) => `<div class="vw-chips" role="group">${list.map(([v,l]) => `<button type="button" aria-pressed="${v===cur}" data-vm="set" data-flag="${flag}" data-value="${v}">${l}</button>`).join('')}</div>`;
     if (tab === 'videos') {
@@ -237,7 +244,7 @@
     /* シナリオが足した結果（extra）と同じページ（data-doc）は、二重に出さない */
     const shown = hits.filter(d => !extra.some(h => h.includes(`data-doc="${d.id}"`)));
     const results = exerciseResult + extra.join('') + shown.map(d => `<article class="vw-hit">${tab==='images' ? `<img src="${S.IMG}${d.photo}" alt="">` : ''}${src(sites[d.site][0],'https://'+sites[d.site][1]+' › '+d.id,fvColor[d.site])}<h3>${docBtn(d.id)}</h3><p>${esc(d.body)}</p></article>`).join('');
-    return `<div class="vw-results">${serpTop(q,site,tab)}<section class="vw-hits"><p class="vw-count" role="status">${q ? '' : '掲載ページ　'}約${shown.length + Number(offer) + extra.length}件　1ページ目</p>${results || `<p>「${esc(q)}」に一致する情報は見つかりませんでした。</p>`}</section>${site==='search' ? serpFoot : ''}</div>`;
+    return `<div class="vw-results">${serpTop(q,site,tab)}<section class="vw-hits">${results ? `<p class="vw-count" role="status">${site==='search' ? hitCount(q) : `${q ? '' : '掲載ページ　'}${shown.length + Number(offer) + extra.length}件`}</p>` : ''}${results || `<p>「${esc(q)}」に一致する情報は見つかりませんでした。</p>`}</section>${site==='search' ? serpFoot : ''}</div>`;
   }
   function siteHeader(site) {
     return `<header class="vw-sitehead"><strong>${esc(sites[site][0])}</strong><nav>${goBtn('サイト内検索','results',site,'')}${accounts.has(site)?accountBtn(site):''}</nav></header>`;
@@ -270,8 +277,8 @@
       cook:'<h3>保存したレシピ</h3>'+(vm.savedRecipe?docBtn('teriyaki'):'<p>まだ保存したレシピはありません。</p>')+btn(vm.savedRecipe?'照り焼きの保存を解除':'鶏の照り焼きを保存','data-web-action="save"'),
     };
     return `<section class="vw-site vw-${site}">${siteHeader(site)}<div class="vw-article vw-account"><h2>${logged?'マイページ':'会員ログイン'}</h2>${logged
-      ? '<p>山田 恵子 さま</p>'+panels[site]+btn('ログアウト','data-web-action="logout"','vw-secondary')
-      : '<div class="vw-login"><label>メールアドレス<input readonly class="af" value="k.yamada0815@kumomail.jp"></label><label>パスワード<input readonly class="af" type="password" value="yamada0815"></label></div>'+btn('ログイン','data-web-action="login"','vw-primary')}</div></section>`;
+      ? '<p>北村 恵子 さま</p>'+panels[site]+btn('ログアウト','data-web-action="logout"','vw-secondary')
+      : '<div class="vw-login"><label>メールアドレス<input readonly class="af" value="k.kitamura0815@kumomail.jp"></label><label>パスワード<input readonly class="af" type="password" value="kitamura0815"></label></div>'+btn('ログイン','data-web-action="login"','vw-primary')}</div></section>`;
   }
   function view(vm, id, dev) {
     const [,kind,site,encoded=''] = id.split('/');
@@ -416,5 +423,5 @@
 
   /* ブラウザが覚えている、前に入れた伝票番号（入力欄を押すと候補に出る） */
   const shipHistory='<datalist id="ship-history"><option value="441820937716"><option value="552100873346"></datalist>';
-  S.web={findInPage,view,submit,click,openDoc,form,goBtn,docBtn,accountBtn,searchPage,logo,src,serpTop,serpFoot,fvColor,shipHistory};
+  S.web={hitCount,findInPage,view,submit,click,openDoc,form,goBtn,docBtn,accountBtn,searchPage,logo,src,serpTop,serpFoot,fvColor,shipHistory};
 })();

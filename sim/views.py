@@ -141,7 +141,7 @@ def api_play(request):
 
 @require_GET
 def api_talk_status(request):
-    """電話やチャットの場面で、AI と自由に話せるか（このPCで開いていて、Ollama が動いていて、モデルが入っているか）。"""
+    """電話やチャットの場面で、AI と自由に話せるか（このパソコンで開いていて、Ollama が動いていて、モデルが入っているか）。"""
     if settings.AI_ENABLED and not ai.usable(request):
         return JsonResponse({"enabled": True, "ready": False, "local_only": True})
     return JsonResponse(ai.status())
@@ -166,7 +166,7 @@ def api_talk(request):
     if not settings.AI_ENABLED:
         return JsonResponse({"error": "AI との会話は使えない設定です。"}, status=503)
     if not ai.usable(request):
-        return JsonResponse({"error": "AI と話せるのは、Ollama を入れたPCで開いたときだけです。"}, status=403)
+        return JsonResponse({"error": "AI と話せるのは、Ollama を入れたパソコンで開いたときだけです。"}, status=403)
     try:
         data = json.loads(request.body.decode("utf-8"))
         slug = str(data["scenario"])

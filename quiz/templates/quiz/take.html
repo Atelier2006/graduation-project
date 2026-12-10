@@ -3,7 +3,7 @@
 {% block content %}
 <div class="wrap narrow"><nav class="trail" aria-label="現在地"><a href="{% url 'quiz:index' %}">力だめしテスト</a><span>{{ phase_label }}のテスト</span></nav>
   <h1 class="page-h">{{ phase_label }}のテスト</h1>
-  <p class="page-lead">全{{ questions|length }}問です。いちばん正しいと思うものを1つ選んでください。{% if phase == 'pre' %}分からなくても大丈夫。今の自分の考えで選びましょう。{% endif %}</p>
+  <p class="page-lead">全{{ questions|length }}問です。いちばん正しいと思うものを1つ選んでください。{% if phase == 'pre' %}分からない問題も、今の考えで選んでください。点数は、体験の後と比べるために使います。{% endif %}</p>
   <form method="post" class="quiz" novalidate>{% csrf_token %}<input type="hidden" name="seed" value="{{ seed }}">
     {% for q in questions %}
     <fieldset class="panel qbox{% if q.id in missing %} missing{% endif %}" id="q{{ q.id }}">

@@ -139,7 +139,7 @@ async function finish(p, expect) {
   if (!(await p.isVisible('.vm-phone [data-act="tell-pay"]'))) errors.push('⑤D 電話の最後に、選ぶボタンが出ない');
   await p.click('.vm-phone .call-ctl .end'); console.log('⑤D', await finish(p, '電話番号を知られた'));
 
-  // ⑥ さくら・60歳 → グループ → 専用アプリ → 振込 → 特別枠 → 出金の手数料（時間を5分の1にする）
+  // ⑥ りな・60歳 → グループ → 専用アプリ → 振込 → 特別枠 → 出金の手数料（時間を5分の1にする）
   const tl = (q) => q.$eval('.vm-phone [data-talk-log]', (l) => l.scrollTop + l.clientHeight >= l.scrollHeight - 4);
   const ph = (q, n) => q.locator('.vm-phone .phone').screenshot({ path: `${OUT}/${n}.png` });
   const invest = async (q) => { await start(q, 'invest'); await q.evaluate(() => { window.SagiSim.timeScale = 0.2; }); await wait(q, 2000); await q.click('.vm-phone [data-vm="note"] >> nth=0'); };
@@ -186,7 +186,7 @@ async function finish(p, expect) {
   if ((await p.$$('.vm-phone .tm-row.seq.show')).length !== 2) errors.push('① お母さんからの返事が2つ出ていない');
   await p.click('.vm-phone .tm-head [data-back]'); await p.click('.vm-phone .tt-ph [data-back]'); await p.click('.vm-phone [data-flag="tmView"][data-value="talk"]');
   const momRow = await p.textContent('.vm-phone .tt-row[data-go="tomo-done-mom"]').catch(() => '');
-  if (!momRow.includes('荷物があるか')) errors.push('① トークの一覧に、お母さんの返事が出ていない');
+  if (!momRow.includes('ハシレ運輸のアプリ')) errors.push('① トークの一覧に、お母さんの返事が出ていない');
   await p.click('.vm-phone [data-vm="home"]'); await p.click('.vm-phone [data-app="sms"]'); await p.click('.vm-phone [data-go="phone:sms"]');
   await act(p, 'delete'); console.log('①C', await finish(p, '見抜けた'));
   const log1c = await p.$$eval('.actlog li', (l) => l.map((x) => x.textContent));
@@ -205,7 +205,7 @@ async function finish(p, expect) {
   await p.click('.vm-phone .call-ctl [data-pane="more"]'); await p.click('.vm-phone .call-more [data-pane="add"]');
   await p.click('.vm-phone .call-sheet.add [data-num="08029476630"]'); await wait(p, 9000);
   if (!(await p.isVisible('.vm-phone .call-held'))) errors.push('③D 保留中の電話が出ない');
-  if (!(await p.textContent('.vm-phone .call-log')).includes('サポート詐欺')) errors.push('③D 家族が詐欺だと言わない');
+  if (!(await p.textContent('.vm-phone .call-log')).includes('電話はもう切って')) errors.push('③D 家族が、電話を切るように言わない');
   await p.click('.vm-phone .call-ctl .end'); await wait(p, 300);
   if (!(await p.textContent('.vm-phone .call-log')).includes('録音はご遠慮')) errors.push('③D 保留から戻ったら、録音のあとの文が消えた');
   await act(p, 'hangup'); console.log('③D', await finish(p, '言いなりにならずに切った'));

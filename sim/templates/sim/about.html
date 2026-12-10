@@ -10,12 +10,12 @@
   <h2>使い方（1回 15〜40分ほど）</h2>
   <ol>
     <li><a href="{% url 'quiz:take' 'pre' %}">体験の前のテスト</a>（10問）で、今の力を確かめます。</li>
-    <li><a href="{% url 'sim:mode' %}">体験を選ぶ</a>から、シナリオを選んで体験します。1つ3〜8分ほどです。</li>
+    <li><a href="{% url 'sim:mode' %}">体験を選ぶ</a>から、体験したいものを選びます。1つ3〜8分ほどです。</li>
     <li>体験が終わったら、結果と<b>解説</b>で、見るとよかった場所と自分の行動を振り返ります。</li>
     <li><a href="{% url 'quiz:take' 'post' %}">体験の後のテスト</a>で、同じ10問を解いて点数を比べます。</li>
   </ol>
 
-  <h2>シナリオ</h2>
+  <h2>体験の一覧</h2>
   <ul>{% for sc in scenarios %}<li><a href="{% url 'sim:start' sc.slug %}">{{ sc.number }} {{ sc.title }}</a>：{{ sc.scene_title }}（{{ sc.minutes }}）</li>{% endfor %}</ul>
 
   <h2>体験の画面の操作</h2>

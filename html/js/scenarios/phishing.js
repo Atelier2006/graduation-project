@@ -13,7 +13,7 @@
   /* 偽のサイトの下のリンクは、本物のサイトのページにつながっている（偽のサイトによくある作り。押すとアドレスが本物に変わる） */
   const fkFoot = (clue) => `<div class="fk-links">${[['ご利用ガイド', 'ship-guide'], ['よくあるご質問', 'faq'], ['お問い合わせ', 'faq'], ['利用規約', 'ship-terms'], ['サイト運営会社について', 'ship-company'], ['特定商取引法に基づく表記', 'ship-company'], ['プライバシーポリシー', 'ship-privacy'], ['個人情報の取り扱い', 'ship-privacy']].map(([t, d]) => `<button type="button" data-doc="${d}">${t}</button>`).join('')}</div>
     <div class="fk-foot"><span class="fk-flogo">${L.hashire('#fff', '#0a7d4f', 18)}ハシレ運輸グループ</span>
-      <small ${clue ? 'class="clue" data-n="2" data-tip="ページのいちばん下の会社名を、よく読んでみよう"' : ''}>Copyright (C) 2019 ハシレ運輸株式会杜 All Rights Reserved.</small></div>`;
+      <small ${clue ? 'class="clue" data-n="2" data-tip="いちばん下の会社名を、1文字ずつ読んでください"' : ''}>Copyright (C) 2019 ハシレ運輸株式会杜 All Rights Reserved.</small></div>`;
   const req = '<em>必須</em>';
   /* カード会社のマーク（架空。実在のブランドのマークは使わない） */
   const cards = `<span class="fk-cards" aria-label="使えるカード"><i class="c1">★</i><i class="c2">SORA</i><i class="c3">KUMO</i><i class="c4">MIDORI</i></span>`;
@@ -88,7 +88,7 @@
     entry: '宅配業者を名乗るSMSから偽のログイン画面へ',
     learn: 'URLの見分け方、公式アプリで確かめること',
     minutes: '3〜5分',
-    situation: 'あなたのスマホに、宅配業者からのSMSが届きます。荷物を頼んだ覚えはありますか？ スマホとパソコンを使って、本物かどうか確かめてみましょう。',
+    situation: 'あなたのスマホに、宅配業者からのSMSが届きます。荷物を頼んだ覚えはありますか？ 手元のスマホとパソコンは、どちらも使えます。',
     mission: '届いたSMSに対応しよう',
     devices: '仮想スマホ（メッセージ・ハシレ運輸の公式アプリ・家族とのチャット）、仮想パソコン（ブラウザ）',
     first: 'phone', clock: '9:41', date: '11月18日 水曜日',
@@ -112,11 +112,11 @@
       sms: {
         dev: 'phone',
         html: `<div class="msg-head"><button type="button" class="back" data-go="phone:app:sms" data-replace aria-label="メッセージの一覧に戻る">${I.back}</button><span class="msg-av"></span>
-            <span class="num clue" data-n="1" data-tip="だれから届いたSMSか、差出人を見てみよう">+81 80-4126-7395 ${S.svg('<path d="M9.5 7l5 5-5 5"/>', { s: 10, w: 2.4 })}</span></div>
+            <span class="num clue" data-n="1" data-tip="差出人は、+81から始まる携帯電話の番号です">+81 80-4126-7395 ${S.svg('<path d="M9.5 7l5 5-5 5"/>', { s: 10, w: 2.4 })}</span></div>
           <div class="msg-body">
             <div class="msg-when"><b>テキストメッセージ・SMS</b><br>今日 9:41</div>
-            <div class="bub-in">${SMS}<br><span class="clue good" data-n="4" data-tip="この番号を、公式アプリや公式サイトで調べてみよう">お問い合わせ番号：${NO}</span><br><span class="clue" data-n="3" data-tip="期限を決めて、急がせていないかな？">保管期限は本日までです。</span>下記よりご確認ください。<br>
-              <button type="button" class="lnk clue" data-n="2" data-act="tap-link" data-tip="リンクの行き先は、本物のハシレ運輸のアドレスかな？">https://${FAKE_HOST}/xR7k2</button></div>
+            <div class="bub-in">${SMS}<br><span class="clue good" data-n="4" data-tip="このお問い合わせ番号は、ハシレ運輸の公式アプリでも調べられます">お問い合わせ番号：${NO}</span><br><span class="clue" data-n="3" data-tip="「保管期限は本日まで」と、その日のうちに動かそうとしています">保管期限は本日までです。</span>下記よりご確認ください。<br>
+              <button type="button" class="lnk clue" data-n="2" data-act="tap-link" data-tip="リンクのアドレスを、公式サイトのアドレスと比べてください">https://${FAKE_HOST}/xR7k2</button></div>
             <div class="msg-unknown">この送信者は連絡先に登録されていません。<div class="acts"><button type="button" data-act="report">迷惑メッセージを報告</button><button type="button" class="del" data-act="delete">削除</button></div></div>
           </div>
           <div class="msg-input"><span class="plus">${I.plus}</span><span class="field">テキストメッセージ・SMS ${I.mic}</span></div>`,
@@ -124,15 +124,15 @@
       'fake-login': {
         dev: 'phone', url: `https://${FAKE_HOST}/login`,
         html: S.mBrowser({
-          host: FAKE_HOST, close: 'close-fake', clue: 'data-n="1" data-tip="下のアドレスを押すと、アドレスをくわしく確かめられるよ"',
+          host: FAKE_HOST, close: 'close-fake', clue: 'data-n="1" data-tip="下のアドレス欄を押すと、アドレスの全体が見られます"',
           body: `<div class="fk">${fkHead}
             <div class="fk-body"><h2 class="fk-ttl">荷物お問い合わせシステム</h2>
               <div class="fk-card"><table class="fk-st"><thead><tr><th>お問い合わせ番号</th><th>日付</th><th>配送状況</th></tr></thead>
                 <tbody><tr><td>${NO}</td><td>2026/11/18</td><td class="red">保管中</td></tr></tbody></table></div>
               <div class="fk-card"><h3>1件目：${NO}</h3>
                 <div class="fk-pink"><b>ご不在のため、お荷物を持ち帰りました</b>保管期限は本日までです。ログインのうえ、再配達の日時を指定してください。期限を過ぎたお荷物は、差出人へ返送されます。</div>
-                <label class="fk-f"><span>お客様ID（メールアドレス・電話番号）${req}</span><input readonly class="af" value="k.yamada0815@kumomail.jp"></label>
-                <label class="fk-f"><span>パスワード${req}</span><input readonly class="af" type="password" value="yamada0815"></label>
+                <label class="fk-f"><span>お客様ID（メールアドレス・電話番号）${req}</span><input readonly class="af" value="k.kitamura0815@kumomail.jp"></label>
+                <label class="fk-f"><span>パスワード${req}</span><input readonly class="af" type="password" value="kitamura0815"></label>
                 <button type="button" class="fk-btn" data-act="login">ログインして再配達を申し込む</button>
                 <button type="button" class="fk-link" data-act="account-help">パスワードをお忘れの方はこちら</button></div>
             </div>${fkFoot(true)}</div>`,
@@ -146,12 +146,12 @@
             <div class="fk-body"><div class="fk-card">
               <h2 class="fk-ttl in">お支払い方法</h2>
               <p class="fk-lead">再配達のお申し込みには、手数料のお支払いが必要です。お支払いの確認後、お荷物を再配達いたします。</p>
-              <p class="fk-fee">一回払い：<b class="clue" data-n="1" data-tip="本物の宅配業者は、再配達にお金を取るかな？">手数料 330円（税込）</b></p>
-              <label class="fk-f"><span>カード名義（ローマ字）${req}</span><input readonly class="af" value="KEIKO YAMADA"></label>
+              <p class="fk-fee">一回払い：<b class="clue" data-n="1" data-tip="再配達に、手数料330円がかかると書いてあります">手数料 330円（税込）</b></p>
+              <label class="fk-f"><span>カード名義（ローマ字）${req}</span><input readonly class="af" value="KEIKO KITAMURA"></label>
               <label class="fk-f"><span>カード番号${req}</span><input readonly class="af" value="4539 2817 6604 1932" inputmode="numeric"></label>
               ${cards}
               <div class="fk-two"><label class="fk-f"><span>有効期限${req}</span><input readonly class="af" value="08 / 29"></label>
-                <label class="fk-f clue" data-n="2" data-tip="カードの裏の番号まで聞かれていないかな？"><span>セキュリティコード${req}</span><span class="fk-cvc"><input readonly value="418" inputmode="numeric"><i aria-hidden="true"></i></span></label></div>
+                <label class="fk-f clue" data-n="2" data-tip="カードの裏のセキュリティコードまで、入れる欄があります"><span>セキュリティコード${req}</span><span class="fk-cvc"><input readonly value="418" inputmode="numeric"><i aria-hidden="true"></i></span></label></div>
               <button type="button" class="fk-btn" data-act="pay">確認して支払う</button>
               <button type="button" class="fk-link" data-act="quit-pay">キャンセルして戻る</button></div>
             </div>${fkFoot(false)}</div>`,
@@ -160,7 +160,7 @@
       /* 公式アプリ：宅配大手の公式アプリ（App Store のスクリーンショット）の、ホーム・My荷物・下のタブの作りに合わせた */
       'hs-app': {
         dev: 'phone', bar: { bg: '#fff', fg: '#111' },
-        html: (vm) => `<div class="ha"><div class="ha-top"><span class="hs-logo">${L.hashire('#0a7d4f', '#fff', 24)}ハシレ運輸</span><span class="ha-user">山田 恵子 さま</span></div>
+        html: (vm) => `<div class="ha"><div class="ha-top"><span class="hs-logo">${L.hashire('#0a7d4f', '#fff', 24)}ハシレ運輸</span><span class="ha-user">北村 恵子 さま</span></div>
           <div class="ha-body">
             <button type="button" class="ha-alert clue good" data-n="2" data-doc="notice">${I.warn}<span><b>当社をかたる不審なSMSにご注意ください</b>当社はSMSで不在のお知らせを送ることはありません。</span>${I.fwd}</button>
             <div class="ha-h">受け取る</div>
@@ -210,7 +210,7 @@
       ...hyPages,
     }, S.tomoScreens({
       ask: '宅配の不在のSMSが来たんだけど、リンクを押しても大丈夫？', ready: (vm) => !!vm.flags.smsArrived,
-      replies: [{ who: 'ゆうき', text: '押さないで！最近そういう詐欺が多いよ' }, { who: 'ゆうき', text: 'ハシレ運輸のアプリで、荷物があるか確かめてみて' }],
+      replies: [{ who: 'ゆうき', text: '待って、押さないで。最近、何か頼んでたっけ？' }, { who: 'ゆうき', text: '荷物が気になるなら、いつも使ってるハシレ運輸のアプリで見てみて' }],
     })),
 
     actions: {
@@ -230,21 +230,21 @@
 
     endings: {
       'ok-check': { type: 'ok', title: '見抜けた！確かめてから対処できた', short: '公式アプリ・公式サイト・家族で確かめてから、SMSを片づけました。いちばん安全な対応です。',
-        after: '本物のハシレ運輸は、SMSで不在のお知らせを送りません。SMSの番号を公式で調べても、荷物は見つかりません。迷ったら、SMSのリンクではなく、公式アプリやブックマークから確かめましょう。' },
+        after: '本物のハシレ運輸は、SMSで不在のお知らせを送りません。SMSの番号を公式で調べても、荷物は見つかりません。公式アプリやブックマークから開いたので、偽のサイトに入ることもありませんでした。' },
       ok: { type: 'ok', title: '見抜けた！', short: 'SMSのリンクを押さず、だまされずにすみました。',
         after: '本物のハシレ運輸は、SMSで不在のお知らせを送りません。迷ったときは、公式アプリや前に登録したブックマークから確かめるのが安全です。' },
       'ok-close': { type: 'ok', title: '気づいて引き返せた', short: 'リンクは押しましたが、IDやパスワードを入れずに引き返しました。',
-        after: 'リンクを押しただけなら、多くの場合は被害はありません。でも、偽のサイトはそっくりに作られています。次からは、SMSのリンクを押す前に、公式アプリで確かめましょう。' },
+        after: 'リンクを押しただけなら、多くの場合は被害はありません。ただ、偽のサイトは本物そっくりなので、入力する前に気づくのは難しいことがあります。' },
       ng1: { type: 'ng', title: 'だまされた：IDとパスワードを盗まれた', short: '支払いはやめましたが、入力したIDとパスワードは、もう相手に届いています。',
         after: 'しばらくすると、知らない端末からあなたのアカウントにログインがありました。同じパスワードを使っているほかのサービスも、乗っ取られるおそれがあります。',
         onEnd: (vm) => vm.later(600, () => vm.notify({ app: 'hashire', head: 'ハシレ運輸', body: 'お客様のアカウントに、新しい端末からログインがありました。心当たりがない場合は、パスワードを変更してください。' })) },
       ng2: { type: 'ng', title: 'だまされた：カード番号も盗まれた', short: '入力したカード番号が、すぐに知らない店で使われました。',
-        after: '入力してから数分で、カード会社から「ご利用のお知らせ」が2回届きました。合わせて 143,800円 です。',
+        after: '入力してから数分で、カード会社から「ご利用のお知らせ」が2回届きました。合わせて143,800円です。',
         onEnd: (vm) => {
           vm.later(500, () => vm.notify({ app: 'card', head: 'ホシゾラカード', body: '【ご利用のお知らせ】11/18 10:02　98,000円（ご利用先：ONLINE-SHOP）' }));
           vm.later(1300, () => vm.notify({ app: 'card', head: 'ホシゾラカード', body: '【ご利用のお知らせ】11/18 10:05　45,800円（ご利用先：ONLINE-SHOP）' }));
         }, delay: 2600 },
-      quit: { type: 'quit', title: '途中でやめました', short: '解説で、見抜くポイントと確かめ方を見てみましょう。', after: '' },
+      quit: { type: 'quit', title: '途中でやめました', short: '見抜くポイントと確かめ方は、解説で見られます。', after: '' },
     },
 
     explain: {

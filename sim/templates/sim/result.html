@@ -9,14 +9,14 @@
     {% if same.n > 1 %}<p class="result-same">この結末になった人：体験した{{ same.n }}回のうち <b>{{ same.pct }}%</b></p>{% endif %}
   </section>
   <h2 class="sec-h">あなたの行動</h2>
-  <div class="panel"><p class="mb-2">「調べる」操作をした回数：<b>{{ play.check_count }}回</b>　／　ヒント：{{ play.hint_count }}回</p>
+  <div class="panel"><p class="mb-2">確かめた回数：<b>{{ play.check_count }}回</b>　／　ヒント：{{ play.hint_count }}回</p>
     <ol class="actlog">{% for s in steps %}<li><span class="tag {{ s.kind }}">{{ s.get_kind_display }}</span>{% if s.device %}<span class="tag dev">{{ s.get_device_display }}</span>{% endif %}<span>{{ s.label }}</span></li>{% empty %}<li>記録はありません</li>{% endfor %}</ol></div>
   {% if not user.is_authenticated %}<div class="notice mt-3">この記録は、このブラウザでだけ見られます。<a href="{% url 'accounts:signup' %}">会員登録</a>または<a href="{% url 'accounts:login' %}">ログイン</a>すると、マイページに残せます（今までの記録も引き継ぎます）。</div>{% endif %}
   <div class="btn-row"><a class="btn btn-main btn-lg" href="{% url 'sim:explain' sc.slug %}">解説を見る</a><a class="btn btn-sub" href="{% url 'sim:start' sc.slug %}">もう一度体験する</a><a class="btn btn-sub" href="{% url 'sim:stats' %}">みんなの結果を見る</a></div>
   <h2 class="sec-h">次はこれ</h2>
   <div class="quiz-steps">
     {% if next %}<a class="panel qstep" href="{% url 'sim:start' next.slug %}"><span class="qnum">{{ next.number }}</span><div><b>{{ next.title }}を体験する</b><small>{{ next.scene_title }}</small></div><span class="go">はじめる →</span></a>
-    {% else %}<a class="panel qstep" href="{% url 'sim:mode' %}"><span class="qnum">✓</span><div><b>ほかのシナリオは、すべて見抜けました</b><small>もう一度体験して、ちがう選び方も試せます</small></div><span class="go">選ぶ →</span></a>{% endif %}
+    {% else %}<a class="panel qstep" href="{% url 'sim:mode' %}"><span class="qnum">✓</span><div><b>ほかの体験は、すべて見抜けました</b><small>もう一度体験して、ちがう選び方も試せます</small></div><span class="go">選ぶ →</span></a>{% endif %}
     {% if pre_done %}<a class="panel qstep" href="{% url 'quiz:take' 'post' %}"><span class="qnum">✎</span><div><b>体験の後のテスト</b><small>{% if post_done %}もう一度受けて、点数を比べられます{% else %}体験の前のテストと、同じ10問で比べる{% endif %}</small></div><span class="go">受ける →</span></a>
     {% else %}<a class="panel qstep" href="{% url 'quiz:take' 'pre' %}"><span class="qnum">✎</span><div><b>体験の前のテスト</b><small>まだなら、ほかの体験の前に10問で今の力を確かめる</small></div><span class="go">受ける →</span></a>{% endif %}
     <a class="panel qstep" href="{% url 'sim:help' %}"><span class="qnum">☎</span><div><b>困ったときの相談先</b><small>#9110・188 など、本物の窓口</small></div><span class="go">見る →</span></a>

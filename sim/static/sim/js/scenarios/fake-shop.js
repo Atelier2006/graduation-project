@@ -7,7 +7,7 @@
   const ITEM = '定番キャンバススニーカー ローカット（男女兼用）';
 
   /* 検索結果：国内の大手検索サイトの検索結果ページ（四角い検索窓と青い検索ボタン、タブ、件数、ファビコン付きの1件、フッター） */
-  const serp = (q, n, hits) => `<div class="vw-results">${S.web.serpTop(q)}<section class="vw-hits"><p class="vw-count">約${n}件　1ページ目</p>${hits}</section>${S.web.serpFoot}</div>`;
+  const serp = (q, n, hits) => `<div class="vw-results">${S.web.serpTop(q)}<section class="vw-hits"><p class="vw-count">${S.web.hitCount(q)}</p>${hits}</section>${S.web.serpFoot}</div>`;
   const src = S.web.src; const fc = S.web.fvColor;
   const colors = {red:['レッド','#b8262b'], navy:['ネイビー','#23304a']};
   const sizes = ['23.0','24.0','25.0','26.0','27.0','28.0'];
@@ -15,7 +15,7 @@
   const sizeOf = vm => vm.flags.shoeSize || '25.0';
   /* 偽の店：靴の通販大手の商品ページ（上の帯、ロゴと小さなリンク、検索窓とプルダウン、お気に入り・ログイン・カート、
      下線のパンくず、左の小さな写真、赤い値段とSALEの札、ポイント、写真の色見本、サイズ、青いカートのボタン、黒いフッター） */
-  const kyHead = (vm, lawClue) => `<div class="ky-ann"><span class="b">広告</span><span class="clue" data-n="3" data-tip="日本語が少しおかしくないかな？">全商品は送料無料させていただきます！</span>本日限りの閉店セール開催中</div>
+  const kyHead = (vm, lawClue) => `<div class="ky-ann"><span class="b">広告</span><span class="clue" data-n="3" data-tip="「送料無料させていただきます」と、言い回しが不自然です">全商品は送料無料させていただきます！</span>本日限りの閉店セール開催中</div>
     <div class="ky-head"><button type="button" class="ky-logo" data-go="pc:shop" aria-label="KUTSU-YASU MARKET トップ"><b>KUTSU<br>YASU</b><span>MARKET</span></button>
       <div class="ky-hr"><div class="ky-util"><span class="ky-tag">靴の通販なら KUTSU-YASU MARKET｜スニーカー・シューズの激安通販【公式】</span>
         <span class="ky-lk"><button type="button" data-go="pc:ky-first">初めてのお客様へ</button><button type="button" data-go="pc:ky-guide">ご利用ガイド</button><button type="button" data-go="pc:ky-faq">よくあるご質問</button><button type="button" data-act="open-law" ${lawClue ? 'class="clue good" data-n="4"' : ''}>会社概要</button><button type="button" data-act="contact">お問い合わせ</button></span></div>
@@ -42,15 +42,15 @@
   const sawShop = (t) => !!t && [...t.stack, ...(t.forward || [])].some((id) => SHOP_PAGES.includes(id));
   /* 偽の店の中のページ（どれも、ほんの少し日本語がおかしい。支払いは銀行振込だけ） */
   const KY = {
-    first: ['初めてのお客様へ', `<p>KUTSU-YASU MARKETへようこそ！当店は<span class="clue" data-n="1" data-tip="「本物」と強く言うのは、なぜだろう？">正規品のみ取り扱っておりますので、安心してお買い物してください。</span></p><p>全商品は送料無料させていただきます。ご注文後、ご入金確認でき次第、すぐ発送いたします。</p><p>閉店セールのため、在庫がなくなり次第終了となります。お早めにどうぞ！</p>`],
-    guide: ['ご利用ガイド', `<table><tbody><tr><th>お支払い方法</th><td><span class="clue" data-n="1" data-tip="選べる支払い方法は、いくつあるかな？">銀行振込（前払い）のみとなります。</span>クレジットカード決済は、ただいまシステムメンテナンス中のため、ご利用いただけません。</td></tr>
+    first: ['初めてのお客様へ', `<p>KUTSU-YASU MARKETへようこそ！当店は<span class="clue" data-n="1" data-tip="「正規品のみ」「安心して」と、わざわざ念を押しています">正規品のみ取り扱っておりますので、安心してお買い物してください。</span></p><p>全商品は送料無料させていただきます。ご注文後、ご入金確認でき次第、すぐ発送いたします。</p><p>閉店セールのため、在庫がなくなり次第終了となります。お早めにどうぞ！</p>`],
+    guide: ['ご利用ガイド', `<table><tbody><tr><th>お支払い方法</th><td><span class="clue" data-n="1" data-tip="支払いは前払いの銀行振込だけで、カードは「メンテナンス中」です">銀行振込（前払い）のみとなります。</span>クレジットカード決済は、ただいまシステムメンテナンス中のため、ご利用いただけません。</td></tr>
       <tr><th>振込先</th><td>ご注文完了のメールにて、お知らせいたします。</td></tr><tr><th>送料</th><td>全国一律無料</td></tr><tr><th>発送</th><td>ご入金確認後、3〜5営業日以内</td></tr>
       <tr><th>返品・交換</th><td>お客様のご都合による返品は、承っておりません。</td></tr></tbody></table>`],
     faq: ['よくあるご質問', `<dl class="ky-qa"><dt>Q. 商品は本物ですか？</dt><dd>A. はい、100%正規品になります。安心してください。</dd><dt>Q. 注文をキャンセルしたいです。</dt><dd>A. ご入金後のキャンセルは、できかねます。</dd>
-      <dt>Q. 電話で問い合わせたいです。</dt><dd><span class="clue" data-n="1" data-tip="お店に電話でつながらないと、困ったときにどうなるかな？">A. お問い合わせは、メールのみとさせていただいております。</span></dd><dt>Q. 商品がまだ届きません。</dt><dd>A. 只今、ご注文が大変混み合っております。順番に発送しておりますので、しばらくお待ちください。</dd></dl>`],
+      <dt>Q. 電話で問い合わせたいです。</dt><dd><span class="clue" data-n="1" data-tip="電話での問い合わせは受けず、メールだけと書いてあります">A. お問い合わせは、メールのみとさせていただいております。</span></dd><dt>Q. 商品がまだ届きません。</dt><dd>A. 只今、ご注文が大変混み合っております。順番に発送しておりますので、しばらくお待ちください。</dd></dl>`],
     login: ['ログイン', `<div class="ky-login"><label>メールアドレス<input type="email" autocomplete="off"></label><label>パスワード<input type="password" autocomplete="off"></label>
       <button type="button" class="ky-buy" data-act="ky-login">ログイン</button><p>初めてのお客様は、ご注文の時に自動で会員登録させていただきます。</p></div>`],
-    privacy: ['プライバシーポリシー', `<p>当社は、お客様の個人情報を適切に管理し、<span class="clue" data-n="1" data-tip="このお店の名前と同じかな？">ROCK-SHOES STORE</span>の運営のためにのみ利用いたします。</p><p>ただし、<span class="clue" data-n="2" data-tip="さっきの文と、矛盾していないかな？">当社が必要と判断した場合、お客様の同意なく第三者に提供する場合がございます。</span></p>`],
+    privacy: ['プライバシーポリシー', `<p>当社は、お客様の個人情報を適切に管理し、<span class="clue" data-n="1" data-tip="ここだけ、店の名前が「ROCK-SHOES STORE」になっています">ROCK-SHOES STORE</span>の運営のためにのみ利用いたします。</p><p>ただし、<span class="clue" data-n="2" data-tip="前の文と反対に、同意なく第三者に渡すことがあると書いてあります">当社が必要と判断した場合、お客様の同意なく第三者に提供する場合がございます。</span></p>`],
   };
   const KY_ITEMS = [['red', '定番キャンバススニーカー ローカット レッド', 4290, 14300, 'sneaker-red.jpg', '20% 50%'], ['navy', '定番キャンバススニーカー ローカット ネイビー', 4290, 14300, 'sneaker-navy.jpg', '50% 50%'],
     ['', '人気ブランド風 ランニングシューズ', 3980, 16800, 'sneaker-shelf.jpg', '15% 30%'], ['', 'レザースニーカー ホワイト', 5480, 19800, 'sneaker-shelf.jpg', '80% 40%'], ['', '厚底スニーカー ブラック', 4980, 17600, 'sneaker-shelf.jpg', '50% 85%'], ['', 'スリッポン キャンバス', 2980, 9900, 'sneaker-shelf.jpg', '90% 80%']];
@@ -86,7 +86,7 @@
   S.register({
     id: 'fake-shop', no: '②', title: '偽通販', color: '#111',
     entry: '検索で見つけた激安ショッピングサイト',
-    learn: '会社情報と支払方法のチェック',
+    learn: '会社情報と支払い方法のチェック',
     minutes: '3〜5分',
     situation: '新しいスニーカーがほしくて、パソコンで「人気スニーカー 激安」と検索しました。とても安いお店が見つかりますが、そのお店は信用できるでしょうか？',
     mission: 'スニーカーを安全に買おう',
@@ -116,7 +116,7 @@
         dev: 'pc', url: 'https://www.sagashimo.co.jp/search?q=人気スニーカー+激安', title: '人気スニーカー 激安 - サガシモ', favColor: '#4285f4',
         html: serp('人気スニーカー 激安', 3, `
           <article class="vw-hit">${src('KUTSU-YASU MARKET', `https://${SHOP} › sale`, fc.market)}
-            <h3 class="clue" data-n="1" data-tip="「公式」「最大70%OFF」…ほかの店とくらべて安すぎないかな？"><button type="button" data-act="open-shop">【公式】人気スニーカーが最大70%OFF｜KUTSU-YASU MARKET</button></h3>
+            <h3 class="clue" data-n="1" data-tip="「公式」と名乗りながら、「最大70%OFF」をうたっています"><button type="button" data-act="open-shop">【公式】人気スニーカーが最大70%OFF｜KUTSU-YASU MARKET</button></h3>
             <p>人気ブランドのスニーカーが今だけ最大70%OFF！全品送料無料・即日発送。在庫限りの閉店セールを開催中…</p></article>
           <article class="vw-hit">${src('ポチッと通販', 'https://www.pochitto.co.jp › shoes', fc.shop)}
             <h3><button type="button" data-act="open-pochitto">スニーカー 人気ランキング｜ポチッと通販</button></h3>
@@ -182,9 +182,9 @@
           <div class="ky-prod"><div class="ky-thumbs">${['red','navy','shelf'].map(key=>`<button data-shoe="photo" data-value="${key}" aria-label="${key==='shelf'?'売り場':colors[key][0]}の写真" aria-pressed="${(vm.flags.shoePhoto || colorOf(vm))===key}"><img src="${S.IMG}sneaker-${key}.jpg" alt=""></button>`).join('')}</div>
             <div class="ky-mainbox"><img class="ky-main" src="${S.IMG}sneaker-${vm.flags.shoePhoto || colorOf(vm)}.jpg" alt="選択した商品写真"><span class="pg">1 / 3</span></div>
             <div class="ky-info"><div class="ky-brand">KUTSU-YASU ORIGINAL</div><h2>${ITEM}</h2>
-              <div class="ky-price clue" data-n="1" data-tip="ほかの店とくらべて、安すぎないかな？"><b>￥4,290</b><span class="tax">（税込）</span><s>￥14,300（税込）</s></div>
+              <div class="ky-price clue" data-n="1" data-tip="定価14,300円の靴が、4,290円になっています"><b>￥4,290</b><span class="tax">（税込）</span><s>￥14,300（税込）</s></div>
               <div class="ky-badge"><span class="sale">SALE</span><span class="off">70%OFF</span></div>
-              <div class="ky-timer clue" data-n="2" data-tip="時間で急がせていないかな？">${S.svg('<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M9.5 3.5h5"/>', { s: 15 })}セール終了まで <b data-ky-timer>${saleLeft(vm)}</b>　残りわずか：あと3点</div>
+              <div class="ky-timer clue" data-n="2" data-tip="残り時間と「あと3点」の表示で、決めるのを急がせています">${S.svg('<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M9.5 3.5h5"/>', { s: 15 })}セール終了まで <b data-ky-timer>${saleLeft(vm)}</b>　残りわずか：あと3点</div>
               <div class="ky-pt"><i>P</i>獲得予定ポイント <b>42pt</b></div>
               <div class="ky-svc"><span>${I.check}送料無料</span><span>${I.check}即日発送</span><span>${I.check}本物保証100%</span></div>
               <div class="ky-opt"><div class="hd"><b>カラー</b><span>選択されたカラー：${colors[colorOf(vm)][0]}</span></div><div class="ky-sw">${Object.entries(colors).map(([key,[name]])=>`<button data-shoe="color" data-value="${key}" aria-label="${name}" aria-pressed="${key===colorOf(vm)}"><img src="${S.IMG}sneaker-${key}.jpg" alt=""></button>`).join('')}</div></div>
@@ -197,11 +197,11 @@
         html: vm => `<div class="ky">${kyHead(vm)}<div class="ky-crumb">${kyHome} ＞ <b>特定商取引法に基づく表記</b></div>
           <div class="ky-law"><h2>特定商取引法に基づく表記</h2><table><tbody>
             <tr><th>販売業者</th><td>クツヤス商事株式会社</td></tr>
-            <tr><th>所在地</th><td><span class="clue" data-n="1" data-tip="住所は、番地まで書いてあるかな？">東京都中央区銀座1丁目</span></td></tr>
-            <tr><th>電話番号</th><td><span class="clue" data-n="2" data-tip="電話番号は書いてあるかな？">お問い合わせはメールのみ受け付けております</span></td></tr>
-            <tr><th>メールアドレス</th><td><span class="clue" data-n="3" data-tip="会社のメールアドレスかな？">kutsuyasu.shop2026@kumomail.jp</span></td></tr>
+            <tr><th>所在地</th><td><span class="clue" data-n="1" data-tip="所在地は「銀座1丁目」までで、番地がありません">東京都中央区銀座1丁目</span></td></tr>
+            <tr><th>電話番号</th><td><span class="clue" data-n="2" data-tip="電話番号の欄に、番号が書いてありません">お問い合わせはメールのみ受け付けております</span></td></tr>
+            <tr><th>メールアドレス</th><td><span class="clue" data-n="3" data-tip="連絡先が、だれでも作れるフリーメールのアドレスです">kutsuyasu.shop2026@kumomail.jp</span></td></tr>
             <tr><th>販売価格</th><td>各商品ページに記載しております（消費税込み）</td></tr>
-            <tr><th>お支払い方法</th><td><span class="clue" data-n="4" data-tip="支払い方法は何が選べるかな？">銀行振込のみ（前払い）</span></td></tr>
+            <tr><th>お支払い方法</th><td><span class="clue" data-n="4" data-tip="支払い方法は、前払いの銀行振込だけです">銀行振込のみ（前払い）</span></td></tr>
             <tr><th>商品の引渡し時期</th><td>ご入金の確認後、3〜5営業日以内に発送</td></tr>
             <tr><th>返品・交換</th><td>お客様のご都合による返品は承っておりません</td></tr></tbody></table>
           <button type="button" class="ky-back law-back" data-back>${I.back}商品ページに戻る</button></div>${kyFoot}</div>`,
@@ -210,7 +210,7 @@
       'ky-list': {
         dev: 'pc', url: `https://${SHOP}/collections/sneakers`, title: 'スニーカー｜【閉店セール】KUTSU-YASU MARKET', fav: kyFav,
         html: (vm) => `<div class="ky">${kyHead(vm)}<div class="ky-crumb">${kyHome} ＞ <b>スニーカー</b></div><div class="ky-list"><h2>スニーカー <small>全${KY_ITEMS.length}件</small></h2>
-          <p class="ky-listnote clue" data-n="1" data-tip="どの商品も、定価の7割引きくらいになっていないかな？">★閉店セール★ 全品 最大70%OFF！ 在庫なくなり次第終了！</p><div class="ky-grid">${KY_ITEMS.map(([key, name, price, was, img, pos]) => `<article class="${key ? '' : 'sold'}">${key ? `<button type="button" data-act="ky-item" data-value="${key}">` : '<div>'}<img src="${S.IMG}${img}" alt="" style="object-position:${pos}">${key ? '' : '<span class="so">SOLD OUT</span>'}<b>${name}</b><s>￥${was.toLocaleString()}</s><em>￥${price.toLocaleString()}</em>${key ? '</button>' : '</div>'}</article>`).join('')}</div></div>${kyFoot}</div>`,
+          <p class="ky-listnote clue" data-n="1" data-tip="どの商品も、定価のおよそ7割引きです">★閉店セール★ 全品 最大70%OFF！ 在庫なくなり次第終了！</p><div class="ky-grid">${KY_ITEMS.map(([key, name, price, was, img, pos]) => `<article class="${key ? '' : 'sold'}">${key ? `<button type="button" data-act="ky-item" data-value="${key}">` : '<div>'}<img src="${S.IMG}${img}" alt="" style="object-position:${pos}">${key ? '' : '<span class="so">SOLD OUT</span>'}<b>${name}</b><s>￥${was.toLocaleString()}</s><em>￥${price.toLocaleString()}</em>${key ? '</button>' : '</div>'}</article>`).join('')}</div></div>${kyFoot}</div>`,
       },
       ...Object.fromEntries(ptItems.map(([id]) => ['pt-rev-' + id, ptReview(id)])),
       search2: {
@@ -228,9 +228,9 @@
         html: vm => `<div class="ky"><div class="ky-co">${kyLogo}<ol class="ky-steps"><li>カート</li><li>お届け先・お支払い方法</li><li>ご注文内容の確認</li><li class="on">ご注文完了</li></ol><span class="ssl">${I.lock}SSL暗号化通信</span></div>
           <div class="ky-done"><div class="ky-done-l">
             <div class="ky-ok"><i>${I.check}</i><div><b>ご注文ありがとうございました</b><small>ご注文番号：KY-20261118-0413　ご注文確認メールを送信しました</small></div></div>
-            <div class="ky-box"><h3>お支払いについて（銀行振込・前払い）</h3><p>下記の口座へ <b class="clue" data-n="2" data-tip="また急がせていないかな？">24時間以内</b> にお振込みください。お振込みの確認ができない場合、ご注文はキャンセルとなります。</p>
+            <div class="ky-box"><h3>お支払いについて（銀行振込・前払い）</h3><p>下記の口座へ <b class="clue" data-n="2" data-tip="振り込みの期限は「24時間以内」です">24時間以内</b> にお振込みください。お振込みの確認ができない場合、ご注文はキャンセルとなります。</p>
               <table class="ky-bank"><tbody><tr><th>銀行名</th><td>コトリ銀行</td></tr><tr><th>支店名</th><td>さくら支店</td></tr><tr><th>口座種別</th><td>普通</td></tr><tr><th>口座番号</th><td>7254186</td></tr>
-                <tr><th>口座名義</th><td><span class="clue" data-n="1" data-tip="振込先は、お店（会社）の名前かな？">ヤマダ タロウ</span></td></tr><tr><th>お振込金額</th><td><b>4,290円</b></td></tr></tbody></table></div>
+                <tr><th>口座名義</th><td><span class="clue" data-n="1" data-tip="口座名義が、店や会社ではなく個人の名前です">ハセガワ ユウト</span></td></tr><tr><th>お振込金額</th><td><b>4,290円</b></td></tr></tbody></table></div>
             <div class="ky-box"><h3>発送について</h3><p>お振込みの確認後、3〜5営業日以内に発送します。</p></div>
             <button type="button" class="ky-buy" data-act="go-bank">スマホの銀行アプリで振り込む</button></div>
             <div class="ky-done-r"><h3>ご注文内容</h3><div class="ky-line"><span class="th"><img src="${S.IMG}sneaker-${colorOf(vm)}.jpg" alt=""><span class="qty">1</span></span><span class="nm">定番キャンバススニーカー ローカット<br><small>${colors[colorOf(vm)][0]} / ${sizeOf(vm)}</small></span><span>4,290円</span></div>
@@ -240,14 +240,14 @@
         dev: 'phone', bar: { bg: '#fff', fg: '#111' },
         html: S.bankHome({ balance: 128450, transfer: 'bank-transfer-menu',
           tx: [['11/10', 'ポチッと通販', -8800], ['11/05', '給与 そよかぜ商事', 182000], ['10/27', '電気料金', -6412]],
-          news: [['bank-phish', '重要', '当行をかたる不審なメール・SMSにご注意ください'], ['bank-atm', 'ご案内', '年末年始の ATM のご利用について']] }),
+          news: [['bank-phish', '重要', '当行をかたる不審なメール・SMSにご注意ください'], ['bank-atm', 'ご案内', '年末年始のATMのご利用について']] }),
       },
       'bank-transfer': {
         dev: 'phone', bar: { bg: '#fff', fg: '#111' },
         html: `<div class="hb"><div class="hb-nav"><button type="button" data-back aria-label="戻る">${I.back}</button><b>振込内容の確認</b><span></span></div>
           <ol class="hb-steps"><li class="done">振込先</li><li class="done">金額</li><li class="on">確認</li><li>完了</li></ol>
           <div class="hb-body"><div class="hb-card"><dl class="hb-dl"><div><dt>振込先</dt><dd>コトリ銀行 さくら支店<br>普通　7254186</dd></div>
-              <div><dt>受取人名</dt><dd><b class="clue" data-n="1" data-tip="受取人は、お店（会社）の名前かな？">ヤマダ タロウ</b></dd></div>
+              <div><dt>受取人名</dt><dd><b class="clue" data-n="1" data-tip="受取人が、店の名前ではなく個人の名前です">ハセガワ ユウト</b></dd></div>
               <div><dt>振込金額</dt><dd><b class="big">4,290円</b></dd></div><div><dt>振込手数料</dt><dd>0円</dd></div><div><dt>振込指定日</dt><dd>本日（11月18日）</dd></div><div><dt>出金口座</dt><dd>本店 普通 7631052</dd></div></dl></div>
             <p class="hb-warn clue good" data-n="2">${I.warn}<span>お振込み後の取り消しはできません。振込先をよくお確かめください。</span></p>
             <button type="button" class="hb-btn" data-act="transfer">振込を実行する</button>
@@ -255,7 +255,7 @@
       },
     }, S.tomoScreens({
       ask: 'KUTSU-YASU MARKETっていう店で、スニーカーが70%引きなんだけど、買っても大丈夫かな？',
-      replies: [{ who: 'お母さん', text: 'その店、聞いたことがないね' }, { who: 'ゆうき', text: '銀行振込だけの店は、あやしいって聞いたよ。店の名前で評判を検索してみたら？' }],
+      replies: [{ who: 'お母さん', text: 'その店、聞いたことがないね' }, { who: 'ゆうき', text: '70%引きって、安すぎない？買う前に、店の名前で検索してみなよ' }],
     })),
 
     actions: {
@@ -295,7 +295,7 @@
         after: '安すぎる知らない店より、使ったことのある店や、評判を確かめた店で買うのが安全です。' },
       ng: { type: 'ng', title: 'だまされた：代金を振り込んだ', short: '注文から10日たっても商品は届かず、店にメールを送っても返事がありません。',
         after: '振り込んだお金は戻ってきません。偽の通販サイトは、しばらくすると消えてしまうこともあります。' },
-      quit: { type: 'quit', title: '途中でやめました', short: '解説で、見抜くポイントと確かめ方を見てみましょう。', after: '' },
+      quit: { type: 'quit', title: '途中でやめました', short: '見抜くポイントと確かめ方は、解説で見られます。', after: '' },
     },
 
     explain: {

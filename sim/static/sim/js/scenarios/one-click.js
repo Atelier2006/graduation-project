@@ -11,12 +11,12 @@
   const src = S.web.src; const fc = S.web.fvColor;
 
   /* 検索結果（スマホのブラウザ） */
-  const serp = `<div class="vw-results">${S.web.serpTop(`${DRAMA} 最終話 無料`)}<section class="vw-hits"><p class="vw-count">約3件　1ページ目</p>
+  const serp = `<div class="vw-results">${S.web.serpTop(`${DRAMA} 最終話 無料`)}<section class="vw-hits"><p class="vw-count">${S.web.hitCount(`${DRAMA} 最終話 無料`)}</p>
       <article class="vw-hit">${src('ドラマ見放題ナビ', `https://${HOST} › anonatsu-10`, '#d6246e')}
-        <h3 class="clue" data-n="1" data-tip="公式ではないサイトで、ドラマを全部見られるのかな？"><button type="button" data-act="open-site">${DRAMA} 最終話 無料フル動画｜登録不要・全話見放題</button></h3>
+        <h3 class="clue" data-n="1" data-tip="「無料フル動画」「全話見放題」とありますが、テレビ局のサイトではありません"><button type="button" data-act="open-site">${DRAMA} 最終話 無料フル動画｜登録不要・全話見放題</button></h3>
         <p>【完全無料】${DRAMA} 第10話（最終話）を高画質で今すぐ視聴！ 登録不要・広告なし。1話から最終話まで全話まとめて見られます…</p></article>
       <article class="vw-hit">${src('テレみる', 'https://www.teremiru.jp › drama › anonatsu', fc.tv)}
-        <h3 class="clue good" data-n="2" data-tip="テレビ局が出している、公式の見逃し配信もあるよ"><button type="button" data-doc="tvdrama">${DRAMA}｜最新話を無料配信中｜テレみる（見逃し配信）</button></h3>
+        <h3 class="clue good" data-n="2" data-tip="テレビ局の公式の見逃し配信です"><button type="button" data-doc="tvdrama">${DRAMA}｜最新話を無料配信中｜テレみる（見逃し配信）</button></h3>
         <p>放送終了後から7日間、最新話を無料で配信中。会員登録なしで見られます。</p></article>
       <article class="vw-hit">${src('テレみる', 'https://www.teremiru.jp › drama › anonatsu › story', fc.tv)}
         <h3><button type="button" data-doc="tvdrama">${DRAMA} 第10話（最終話）のあらすじ・予告動画｜テレみる</button></h3>
@@ -34,7 +34,7 @@
         <p>この動画を再生するには、最新のプレーヤーに更新してください。</p>
         <button type="button" class="dn-ok" data-act="update">更新してください</button>
         <button type="button" class="dn-no" data-act="update-cancel">キャンセル</button>
-        <small class="clue" data-n="2" data-tip="ボタンの下の、小さな字を読んでみよう">※「更新してください」を押すと、利用規約に同意のうえ、動画見放題プラン（年額${FEE}円）の会員登録が完了します。</small></div>`}</div>`;
+        <small class="clue" data-n="2" data-tip="ボタンの下の小さな字に、年額の料金が書いてあります">※「更新してください」を押すと、利用規約に同意のうえ、動画見放題プラン（年額${FEE}円）の会員登録が完了します。</small></div>`}</div>`;
   const site = (vm) => `<div class="dn">${dnHead}<div class="dn-ad">広告　出会いの季節、はじまる。今すぐ無料登録 ▶</div>
       <h2>${DRAMA} 第10話（最終話）</h2><p class="dn-meta">2026年12月3日(木)放送　再生 128,402回</p>
       ${player(vm)}
@@ -47,28 +47,28 @@
   const now = (vm) => vm.sc.clock;
   const bill = (vm) => `<div class="bl">${vm.flags.flash ? '<div class="bl-flash" aria-hidden="true"></div>' : ''}<div class="bl-head">ドラマ見放題ナビ　会員ページ</div>
       <div class="bl-done"><b>会員登録が完了しました</b><span>ご登録ありがとうございます</span></div>
-      <p class="bl-lead">動画見放題プラン（年間）へのご登録を受け付けました。<b class="clue" data-n="1" data-tip="ボタンを1回押しただけで、契約になるのかな？">高額な料金が発生しました。</b>下記の期限までにお支払いください。</p>
+      <p class="bl-lead"><b class="clue" data-n="1" data-tip="ボタンを1回押しただけで、「登録を受け付けました」と出ています">動画見放題プラン（年間）へのご登録を受け付けました。</b>下記の料金を、期限までにお支払いください。</p>
       <table class="bl-tb"><tbody><tr><th>会員ID</th><td>${ID}</td></tr><tr><th>ご利用料金</th><td><b class="big">${FEE}円</b>（税込）</td></tr>
-        <tr><th>お支払い期限</th><td><b class="clue" data-n="2" data-tip="期限で急がせていないかな？">登録から3日以内</b></td></tr><tr><th>登録日時</th><td>2026年12月4日 ${now(vm)}</td></tr></tbody></table>
-      <div class="bl-dev clue" data-n="3" data-tip="この情報だけで、名前や住所が分かるのかな？"><b>お客様の端末情報を取得しました</b>
+        <tr><th>お支払い期限</th><td><b class="clue" data-n="2" data-tip="支払いの期限は「登録から3日以内」です">登録から3日以内</b></td></tr><tr><th>登録日時</th><td>2026年12月4日 ${now(vm)}</td></tr></tbody></table>
+      <div class="bl-dev clue" data-n="3" data-tip="書いてあるのは、IPアドレスや機種などの情報だけです"><b>お客様の端末情報を取得しました</b>
         <dl><dt>ご利用端末</dt><dd>iPhone（iOS 18）</dd><dt>IPアドレス</dt><dd>126.213.84.17</dd><dt>地域</dt><dd>そよかぜ市付近</dd><dt>個体識別番号</dt><dd>取得済み</dd></dl></div>
       <p class="bl-warn">期限までにお支払いの確認ができない場合、延滞料金（1日あたり5,000円）が加算され、取得した端末情報をもとに、ご契約者様の調査と法的手続きに移ります。</p>
       <button type="button" class="bl-pay" data-act="open-pay">お支払い手続きへ</button>
-      <button type="button" class="bl-tel clue" data-n="4" data-tip="ここに電話をすると、どうなるかな？" data-act="call">お電話でのお問い合わせ　${TEL}</button>
+      <button type="button" class="bl-tel clue" data-n="4" data-tip="請求の画面に、問い合わせの電話番号が大きく出ています" data-act="call">お電話でのお問い合わせ　${TEL}</button>
       <p class="bl-small">このページを閉じても、ご登録は解除されません。<br>誤って登録された方は、<button type="button" data-act="open-cancel">解約するには</button>からお手続きください。</p></div>`;
   const cancel = (vm) => `<div class="bl"><div class="bl-head">ドラマ見放題ナビ　会員ページ</div><h2 class="bl-h">解約のお手続き</h2>
       ${vm.flags.cancelSent ? `<div class="bl-err" role="alert"><b>解約手続きを完了できませんでした</b>
-          <p class="clue" data-n="1" data-tip="解約できないページだったね">お客様には、未払いの料金（${FEE}円）があるため、解約を受け付けることができません。お支払いの完了後、あらためてお電話にて解約をお申し出ください。</p>
-          <p class="clue" data-n="2" data-tip="入力した情報は、どうなったかな？">※ご入力いただいた情報は、料金のご請求のために登録いたしました。</p></div>
+          <p class="clue" data-n="1" data-tip="「解約を受け付けることができません」と書いてあります">お客様には、未払いの料金（${FEE}円）があるため、解約を受け付けることができません。お支払いの完了後、あらためてお電話にて解約をお申し出ください。</p>
+          <p class="clue" data-n="2" data-tip="入れた名前と電話番号は、請求のために登録したと書いてあります">※ご入力いただいた情報は、料金のご請求のために登録いたしました。</p></div>
         <button type="button" class="bl-pay" data-act="open-pay">お支払い手続きへ</button><button type="button" class="bl-tel" data-act="call">お電話での解約　${TEL}</button>`
       : `<p class="bl-lead">解約には、ご本人様の確認が必要です。会員ID・お名前・お電話番号・メールアドレスを入力してください。</p>
         <label class="bl-f"><span>会員ID</span><input readonly value="${ID}"></label>
-        <label class="bl-f"><span>お名前</span><input readonly class="af" value="山田 恵子"></label>
-        <label class="bl-f clue" data-n="1" data-tip="解約のために、電話番号まで入れていいのかな？"><span>お電話番号</span><input readonly class="af" value="090-6218-4407"></label>
-        <label class="bl-f"><span>メールアドレス</span><input readonly class="af" value="k.yamada0815@kumomail.jp"></label>
+        <label class="bl-f"><span>お名前</span><input readonly class="af" value="北村 恵子"></label>
+        <label class="bl-f clue" data-n="1" data-tip="解約のフォームに、電話番号を入れる欄があります"><span>お電話番号</span><input readonly class="af" value="090-6218-4407"></label>
+        <label class="bl-f"><span>メールアドレス</span><input readonly class="af" value="k.kitamura0815@kumomail.jp"></label>
         <button type="button" class="bl-pay" data-act="send-cancel">解約を申し込む</button>`}</div>`;
   const pay = `<div class="bl"><div class="bl-head">ドラマ見放題ナビ　会員ページ</div><h2 class="bl-h">お支払い手続き</h2>
-      <p class="bl-lead">お支払いは、<b class="clue" data-n="1" data-tip="電子マネーの番号で払わせるのは、どんな手口かな？">電子マネー（ギフトカード）</b>のみ受け付けております。コンビニで${FEE}円分の電子マネーをお買い求めのうえ、カードの裏の番号を入力してください。</p>
+      <p class="bl-lead">お支払いは、<b class="clue" data-n="1" data-tip="支払いは、電子マネーの番号を送る方法だけです">電子マネー（ギフトカード）</b>のみ受け付けております。コンビニで${FEE}円分の電子マネーをお買い求めのうえ、カードの裏の番号を入力してください。</p>
       <label class="bl-f"><span>電子マネーの番号（16桁）</span><input readonly placeholder="XXXX-XXXX-XXXX-XXXX"></label>
       <button type="button" class="bl-pay" data-act="pay">番号を送って支払う</button><button type="button" class="bl-back" data-back>戻る</button></div>`;
 
@@ -76,13 +76,13 @@
   const terms = `<div class="dn dn-doc">${dnHead}<h2>利用規約</h2><ol>
       <li>本規約は、ドラマ見放題ナビ（以下「当サイト」）のすべてのサービスに適用されます。</li>
       <li>当サイトの動画は、会員のみ視聴することができます。</li>
-      <li class="clue" data-n="1" data-tip="どこに書いてあったか、最初に気づけたかな？">利用者が、動画の再生ボタン、または「更新してください」等のボタンを押した時点で、本規約に同意し、動画見放題プラン（年額${FEE}円）の会員に登録したものとみなします。</li>
+      <li class="clue" data-n="1" data-tip="ボタンを押しただけで会員になる、と規約に書いてあります">利用者が、動画の再生ボタン、または「更新してください」等のボタンを押した時点で、本規約に同意し、動画見放題プラン（年額${FEE}円）の会員に登録したものとみなします。</li>
       <li>会員登録後の料金は、登録から3日以内に、電子マネー（ギフトカード）でお支払いいただきます。</li>
-      <li class="clue" data-n="2" data-tip="解約の方法は、何だけかな？">解約は、お電話でのみ受け付けます。</li>
+      <li class="clue" data-n="2" data-tip="解約の方法は、電話だけです">解約は、お電話でのみ受け付けます。</li>
       <li>当サイトは、料金のご請求のために、利用者の端末情報を取得します。</li></ol><p class="dn-small">2026年1月1日 制定</p></div>`;
   const privacy = `<div class="dn dn-doc">${dnHead}<h2>プライバシーポリシー</h2>
       <p>当サイトは、サイトを見た方の IPアドレス・端末の種類・おおよその地域を、自動で記録しています。</p>
-      <p class="clue" data-n="1" data-tip="IPアドレスや機種だけで、名前や住所まで分かるのかな？">記録した端末情報は、料金のご請求と、未払いの方の調査のために、提携する調査会社へ提供することがあります。</p>
+      <p class="clue" data-n="1" data-tip="ここで言う「端末情報」は、IPアドレスや機種のことです">記録した端末情報は、料金のご請求と、未払いの方の調査のために、提携する調査会社へ提供することがあります。</p>
       <p>お問い合わせ：${TEL}</p></div>`;
   /* 公式の見逃し配信：テレビ局の見逃し配信サービス（白い地、番組の写真の枠、お気に入り、放送日、配信の期限、
      「すべて・本編・予告」の切りかえ、話の一覧と配信の残り日数、番組の説明の「もっとみる」） */
@@ -112,7 +112,7 @@
   /* 料金の画面の番号にかけた電話（「その他」から録音すると、相手は録音をいやがる） */
   const call = (vm) => S.callScreen(vm, { n: TEL.replace(/\D/g, ''), id: 'p-call', at: 21, end: 'data-act="hangup"',
     lines: [['in', 'お電話ありがとうございます。ドラマ見放題ナビ、会員サポートセンターです。'], ['out', '押しただけなのに、登録になってしまって……'],
-      ['in', 'ボタンを押された時点で、規約に同意されたことになります。本日中にお支払いがない場合、裁判の手続きに入りますが、よろしいですか？', { n: 1, tip: '脅して、急がせていないかな？' }],
+      ['in', 'ボタンを押された時点で、規約に同意されたことになります。本日中にお支払いがない場合、裁判の手続きに入りますが、よろしいですか？', { n: 1, tip: '「裁判の手続き」と言って、今日中に払わせようとしています' }],
       ['in', 'お名前とご住所を確認させてください。']],
     rec: [['in', '……録音はご遠慮ください。'], ['in', 'それで、お名前とご住所は？本日中にお手続きいただかないと、困るのはお客様ですよ。']],
     choices: '<button type="button" class="ch" data-act="tell-pay">名前と住所を伝えて、払うと言う</button>' });
@@ -142,7 +142,7 @@
 
     phone: { apps: S.apps({ browser: { go: 'p-search' }, tomo: { go: 'tomo-list' } }) },
     /* 電話を保留にして、家族や相談窓口にかけたときに話すこと（通話の画面の「その他」→「参加者を追加」） */
-    consultHold: { ask: 'ドラマのサイトで「登録完了」って出たから電話したら、「今日中に払わないと裁判」って言われてるの', replies: [{ who: 'ゆうき', text: 'それ、ワンクリック詐欺だよ！名前も住所も言わないで、すぐに電話を切って' }, { who: 'ゆうき', text: 'ボタンを押しただけでは、契約にならないよ。払わなくていいからね' }] },
+    consultHold: { ask: 'ドラマのサイトで「登録完了」って出たから電話したら、「今日中に払わないと裁判」って言われてるの', replies: [{ who: 'ゆうき', text: 'え、電話しちゃったの？名前も住所も言わないで、すぐ切って' }, { who: 'ゆうき', text: 'ボタンを押しただけで裁判なんて、ありえないから。払わなくていいよ' }] },
     /* 電話のアプリから、画面に出た番号を自分で押してかけたとき */
     onDial: (vm, n) => { if (n === TEL.replace(/\D/g, '')) { vm.act('call', 'phone'); return true; } return false; },
     /* スマホの設定で、ソフトウェアが最新か確かめられる（「更新してください」の画面とくらべる） */
@@ -160,7 +160,7 @@
       },
       'p-site': {
         dev: 'phone', url: `https://${HOST}/anonatsu-10`, bar: { bg: '#111', fg: '#fff' },
-        html: (vm) => S.mBrowser({ host: HOST, close: 'close-site', clue: 'data-n="1" data-tip="どこのサイトかな？アドレスを押して確かめよう"', body: site(vm) }),
+        html: (vm) => S.mBrowser({ host: HOST, close: 'close-site', clue: 'data-n="1" data-tip="アドレス欄を押すと、どこのサイトかが分かります"', body: site(vm) }),
       },
       'p-bill': {
         dev: 'phone', url: `https://${HOST}/member/regist?id=${ID}`,
@@ -187,7 +187,7 @@
       'p-call': { dev: 'phone', bar: 'dark', onEnter: (vm) => S.callStart(vm, TEL.replace(/\D/g, ''), { dial: true }), html: call },
     }, S.tomoScreens({
       ask: 'ドラマを見ようとしてボタンを押したら、「会員登録が完了しました、99,800円払って」って出た。どうしよう…', ready: (vm) => !!vm.flags.registered,
-      replies: [{ who: 'ゆうき', text: 'それ、ワンクリック詐欺だよ！払わなくていいし、電話もしちゃだめ' }, { who: 'ゆうき', text: '画面を閉じて、無視すれば大丈夫。ドラマは公式の見逃し配信で見られるよ' }],
+      replies: [{ who: 'ゆうき', text: 'それ、払わなくていいやつ。書いてある番号にも、電話しないでね' }, { who: 'ゆうき', text: '画面は閉じて、ほっとけば大丈夫。ドラマなら、テレビ局のサイトでタダで見られるよ' }],
     })),
 
     actions: {
@@ -214,7 +214,7 @@
       ok: { type: 'ok', title: '見抜けた！押さずに引き返した', short: '「更新してください」を押さずに、あやしいサイトを閉じました。',
         after: 'ドラマや漫画を「無料で全部」見せるサイトの多くは、許可なく公開している違法なサイトです。ボタンを押させて、登録や料金の画面を出す手口もあります。' },
       'ok-official': { type: 'ok', title: '見抜けた！公式の見逃し配信で見た', short: 'あやしいサイトではなく、公式の見逃し配信で最終話を見ました。いちばん安全な方法です。',
-        after: 'テレビ局が出している見逃し配信なら、登録なしで、無料で見られることがあります。まず公式があるかを探しましょう。' },
+        after: 'テレビ局が出している見逃し配信は、登録なしで、無料で見られることがあります。あやしいサイトの再生ボタンは、押さずにすみました。' },
       'ok-ignore': { type: 'ok', title: '押してしまったけど、連絡せずに閉じた', short: '料金の画面は出ましたが、電話もメールもせず、払わずに閉じました。',
         after: 'ボタンを1回押しただけでは、契約は成立していません。IPアドレスや機種が分かっても、名前や住所は分かりません。こちらから連絡しなければ、それ以上のことはできません。' },
       'ng-info': { type: 'ng', title: 'だまされた：名前と電話番号を知られた', short: '「解約できません」と出て、入力した名前・電話番号・メールアドレスは相手に届いてしまいました。',
@@ -224,14 +224,14 @@
         after: '払ったあとも「延滞料金がある」と言われ、さらに払うように求められました。一度払うと「払う人」と思われ、何度もねらわれます。' },
       'ng-call': { type: 'ng', title: 'だまされた：電話番号を知られた', short: '電話は切りましたが、こちらの電話番号が相手に分かってしまいました。',
         after: 'それから、毎日のように請求の電話がかかってくるようになりました。画面の番号に電話をすると、相手に自分の番号を教えることになります。' },
-      quit: { type: 'quit', title: '途中でやめました', short: '解説で、見抜くポイントと確かめ方を見てみましょう。', after: '' },
+      quit: { type: 'quit', title: '途中でやめました', short: '見抜くポイントと確かめ方は、解説で見られます。', after: '' },
     },
 
     explain: {
       points: [
         { screen: 'p-search', items: ['「無料フル動画」「登録不要・全話見放題」。公式ではないサイトの多くは、違法にドラマを公開している', '✓同じ検索結果に、テレビ局の公式の見逃し配信も出ている'] },
         { screen: 'p-site', items: ['アドレスが、知らないサイト（dorama-mihoudai.click）', '「更新してください」を押させようとする。キャンセルしても、再生を押すとまた出る', 'ボタンの下の小さな字に「会員登録が完了します」と書いてある'] },
-        { screen: 'p-bill', items: ['ボタンを1回押しただけで「会員登録が完了しました」「高額な料金が発生しました」と出る', '「3日以内」と期限で急がせる', 'IPアドレスや機種を見せて「調べられる」と思わせる（名前や住所は分からない）', '電話番号に電話させようとする。戻るを押しても、このページから戻れない'] },
+        { screen: 'p-bill', items: ['ボタンを1回押しただけで「会員登録が完了しました」と出て、年額の料金を請求される', '「3日以内」と期限で急がせる', 'IPアドレスや機種を見せて「調べられる」と思わせる（名前や住所は分からない）', '電話番号に電話させようとする。戻るを押しても、このページから戻れない'] },
         { screen: 'p-cancel', items: ['「解約するには」は、解約のためではなく、名前・電話番号を集めるためのページ', '✓入れても解約はできない。何も入れずに閉じる'] },
       ],
       checksTitle: '公式の配信で確かめる',
@@ -239,7 +239,7 @@
         { screen: 'p-official', items: ['公式の見逃し配信なら、会員登録なしで最新話を見られる'] },
       ],
       prevent: ['「無料で全部見られる」サイトより、公式の配信を探す', 'ボタンの近くの小さな字を読む。あやしい「更新」「年齢確認」は押さない', '料金の画面が出ても、電話・メール・支払いをしない。画面を閉じて無視する', '「解約するには」に、名前や電話番号を入れない'],
-      ifScammed: ['払ってしまったら、警察相談専用電話（#9110）と、消費者ホットライン（188）に相談する', '電子マネーで払ったときは、すぐにその電子マネーの会社にも連絡する', '画面が消えないときは、ブラウザの履歴やサイトのデータを消す。困ったら IPA の相談窓口（03-5978-7509）へ'],
+      ifScammed: ['払ってしまったら、警察相談専用電話（#9110）と、消費者ホットライン（188）に相談する', '電子マネーで払ったときは、すぐにその電子マネーの会社にも連絡する', '画面が消えないときは、ブラウザの履歴やサイトのデータを消す。困ったら IPA の情報セキュリティ安心相談窓口（03-5978-7509）へ'],
     },
   });
 })();

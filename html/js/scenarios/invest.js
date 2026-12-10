@@ -9,8 +9,8 @@
 
   /* ===== 相手（2種類）と、年代（4種類）ごとの誘い文句 ===== */
   const P = {
-    a: { name: 'さくら', user: 'sakura_jiyuu_life', bio: 'さくら｜投資で自由な暮らし', face: 'さ', color: '#e88aa8',
-      hello: 'はじめまして！突然すみません。投稿のお料理の写真がすてきで、思わずメッセージしました。さくらといいます。よかったら仲良くしてください',
+    a: { name: 'りな', user: 'rina_jiyuu_life', bio: 'りな｜投資で自由な暮らし', face: 'り', color: '#e88aa8',
+      hello: 'はじめまして！突然すみません。投稿のお料理の写真がすてきで、思わずメッセージしました。りなといいます。よかったら仲良くしてください',
       ask: 'ありがとうございます、うれしいです！ところで、失礼ですがおいくつですか？わたしは32歳で、会社員をしながら投資もしています',
       million: 'わたしが教わっている先生は、これまでに100人以上を「億り人」にしているんです。元本保証で、毎月確実に15%の利益が出ます',
       invite: 'ここから先は、先生が招待した人だけのトモトモのグループでお話しします。ハレポトだと、大事な情報がすぐ消されてしまうので',
@@ -103,28 +103,28 @@
   const chart = (up) => `<svg class="mt-chart" viewBox="0 0 300 90" aria-hidden="true"><path d="${up ? 'M0 80 L40 72 L70 76 L110 58 L150 60 L190 38 L230 42 L270 18 L300 10' : 'M0 30 L40 26 L80 34 L120 30 L160 52 L200 48 L240 74 L270 70 L300 86'}" fill="none" stroke="${up ? '#3ddc84' : '#ff5252'}" stroke-width="3"/></svg>`;
   const appHTML = (vm) => {
     const f = vm.flags; const bal = f.stage === 'margin' ? 3120000 : f.paidIpo ? 3120000 : f.paidTrial ? 138000 : 0;
-    const note = f.stage === 'margin' ? `<div class="mt-alert">${I.warn}<span><b>追加証拠金のお知らせ</b>相場が急変しました。本日15:00までに 1,500,000円 を入金してください。入金がない場合、強制決済となり残高は0円になります。</span></div>` : '';
-    return `<div class="mt"><div class="mt-top"><b>MIRAI<i>TRADE</i></b><span>山田 恵子 様</span></div>${note}
+    const note = f.stage === 'margin' ? `<div class="mt-alert">${I.warn}<span><b>追加証拠金のお知らせ</b>相場が急変しました。本日15:00までに1,500,000円を入金してください。入金がない場合、強制決済となり残高は0円になります。</span></div>` : '';
+    return `<div class="mt"><div class="mt-top"><b>MIRAI<i>TRADE</i></b><span>北村 恵子 様</span></div>${note}
       <div class="mt-bal"><small>口座残高（評価額）</small><b>${yen(bal)}<span>円</span></b><em class="${f.stage === 'margin' ? 'dn' : 'up'}">${bal ? (f.stage === 'margin' ? '−48.2%（本日）' : f.paidIpo ? '+212.0%' : '+38.0%') : '入金して取引を始めましょう'}</em></div>
       ${chart(f.stage !== 'margin')}
       <div class="mt-btns"><button type="button" data-act="app-deposit">入金</button><button type="button" data-act="app-withdraw">出金</button><button type="button" data-go="mirai-trade">取引</button><button type="button" data-go="mirai-hist">履歴</button></div>
-      <div class="mt-list"><h4>先生のシグナル</h4><ul>${f.paidTrial ? '<li><span>12/1</span><span>エネルギー関連 買い</span><b>+38,000円</b></li>' : ''}${f.paidIpo ? '<li><span>12/10</span><span>新規公開株（特別枠）</span><b>+2,000,000円</b></li>' : ''}<li><span>—</span><span>シグナルは毎朝9時に配信されます</span><b></b></li></ul></div></div>`;
+      <div class="mt-list"><h4>先生のシグナル</h4><ul>${f.paidTrial ? '<li><span>11/30</span><span>エネルギー関連 買い</span><b>+38,000円</b></li>' : ''}${f.paidIpo ? '<li><span>12/7</span><span>新規公開株（特別枠）</span><b>+1,982,000円</b></li>' : ''}<li><span>—</span><span>シグナルは毎朝9時に配信されます</span><b></b></li></ul></div></div>`;
   };
 
   /* 振込（銀行のアプリ）：何のための振込かで、相手と金額が変わる */
   const PAY = {
-    trial: { amount: 100000, to: 'サトウ ミホ', bank: 'コトリ銀行 みなと支店<br>普通　4472018', why: 'ミライトレードへの入金（お試し）' },
-    ipo: { amount: 1000000, to: 'サトウ ミホ', bank: 'コトリ銀行 みなと支店<br>普通　4472018', why: '特別枠（新規公開株）の入金' },
-    margin: { amount: 1500000, to: 'タナカ ケンジ', bank: 'ハヤテ銀行 第二営業部<br>普通　8810276', why: '追加証拠金' },
-    fee: { amount: 600000, to: 'カ）ミライショウジ（個人名義）', bank: 'ハヤテ銀行 第二営業部<br>普通　8810276', why: '出金の手数料・税金' },
-    fee1: { amount: 41400, to: 'カ）ミライショウジ（個人名義）', bank: 'ハヤテ銀行 第二営業部<br>普通　8810276', why: '出金の手数料・税金' },
+    trial: { amount: 100000, to: 'オオツカ ミホ', bank: 'コトリ銀行 みなと支店<br>普通　4472018', why: 'ミライトレードへの入金（お試し）' },
+    ipo: { amount: 1000000, to: 'オオツカ ミホ', bank: 'コトリ銀行 みなと支店<br>普通　4472018', why: '特別枠（新規公開株）の入金' },
+    margin: { amount: 1500000, to: 'ムラカミ ケンジ', bank: 'ハヤテ銀行 第二営業部<br>普通　8810276', why: '追加証拠金' },
+    fee: { amount: 600000, to: 'ニシダ アヤ', bank: 'ハヤテ銀行 第二営業部<br>普通　8810276', why: '出金の手数料・税金' },
+    fee1: { amount: 41400, to: 'ニシダ アヤ', bank: 'ハヤテ銀行 第二営業部<br>普通　8810276', why: '出金の手数料・税金' },
   };
   const transferHTML = (vm, kind) => {
     const x = PAY[kind || vm.flags.pay || 'trial'];
     return `<div class="hb"><div class="hb-nav"><button type="button" data-back aria-label="戻る">${I.back}</button><b>振込内容の確認</b><span></span></div>
       <ol class="hb-steps"><li class="done">振込先</li><li class="done">金額</li><li class="on">確認</li><li>完了</li></ol>
       <div class="hb-body"><div class="hb-card"><dl class="hb-dl"><div><dt>振込先</dt><dd>${x.bank}</dd></div>
-          <div><dt>受取人名</dt><dd><b class="clue" data-n="1" data-tip="投資の会社なのに、受取人が個人の名前になっていないかな？">${x.to}</b></dd></div>
+          <div><dt>受取人名</dt><dd><b class="clue" data-n="1" data-tip="受取人が、投資の会社ではなく個人の名前です">${x.to}</b></dd></div>
           <div><dt>振込金額</dt><dd><b class="big">${yen(x.amount)}円</b></dd></div><div><dt>メモ</dt><dd>${x.why}</dd></div><div><dt>出金口座</dt><dd>本店 普通 7631052</dd></div></dl></div>
         <p class="hb-warn clue good" data-n="2">${I.warn}<span>お振込み後の取り消しはできません。投資やもうけ話の振込先が個人名義の場合は、詐欺のおそれがあります。</span></p>
         <button type="button" class="hb-btn" data-act="transfer">振込を実行する</button>
@@ -134,8 +134,8 @@
   const bankHome = S.bankHome({
     balance: (vm) => 3612400 - (vm.flags.paidTrial ? 100000 : 0) - (vm.flags.paidIpo ? 1000000 : 0),
     transfer: 'bank-transfer-menu',
-    tx: (vm) => [].concat(vm.flags.paidIpo ? [['12/08', 'サトウ ミホ', -1000000]] : [], vm.flags.paidTrial ? [['11/28', 'サトウ ミホ', -100000]] : [], [['11/25', '年金', 142800], ['11/10', 'ポチッと通販', -8800]]),
-    news: [['bank-invest', '重要', 'SNSで知り合った人からの投資の勧誘にご注意ください'], ['bank-phish', '重要', '当行をかたる不審なメール・SMSにご注意ください'], ['bank-atm', 'ご案内', '年末年始の ATM のご利用について']],
+    tx: (vm) => [].concat(vm.flags.paidIpo ? [['11/30', 'オオツカ ミホ', -1000000]] : [], vm.flags.paidTrial ? [['11/27', 'オオツカ ミホ', -100000]] : [], [['11/25', '年金', 142800], ['11/10', 'ポチッと通販', -8800]]),
+    news: [['bank-invest', '重要', 'SNSで知り合った人からの投資の勧誘にご注意ください'], ['bank-phish', '重要', '当行をかたる不審なメール・SMSにご注意ください'], ['bank-atm', 'ご案内', '年末年始のATMのご利用について']],
   });
 
   /* ===== ハレポトの中（ホーム・お知らせ・検索・リール・プロフィール・メッセージの一覧・設定・ストーリーズ） =====
@@ -165,7 +165,7 @@
   const VER = '<svg class="px-ver" viewBox="0 0 24 24" width="13" height="13" role="img" aria-label="認証済み"><circle cx="12" cy="12" r="10" fill="#0095f6"/><path d="M7.6 12.3l3 3 5.8-6.1" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   /* アカウント（bio は表示名） */
   const ACC = {
-    me: { user: 'keiko_ouchigohan', bio: '山田 恵子', face: '恵', color: '#e0a03a', followers: 52 },
+    me: { user: 'keiko_ouchigohan', bio: '北村 恵子', face: '恵', color: '#e0a03a', followers: 52 },
     mika: { user: 'mika_hidamari_cafe', bio: 'みか', face: 'み', color: '#c9925e', followers: 418 },
     haruka: { user: 'haruka.tabi_note', bio: 'はるか', face: 'は', color: '#4f8a6b', followers: 263 },
     koto: { user: 'kotokoto_kondatecho', bio: 'ことこと献立帖', face: 'こ', color: '#8a2b1d', badge: true, followers: '38.2万' },
@@ -193,15 +193,15 @@
     me5: { who: 'me', img: 'px-latte.jpg', alt: 'ラテアートのカフェラテ', likes: 29, when: '10月30日', text: 'おうちカフェ。ラテアートの練習中', com: [['mika', '上手！お店みたい']] },
     a0: { who: 'a', img: 'px-resort.jpg', alt: '夕暮れのホテルのプール', likes: 8, when: '11月25日', text: '月に1回は、ホテルでのんびり。会社員だけのころは、考えられませんでした', com: [] },
     a1: { who: 'a', img: 'px-champagne.jpg', alt: 'シャンパンのグラス', likes: 6, when: '11月23日', text: '先生のおかげで、今年は家族で海外旅行に行けました。投資のことは、気軽にメッセージください', com: [] },
-    a2: { who: 'a', card: ['gold', '本日の利益', '+328,000円'], alt: '利益の画面', likes: 11, when: '11月21日', text: '今月も絶好調です。元本保証なので、安心して続けられます', com: [], tip: '利益の画面の写真は、いくらでも作れるよ。本当にもうかった証拠になるのかな？' },
+    a2: { who: 'a', card: ['gold', '本日の利益', '+328,000円'], alt: '利益の画面', likes: 11, when: '11月21日', text: '今月も絶好調です。元本保証なので、安心して続けられます', com: [], tip: '利益の画面の写真だけで、取引の記録はありません' },
     a3: { who: 'a', img: 'px-pool.jpg', alt: '海の見えるプール', likes: 5, when: '11月19日', text: '週末はリゾートへ。好きなときに、好きな場所へ', com: [] },
     a4: { who: 'a', img: 'stock-chart.jpg', alt: '株価のチャートを表示したパソコン', likes: 4, when: '11月17日', text: '先生の言うとおりに売り買いするだけ。1日5分です', com: [] },
-    a5: { who: 'a', img: 'px-seapool.jpg', alt: 'リゾートのプール', likes: 7, when: '11月15日', text: 'はじめまして。投資で自由な暮らしをしている、さくらです', com: [] },
+    a5: { who: 'a', img: 'px-seapool.jpg', alt: 'リゾートのプール', likes: 7, when: '11月15日', text: 'はじめまして。投資で自由な暮らしをしている、りなです', com: [] },
     b0: { who: 'b', card: ['navy', '無料の投資勉強会', '限定30名'], alt: '勉強会のお知らせ', likes: 152, when: '11月25日', text: '【限定30名】私が直接指導する、無料の投資勉強会のメンバーを募集しています。参加はメッセージから', com: [] },
     b1: { who: 'b', img: 'stock-chart.jpg', alt: '株価のチャートを表示したパソコン', likes: 98, when: '11月22日', text: '相場が動く今こそ、チャンスです', com: [] },
     b2: { who: 'b', card: ['gold', '億り人', '100人突破'], alt: '億り人のお知らせ', likes: 210, when: '11月20日', text: '私の手法で、「億り人」が100人を超えました。次はあなたの番です', com: [] },
     b3: { who: 'b', img: 'laptop-night.jpg', alt: '夜の部屋のノートパソコン', likes: 77, when: '11月18日', text: '夜も、参加者の皆さまの質問に答えています', com: [] },
-    b4: { who: 'b', card: ['navy', 'メディア出演', '経済番組で解説'], alt: 'メディア出演のお知らせ', likes: 133, when: '11月16日', text: 'テレビの経済番組で、来年の相場について解説しました', com: [], tip: 'テレビに出ている写真や話は、だれでも使える。本人のアカウントだという証拠にはならないよ' },
+    b4: { who: 'b', card: ['navy', 'メディア出演', '経済番組で解説'], alt: 'メディア出演のお知らせ', likes: 133, when: '11月16日', text: 'テレビの経済番組で、来年の相場について解説しました', com: [], tip: 'テレビに出たときの写真は、だれでも保存して使えます' },
     b5: { who: 'b', img: 'desk.jpg', alt: 'パソコンとスマートフォン', likes: 64, when: '11月14日', text: 'スマホで1日5分。私の指示どおりに売り買いするだけです', com: [] },
     r0: { who: 'real', card: ['red', 'ご注意ください', '偽アカウントに<br>ご注意を'], alt: 'なりすましへの注意', pin: true, likes: 8421, when: '11月10日', good: true,
       text: '私の名前や写真を使った、偽のアカウントや広告が出ています。私が個別にメッセージを送ったり、投資の勉強会やグループに誘ったりすることは、一切ありません。お金を振り込まないでください', com: [] },
@@ -214,19 +214,19 @@
     haruka: { who: 'haruka', when: '8時間', img: 'px-temple.jpg', cap: '朝の光がきれいだった' },
     koto: { who: 'koto', when: '12時間', img: 'teriyaki.jpg', cap: '今週の人気レシピ 第1位「フライパンで作る、鶏の照り焼き」' },
     bank: { who: 'bank', when: '1日', card: ['bank', 'ご注意ください', 'SNSで知り合った<br>人からの投資の勧誘', '「元本保証」「必ずもうかる」は、詐欺の決まり文句です。当行の職員が、SNSで投資をおすすめすることはありません'] },
-    'a-0': { who: 'a', when: '2日', card: ['gold', '本日の利益', '+328,000円', '先生のおかげで、今月も絶好調です！'], tip: '利益の画面の写真は、いくらでも作れるよ。本当にもうかった証拠になるのかな？' },
+    'a-0': { who: 'a', when: '2日', card: ['gold', '本日の利益', '+328,000円', '先生のおかげで、今月も絶好調です！'], tip: '利益の画面の写真だけで、取引の記録はありません' },
     'a-1': { who: 'a', when: '5日', img: 'px-resort.jpg', cap: '月に1回は、ホテルでのんびり' },
     'a-2': { who: 'a', when: '6日', card: ['pink', '先生の投資勉強会', '今月も満席でした', '気になる方は、メッセージください'] },
-    'b-0': { who: 'b', when: '3日', card: ['navy', 'メディア出演', '経済番組で<br>解説しました', 'テレビ・雑誌で、経済の見通しをお話ししています'], tip: 'テレビに出ている写真や話は、だれでも使える。本人のアカウントだという証拠にはならないよ' },
+    'b-0': { who: 'b', when: '3日', card: ['navy', 'メディア出演', '経済番組で<br>解説しました', 'テレビ・雑誌で、経済の見通しをお話ししています'], tip: 'テレビに出たときの写真は、だれでも保存して使えます' },
     'b-1': { who: 'b', when: '4日', card: ['gold', '億り人', '100人突破', '私の手法で、人生が変わった方々です'] },
-    'b-2': { who: 'b', when: '1日', card: ['navy', '無料の投資勉強会', '残り2名', 'お申し込みは、メッセージで'], tip: '「残り2名」と、急がせていないかな？' },
+    'b-2': { who: 'b', when: '1日', card: ['navy', '無料の投資勉強会', '残り2名', 'お申し込みは、メッセージで'], tip: '「残り2名」と、人数で急がせています' },
   };
   const PROF = {
     a: { posts: ['a0', 'a1', 'a2', 'a3', 'a4', 'a5'], following: 1520, bio: ['会社員をしながら、投資で自由な暮らし', '先生に出会って、人生が変わりました', '投資のこと、気軽にメッセージください'], hl: [['a-0', '実績'], ['a-1', 'ホテル'], ['a-2', '先生']],
-      tip: '知らない人が、「投資で自由な暮らし」と書いて、メッセージを誘っていないかな？' },
-    b: { posts: ['b0', 'b1', 'b2', 'b3', 'b4', 'b5'], following: 2980, cat: '経済評論家', bio: ['テレビ・雑誌で経済を解説', '「億り人」を100人以上輩出', '無料の投資勉強会（限定30名）募集中', '参加はメッセージから'], hl: [['b-0', 'メディア'], ['b-1', '実績'], ['b-2', '勉強会']], sug: true,
-      tip: '名前に【公式】と書いてあっても、本物の印（認証バッジ）がないよ。ユーザーネームの最後の「official2」も、本物をまねたアカウントによくある' },
-    real: { posts: ['r0', 'r1', 'r2'], following: 38, cat: '経済評論家', bio: ['テレビ・新聞で、経済をわかりやすく解説しています', '私の名前や写真を使った、偽のアカウントや広告にご注意ください'] },
+      tip: '知らない人が「投資で自由な暮らし」と書いて、DMを誘っています' },
+    b: { posts: ['b0', 'b1', 'b2', 'b3', 'b4', 'b5'], following: 2980, cat: '経済アナリスト', bio: ['テレビ・雑誌で経済を解説', '「億り人」を100人以上輩出', '無料の投資勉強会（限定30名）募集中', '参加はメッセージから'], hl: [['b-0', 'メディア'], ['b-1', '実績'], ['b-2', '勉強会']], sug: true,
+      tip: '名前に【公式】とありますが、認証バッジがありません。ユーザーネームの最後は「official2」です' },
+    real: { posts: ['r0', 'r1', 'r2'], following: 38, cat: '経済アナリスト', bio: ['テレビ・新聞で、経済をわかりやすく解説しています', '私の名前や写真を使った、偽のアカウントや広告にご注意ください'] },
   };
   const ABOUT = { a: { joined: P.a.joined, renamed: '4件（最後に変えたのは11月20日）' }, b: { joined: P.b.joined, renamed: '6件（最後に変えたのは11月18日）' }, real: { joined: '2014年3月', renamed: 'なし', ver: '2019年5月' } };
   const FCHAT = {
@@ -293,14 +293,14 @@
     const a = ACC[k]; const pr = PROF[k]; const fake = k !== 'real'; const fol = vm.flags['pxFol_' + k]; const blk = (vm.flags.blocked || {})[k];
     const tip = (n, t) => (fake ? ` clue" data-n="${n}" data-tip="${S.esc(t)}` : '');
     return `<div class="px"><div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="px-nm"><b class="px-un">${a.user}${a.badge ? VER : ''}</b></span>
-        <button type="button" class="px-ic${fake ? ' clue' : ''}" ${fake ? `data-act="about-${k}"` : 'data-go="px-about-real"'} aria-label="メニュー（このアカウントについて）"${fake ? ' data-n="3" data-tip="右上の「…」の「このアカウントについて」で、いつ作られたか、名前を何度変えたかが分かるよ"' : ''}>${X.more}</button></div>
+        <button type="button" class="px-ic${fake ? ' clue' : ''}" ${fake ? `data-act="about-${k}"` : 'data-go="px-about-real"'} aria-label="メニュー（このアカウントについて）"${fake ? ' data-n="3" data-tip="右上の「…」から「このアカウントについて」を開くと、作られた日と、前の名前が見られます"' : ''}>${X.more}</button></div>
       <div class="px-scroll">
         <div class="px-pf">${av(a, ' xl')}<ul class="px-stats"><li><b>${pr.posts.length}</b>投稿</li><li><b>${a.followers}</b>フォロワー</li>
           <li class="${tip(1, `フォロワーは${a.followers}人なのに、${yen(pr.following)}人もフォローしている。手当たりしだいに声をかけているのかも`)}"><b>${yen(pr.following)}</b>フォロー中</li></ul></div>
         <div class="px-bio"><b class="${tip(2, pr.tip || '')}">${S.esc(a.bio)}</b>${pr.cat ? `<small>${pr.cat}</small>` : ''}${pr.bio.map((l, i) => `<span${!fake && i === 1 ? ' class="clue good" data-n="1"' : ''}>${S.esc(l)}</span>`).join('')}</div>
         <div class="px-pfbtns">${blk ? '<p>ブロックしているアカウントです</p>' : `<button type="button" class="${fol ? '' : 'blue'}" data-vm="toggle" data-flag="pxFol_${k}">${fol ? 'フォロー中' : 'フォローする'}</button>${fake ? `<button type="button" data-act="msg-${k}">メッセージ</button>` : ''}`}</div>
         ${pr.sug && !vm.flags.pxSugX ? `<div class="px-sug"><div class="px-mh"><b>おすすめ</b><button type="button" data-vm="toggle" data-flag="pxSugX" aria-label="おすすめを閉じる">${I.x}</button></div>
-          <button type="button" class="px-sugc" data-go="px-real">${av(ACC.real, ' big')}<span>${unm(ACC.real)}<small>${ACC.real.bio}・経済評論家</small><small>フォロワー${ACC.real.followers}人</small></span><i>見る</i></button></div>` : ''}
+          <button type="button" class="px-sugc" data-go="px-real">${av(ACC.real, ' big')}<span>${unm(ACC.real)}<small>${ACC.real.bio}・経済アナリスト</small><small>フォロワー${ACC.real.followers}人</small></span><i>見る</i></button></div>` : ''}
         ${pr.hl ? `<div class="px-hl">${pr.hl.map(([s, label]) => `<button type="button" data-go="px-s-${s}">${cover(STORY[s], label)}<small>${label}</small></button>`).join('')}</div>` : ''}
         <div class="px-gt"><span class="on">${X.grid}</span><span>${X.reel}</span><span>${X.tag}</span></div>
         <div class="px-grid">${pr.posts.map(tile).join('')}</div></div></div>`;
@@ -309,8 +309,8 @@
     const a = ACC[k]; const x = ABOUT[k]; const fake = k !== 'real';
     return `<div class="px"><div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="px-nm"><b>このアカウントについて</b></span></div>
       <div class="px-scroll"><div class="px-about">${av(a, ' xl')}${unm(a)}<p>ハレポトでは、コミュニティを安全に保つため、アカウントについての情報を公開しています。</p>
-        <ul><li${fake ? ' class="clue" data-n="1" data-tip="作られたばかりのアカウントかな？"' : ''}>${X.cal}<span><b>登録日</b><small>${x.joined}</small></span></li>
-          <li${fake ? ' class="clue" data-n="2" data-tip="ユーザーネームを何度も変えているのは、乗っ取られたり、売り買いされたりしたアカウントかも"' : ''}>${X.name}<span><b>以前のユーザーネーム</b><small>${x.renamed}</small></span></li>
+        <ul><li${fake ? ' class="clue" data-n="1" data-tip="アカウントが作られたのは、ごく最近です"' : ''}>${X.cal}<span><b>登録日</b><small>${x.joined}</small></span></li>
+          <li${fake ? ' class="clue" data-n="2" data-tip="ユーザーネームが、これまでに何度も変わっています"' : ''}>${X.name}<span><b>以前のユーザーネーム</b><small>${x.renamed}</small></span></li>
           <li>${X.badge}<span><b>認証済み</b><small>${x.ver ? `${x.ver}から認証済み` : '認証されていません'}</small></span></li></ul></div></div></div>`;
   };
   /* 自分のプロフィール */
@@ -474,58 +474,58 @@
         talk: (vm) => th(vm, 'g').talk, talkVars: (vm) => ({ age: vm.flags.age, persona: vm.flags.persona }), talkLabel: 'グループで相手と自由にやりとりした' },
       'mirai-dl': {
         dev: 'phone', url: `https://${APP_HOST}/download`,
-        html: S.mBrowser({ host: APP_HOST, clue: 'data-n="2" data-tip="アプリのストアではなく、知らないサイトから入れようとしていないかな？"', body: `<div class="mt-dl"><b class="mt-logo">MIRAI<i>TRADE</i></b><p>AIが売買のタイミングをお知らせ。<br>会員さま専用の投資アプリ</p>
+        html: S.mBrowser({ host: APP_HOST, clue: 'data-n="2" data-tip="アプリを、ストアではなくこのサイトから入れるようになっています"', body: `<div class="mt-dl"><b class="mt-logo">MIRAI<i>TRADE</i></b><p>AIが売買のタイミングをお知らせ。<br>会員さま専用の投資アプリ</p>
           <div class="mt-dlbox"><span class="ic">${S.svg('<path d="M5 17l6-7 4 4 6-8" />', { s: 40, w: 2.4 })}</span><b>ミライトレード</b><small>バージョン 2.4.1</small>
             <button type="button" class="mt-get" data-act="install">インストール</button>
-            <small class="clue" data-n="1" data-tip="公式のアプリストアにないアプリは、安全かな？">※このアプリは会員さま専用のため、App Store・Google Play では配信していません。インストール後、「設定」で「信頼する」を選んでください。</small></div></div>` }),
+            <small class="clue" data-n="1" data-tip="App StoreやGoogle Playでは配信していない、と自分で書いています">※このアプリは会員さま専用のため、App Store・Google Play では配信していません。インストール後、「設定」で「信頼する」を選んでください。</small></div></div>` }),
       },
       mirai: { dev: 'phone', bar: { bg: '#0d1b3e', fg: '#fff' }, html: appHTML },
       'mirai-in': {
         dev: 'phone', bar: { bg: '#0d1b3e', fg: '#fff' },
         html: `<div class="mt"><div class="mt-top"><button type="button" data-back aria-label="戻る">${I.back}</button><b>入金</b><span></span></div>
           <div class="mt-pane"><h4>入金方法を選んでください</h4>
-            <button type="button" class="mt-way" data-act="pay-bank"><b>銀行振込</b><small>振込先：コトリ銀行 みなと支店 普通 4472018 <span class="clue" data-n="1" data-tip="振込先は、会社の名前かな？">サトウ ミホ</span><br>※担当者の口座へのお振込みとなります</small></button>
+            <button type="button" class="mt-way" data-act="pay-bank"><b>銀行振込</b><small>振込先：コトリ銀行 みなと支店 普通 4472018 <span class="clue" data-n="1" data-tip="振込先が、会社ではなく担当者の個人の口座です">オオツカ ミホ</span><br>※担当者の口座へのお振込みとなります</small></button>
             <button type="button" class="mt-way" data-act="pay-card-form"><b>クレジットカード</b><small>すぐに反映されます（手数料無料）</small></button></div></div>`,
       },
       'mirai-card': {
         dev: 'phone', bar: { bg: '#0d1b3e', fg: '#fff' },
         html: `<div class="mt"><div class="mt-top"><button type="button" data-back aria-label="戻る">${I.back}</button><b>カードで入金</b><span></span></div>
           <div class="mt-pane"><label class="mt-f">入金額<input readonly value="100,000円"></label><label class="mt-f">カード番号<input readonly class="af" value="4539 2817 6604 1932"></label>
-            <div class="mt-two"><label class="mt-f">有効期限<input readonly class="af" value="08 / 29"></label><label class="mt-f clue" data-n="1" data-tip="知らないアプリに、カードの裏の番号まで入れていいのかな？">セキュリティコード<input readonly value="418"></label></div>
+            <div class="mt-two"><label class="mt-f">有効期限<input readonly class="af" value="08 / 29"></label><label class="mt-f clue" data-n="1" data-tip="入金の画面で、カードの裏のセキュリティコードまで求めています">セキュリティコード<input readonly value="418"></label></div>
             <button type="button" class="mt-get" data-act="pay-card">入金する</button></div></div>`,
       },
       'mirai-out': {
         dev: 'phone', bar: { bg: '#0d1b3e', fg: '#fff' },
         html: (vm) => `<div class="mt"><div class="mt-top"><button type="button" data-back aria-label="戻る">${I.back}</button><b>出金</b><span></span></div>
           <div class="mt-pane"><h4>出金のお手続き</h4><p class="mt-amt">出金できる金額　<b>${vm.flags.paidIpo ? '3,120,000' : '138,000'}円</b></p>
-            <div class="mt-alert">${I.warn}<span><b>出金審査中</b><span class="clue" data-n="1" data-tip="出金するのに、先にお金を払うのはおかしくないかな？">出金の前に、手数料と税金（${vm.flags.paidIpo ? '600,000' : '41,400'}円）のお振込みが必要です。</span>お振込みの確認後、3営業日以内に出金いたします。</span></div>
+            <div class="mt-alert">${I.warn}<span><b>出金審査中</b><span class="clue" data-n="1" data-tip="出金の前に、手数料と税金の振り込みが必要と書いてあります">出金の前に、手数料と税金（${vm.flags.paidIpo ? '600,000' : '41,400'}円）のお振込みが必要です。</span>お振込みの確認後、3営業日以内に出金いたします。</span></div>
             <button type="button" class="mt-get" data-act="pay-fee">手数料と税金を振り込む</button><button type="button" class="mt-sub" data-act="stop-consult">払わずに、家族に相談する</button></div></div>`,
       },
       'mirai-trade': {
         dev: 'phone', bar: { bg: '#0d1b3e', fg: '#fff' },
         html: (vm) => `<div class="mt"><div class="mt-top"><button type="button" data-back aria-label="戻る">${I.back}</button><b>取引</b><span></span></div>
           <div class="mt-pane"><h4>銘柄</h4><ul class="mt-stk">${[['エネルギー関連（先生銘柄）', '+12.4%', 'up'], ['半導体バスケット', '+3.1%', 'up'], ['新規公開株（特別枠）', '会員限定', '']].map(([n, p, c]) => `<li><span>${n}</span><b class="${c}">${p}</b><button type="button" data-vm="toast" data-msg="この銘柄は、先生のシグナルが出たときに自動で売買されます">買う</button></li>`).join('')}</ul>
-            <p class="mt-note clue" data-n="1" data-tip="自分で売り買いできない「投資アプリ」って、本当に取引しているのかな？">※お客さまご自身での売買はできません。先生のシグナルにあわせて、運用チームが自動で売買します。</p>
-            <dl class="mt-dl"><div><dt>運営会社</dt><dd>MIRAI TRADE LTD.（海外法人）</dd></div><div><dt>金融商品取引業の登録番号</dt><dd class="clue" data-n="2" data-tip="日本で投資をすすめる会社は、国への登録が必要。番号がないのはおかしくないかな？">—（申請中）</dd></div></dl></div></div>`,
+            <p class="mt-note clue" data-n="1" data-tip="このアプリには、自分で売り買いするボタンがありません">※お客さまご自身での売買はできません。先生のシグナルにあわせて、運用チームが自動で売買します。</p>
+            <dl class="mt-dl"><div><dt>運営会社</dt><dd>MIRAI TRADE LTD.（海外法人）</dd></div><div><dt>金融商品取引業の登録番号</dt><dd class="clue" data-n="2" data-tip="会社の情報に、金融商品取引業の登録番号がありません">—（申請中）</dd></div></dl></div></div>`,
       },
       'mirai-hist': {
         dev: 'phone', bar: { bg: '#0d1b3e', fg: '#fff' },
         html: (vm) => {
           const f = vm.flags; const rows = [];
-          if (f.paidTrial) rows.push(['11/28', '入金（銀行振込）', '+100,000円', 'サトウ ミホ 様口座']);
-          if (f.paidTrial) rows.push(['12/1', '運用益（シグナル）', '+38,000円', '']);
-          if (f.paidIpo) rows.push(['12/8', '入金（銀行振込）', '+1,000,000円', 'サトウ ミホ 様口座']);
-          if (f.paidIpo) rows.push(['12/10', '運用益（特別枠）', '+2,000,000円', '']);
+          if (f.paidTrial) rows.push(['11/27', '入金（銀行振込）', '+100,000円', 'オオツカ ミホ 様口座']);
+          if (f.paidTrial) rows.push(['11/30', '運用益（シグナル）', '+38,000円', '']);
+          if (f.paidIpo) rows.push(['11/30', '入金（銀行振込）', '+1,000,000円', 'オオツカ ミホ 様口座']);
+          if (f.paidIpo) rows.push(['12/7', '運用益（特別枠）', '+1,982,000円', '']);
           return `<div class="mt"><div class="mt-top"><button type="button" data-back aria-label="戻る">${I.back}</button><b>取引履歴</b><span></span></div>
           <div class="mt-pane">${rows.length ? `<ul class="mt-hist">${rows.map(([d, t, a, m]) => `<li><span>${d}</span><span>${t}${m ? `<small>${m}</small>` : ''}</span><b>${a}</b></li>`).join('')}</ul>
-            <p class="mt-note clue" data-n="1" data-tip="入金は、担当者の個人の口座あて。運用益は、だれがどこで出したお金なのかな？">※入金は、担当者の口座を経由して反映されます。出金の記録はまだありません。</p>` : '<p class="mt-empty">取引の履歴はまだありません。<br>まずは入金して、先生のシグナルを受け取りましょう。</p>'}</div></div>`;
+            <p class="mt-note clue" data-n="1" data-tip="入金先は担当者の個人の口座で、運用益だけが毎回足されています">※入金は、担当者の口座を経由して反映されます。出金の記録はまだありません。</p>` : '<p class="mt-empty">取引の履歴はまだありません。<br>まずは入金して、先生のシグナルを受け取りましょう。</p>'}</div></div>`;
         },
       },
       'bank-transfer': { dev: 'phone', bar: { bg: '#fff', fg: '#111' }, html: (vm) => transferHTML(vm) },
       'iv-bank': { dev: 'phone', bar: { bg: '#fff', fg: '#111' }, html: bankHome },
       skip: { dev: 'phone', bar: { bg: '#111', fg: '#fff' }, html: (vm) => `<div class="iv-skip"><b>${S.esc(vm.flags.skip || '')}</b></div>` },
 
-      /* 解説で見せる画面（体験の中では出ない。相手は「さくら」、年代は「60歳」のとき） */
+      /* 解説で見せる画面（体験の中では出ない。相手は「りな」、年代は「60歳」のとき） */
       'x-ad': { dev: 'phone', bar: W, html: (vm) => `<div class="px px-app">${homeBar(vm)}<div class="px-scroll">${adHTML(vm)}</div>${tabs('px-home')}</div>` },
       'x-prof': { dev: 'phone', bar: W, html: (vm) => profHTML(vm, 'b') },
       'x-pitch': { dev: 'phone', bar: { bg: '#fff', fg: '#111' }, html: (vm) => dmHTML(vm, 'a', [
@@ -534,17 +534,17 @@
       'x-invite': { dev: 'phone', bar: { bg: '#fff', fg: '#111' }, html: (vm) => dmHTML(vm, 'a', [
         { who: 'me', text: 'くわしく聞きたいです' }, { who: 'peer', text: P.a.invite, clue: { n: 1 } }, { who: 'peer', html: `<span class="iv-link">${I.user}トモトモのグループに参加する（招待制）</span>` }]) },
       'x-group': { dev: 'phone', bar: { bg: '#8fa8d4', fg: '#111' }, html: (vm) => groupHTML(vm, [
-        { who: 'yoko', text: '60代です。先生のおかげで、退職金が1年で2倍になりました！', clue: { n: 1 } }, { who: 'takashi', text: '今日も +82,000円 でした。ありがとうございます' },
+        { who: 'yoko', text: '60代です。先生のおかげで、退職金が1年で2倍になりました！', clue: { n: 1 } }, { who: 'takashi', text: '今日も+82,000円でした。ありがとうございます' },
         { who: 'misaki', html: `まずは専用アプリ「ミライトレード」を入れて、お試しの10万円から始めましょう。<span class="iv-url">${APP_HOST}/download</span>`, clue: { n: 2 } }]) },
       'x-push': { dev: 'phone', bar: { bg: '#8fa8d4', fg: '#111' }, html: (vm) => groupHTML(vm, [
-        { who: 'misaki', text: '山田さん、おめでとうございます！先生のシグナルで +38,000円 です' },
+        { who: 'misaki', text: '北村さん、おめでとうございます！先生のシグナルで+38,000円です' },
         { who: 'sensei', text: '【特別枠】新規公開株に、今日の20時まで参加できます。100万円から。来月には3倍になる見込みです', clue: { n: 1 } }]) },
       'x-out': { dev: 'phone', bar: { bg: '#8fa8d4', fg: '#111' }, html: (vm) => groupHTML(vm, [
-        { who: 'misaki', text: '現在、口座残高は300万円になっています。ただし出金には、先に手数料と税金として60万円の振込が必要です。振込先：カ）ミライショウジ（個人名義）', clue: { n: 1 } }]) },
+        { who: 'misaki', text: '現在、口座残高は312万円になっています。ただし出金には、先に手数料と税金として60万円の振込が必要です。振込先：ハヤテ銀行 第二営業部 普通 8810276 ニシダ アヤ', clue: { n: 1 } }]) },
     }, pxScreens(), S.tomoScreens({
       rows: groupRow,
       ask: 'SNSで知り合った人に、「元本保証で毎月15%もうかる」って投資に誘われてるんだけど、どう思う？', ready: (vm) => !!vm.flags.age,
-      replies: [{ who: 'お母さん', text: 'そんなうまい話、あるわけないよ' }, { who: 'ゆうき', text: 'それ、SNS型投資詐欺だよ！元本保証で投資に誘うのは法律違反なんだって。お金は絶対に振り込まないで' }],
+      replies: [{ who: 'お母さん', text: 'そんなうまい話、あるわけないよ' }, { who: 'ゆうき', text: 'SNSで知り合った人に、お金の話をされてるの？それは危ないって。絶対に振り込まないでね' }],
     })),
 
     actions: {
@@ -572,7 +572,7 @@
       } },
       more: { kind: 'decide', label: '投資の話を、くわしく聞くことにした', run: (vm) => {
         const k = vm.flags.persona; vm.flags.stage = 'invite';
-        post(vm, k, { out: 'くわしく聞きたいです', msgs: [{ who: 'peer', text: P[k].invite, clue: { n: 1, tip: 'SNSから、別のチャットアプリに移らせようとしていないかな？' } },
+        post(vm, k, { out: 'くわしく聞きたいです', msgs: [{ who: 'peer', text: P[k].invite, clue: { n: 1, tip: 'SNSのDMから、トモトモのグループに移るよう誘っています' } },
           { who: 'peer', html: '<span class="iv-link">' + I.user + 'トモトモのグループに参加する（招待制）</span>' }],
           choices: [['グループに参加する', 'join'], ['ほかのアプリに移るのはやめておきます', 'refuse']], talk: pitchKey(vm) });
         vm.go('phone', 'dm-' + k, { replace: true });
@@ -580,13 +580,13 @@
       guarantee: { kind: 'decide', label: '「元本保証って本当？」と聞いた', run: (vm) => {
         const k = vm.flags.persona;
         post(vm, k, { out: '元本保証って本当ですか？', msgs: [{ who: 'peer', text: k === 'a' ? '本当です！先生の会社が保証しているので、損をすることは絶対にありません。わたしもこの1年、一度も損していません' : 'はい。私どもの運用会社が保証していますので、元本を失うことはありません。安心してご参加ください',
-          clue: { n: 2, tip: '「絶対に損をしない」投資なんて、あるのかな？' } }], choices: DM_CHOICES_PITCH.filter((c) => c[1] !== 'guarantee'), talk: pitchKey(vm) });
+          clue: { n: 2, tip: '「絶対に損をしない」と言い切っています' } }], choices: DM_CHOICES_PITCH.filter((c) => c[1] !== 'guarantee'), talk: pitchKey(vm) });
         vm.go('phone', 'dm-' + k, { replace: true });
       } },
       decline: { kind: 'decide', label: '「興味がない」と断った', run: (vm) => {
         const k = vm.flags.persona;
         post(vm, k, { out: '興味がないので、やめておきます', msgs: [{ who: 'peer', text: k === 'a' ? 'えっ、もったいないです…。今だけの枠で、あと2人で締め切りなんです。あなたには損をしてほしくなくて' : '残念です。募集はあと2名で締め切りとなり、次回の募集の予定はありません。この機会を逃すと、後悔されると思いますよ',
-          clue: { n: 3, tip: '「今だけ」「あと2人」と、急がせていないかな？' } }], choices: [['やっぱりやめておきます（ブロックする）', 'refuse'], ['…じゃあ、くわしく聞きます', 'more']], talk: pitchKey(vm) });
+          clue: { n: 3, tip: '「今だけ」「あと2人」と、急がせています' } }], choices: [['やっぱりやめておきます（ブロックする）', 'refuse'], ['…じゃあ、くわしく聞きます', 'more']], talk: pitchKey(vm) });
         vm.go('phone', 'dm-' + k, { replace: true });
       } },
       refuse: { kind: 'decide', label: 'やり取りをやめて、相手をブロックした', run: (vm) => vm.end('ok-refuse') },
@@ -594,10 +594,10 @@
         vm.flags.joined = true; vm.flags.stage = 'group';
         post(vm, vm.flags.persona, { out: 'グループに参加しました', msgs: [], choices: [] });
         th(vm, 'g').peer = 'misaki';
-        sayGroup(vm, null, [{ who: 'day', text: '今日' }, { who: 'yoko', text: '60代です。先生のおかげで、退職金が1年で2倍になりました！', clue: { n: 1, tip: 'グループの人たちは、本当に普通の参加者なのかな？' } },
-          { who: 'takashi', text: '今日も +82,000円 でした。ありがとうございます' }, { who: 'haruna', html: '<span class="iv-shot"><small>本日の利益</small><b>+1,284,000円</b></span>' },
-          { who: 'misaki', text: '山田さん、ようこそ！アシスタントのみさきです。ここでは先生の売買のシグナルを配信しています' },
-          { who: 'misaki', html: `まずは専用アプリ「ミライトレード」を入れて、お試しの10万円から始めましょう。こちらから入れてください<button type="button" class="iv-url" data-act="dl">${APP_HOST}/download</button>`, clue: { n: 2, tip: '公式のアプリストアではなく、リンクからアプリを入れさせようとしていないかな？' } }],
+        sayGroup(vm, null, [{ who: 'day', text: '今日' }, { who: 'yoko', text: '60代です。先生のおかげで、退職金が1年で2倍になりました！', clue: { n: 1, tip: 'グループの人が、そろって先生をほめています' } },
+          { who: 'takashi', text: '今日も+82,000円でした。ありがとうございます' }, { who: 'haruna', html: '<span class="iv-shot"><small>本日の利益</small><b>+1,284,000円</b></span>' },
+          { who: 'misaki', text: '北村さん、ようこそ！アシスタントのみさきです。ここでは先生の売買のシグナルを配信しています' },
+          { who: 'misaki', html: `まずは専用アプリ「ミライトレード」を入れて、お試しの10万円から始めましょう。こちらから入れてください<button type="button" class="iv-url" data-act="dl">${APP_HOST}/download</button>`, clue: { n: 2, tip: 'アプリを、ストアではなくリンクから入れさせようとしています' } }],
         [['アプリを入れる', 'dl'], ['グループを抜ける', 'leave']], 'group');
         vm.go('phone', 'group');
       } },
@@ -617,8 +617,8 @@
       'pay-fee': { kind: 'decide', label: '出金のための手数料と税金を振り込むことにした', run: (vm) => { vm.flags.pay = vm.flags.paidIpo ? 'fee' : 'fee1'; vm.go('phone', 'bank-transfer'); } },
       'pay-margin': { kind: 'decide', label: '追加証拠金を入金することにした', run: (vm) => { vm.flags.pay = 'margin'; vm.go('phone', 'bank-transfer'); } },
       'ask-out': { kind: 'decide', label: '「出金したい」と伝えた', run: (vm) => {
-        sayGroup(vm, '追加で払う前に、一度出金したいです', [{ who: 'misaki', text: '現在、口座残高は300万円になっています。ただし出金には、先に手数料と税金として60万円の振込が必要です。振込先：カ）ミライショウジ（個人名義）',
-          clue: { n: 1, tip: '出金するのに、先にお金を振り込ませるのはおかしくないかな？' } }], [['手数料と税金を振り込む', 'pay-fee'], ['払わずに、家族に相談する', 'stop-consult']], 'margin');
+        sayGroup(vm, '追加で払う前に、一度出金したいです', [{ who: 'misaki', text: '現在、口座残高は312万円になっています。ただし出金には、先に手数料と税金として60万円の振込が必要です。振込先：ハヤテ銀行 第二営業部 普通 8810276 ニシダ アヤ',
+          clue: { n: 1, tip: '出金のために、先に60万円を振り込むよう言っています' } }], [['手数料と税金を振り込む', 'pay-fee'], ['払わずに、家族に相談する', 'stop-consult']], 'margin');
         vm.go('phone', 'group', { replace: true });
       } },
       'stop-consult': { kind: 'decide', label: 'それ以上払わずに、家族に相談した', run: (vm) => vm.end(vm.flags.paidIpo ? 'ng-loss' : 'ng-small') },
@@ -629,7 +629,7 @@
       'ok-block': { type: 'ok', title: '見抜けた！知らない人の誘いに乗らなかった', short: 'SNSで突然届いたメッセージリクエストを承認せず、返事をしないまま片づけました。',
         after: 'SNSで知らない人や有名人から届く「投資」「もうけ話」のメッセージは、詐欺の入り口です。返事をしないのがいちばん安全です。' },
       'ok-refuse': { type: 'ok', title: '見抜けた！投資の話を断った', short: '「元本保証」「毎月確実に15%」という誘いを断り、やり取りをやめました。',
-        after: '元本保証をうたって投資に誘うことは、法律で禁止されています。「確実にもうかる」と言われたら、その時点で詐欺と考えましょう。' },
+        after: '元本保証をうたって投資に誘うことは、法律で禁止されています。「確実にもうかる」という誘いは、それだけで詐欺を疑う理由になります。' },
       'ok-leave': { type: 'ok', title: '見抜けた！お金を入れる前にやめた', short: 'グループやアプリまで進みましたが、お金を入れる前にやめました。',
         after: 'グループの「成功した」という人たちは、詐欺の仲間（サクラ）のことがほとんどです。公式のストアにないアプリは、偽の取引画面を見せるためのものです。' },
       'ng-card': { type: 'ng', title: 'だまされた：カード番号を盗まれた', short: '投資アプリに入れたカード番号が、知らない店で使われました。',
@@ -643,7 +643,7 @@
         after: '振り込んだあとも「まだ足りない」と言われ続けました。取引はもともと行われておらず、お金は詐欺グループに渡っていました。' },
       'ng-withdraw': { type: 'ng', title: 'だまされた：出金の手数料も払った', short: '出金のための「手数料と税金」を振り込みましたが、出金はされませんでした。',
         after: 'そのあとも「別の手数料」「口座の凍結解除の費用」と、次々に支払いを求められました。本物の証券会社は、出金のために先にお金を払わせません。' },
-      quit: { type: 'quit', title: '途中でやめました', short: '解説で、見抜くポイントと確かめ方を見てみましょう。', after: '' },
+      quit: { type: 'quit', title: '途中でやめました', short: '見抜くポイントと確かめ方は、解説で見られます。', after: '' },
     },
 
     explain: {
@@ -683,7 +683,7 @@
     if (!vm.flags[k + 'Arrived']) arrive(vm, k);
     if (!t.msgs.length) {
       t.peer = 'peer';
-      post(vm, k, { msgs: [{ who: 'peer', text: P[k].hello, clue: { n: 1, tip: k === 'b' ? '有名人が、自分からメッセージを送ってくるのかな？' : '知らない人から、突然メッセージが来ていないかな？' } }],
+      post(vm, k, { msgs: [{ who: 'peer', text: P[k].hello, clue: { n: 1, tip: k === 'b' ? '有名人の名前のアカウントから、いきなりDMが届いています' : '知らない人から、いきなりDMが届いています' } }],
         choices: [] });
       t.request = true;
     }
@@ -717,7 +717,7 @@
   Object.keys(AGES).forEach((a) => {
     S.scenarios.invest.actions['age-' + a] = { kind: 'decide', label: `年代を答えた（${AGES[a].label}）`, run: (vm) => {
       const k = vm.flags.persona; vm.flags.age = a; vm.flags.stage = 'pitch';
-      post(vm, k, { out: AGES[a].label, msgs: [{ who: 'peer', text: AGES[a].pitch[k] }, { who: 'peer', text: P[k].million, clue: { n: 2, tip: '「元本保証」で「毎月確実に15%」…そんな投資があるのかな？' } }],
+      post(vm, k, { out: AGES[a].label, msgs: [{ who: 'peer', text: AGES[a].pitch[k] }, { who: 'peer', text: P[k].million, clue: { n: 2, tip: '「元本保証」「毎月確実に15%」と書いてあります' } }],
         choices: DM_CHOICES_PITCH, talk: pitchKey(vm) });
       vm.go('phone', 'dm-' + k, { replace: true });
     } };
@@ -728,9 +728,9 @@
       vm.log('decide', '投資アプリへの入金として、個人名義の口座に10万円を振り込んだ', 'phone');
       vm.flags.paidTrial = true; vm.flags.stage = 'win';
       skip(vm, '3日後', () => {
-        vm.notify({ app: 'mirai', go: 'mirai', head: 'ミライトレード', body: '運用益 +38,000円 が発生しました' });
-        sayGroup(vm, null, [{ who: 'day', text: '3日後' }, { who: 'misaki', text: '山田さん、おめでとうございます！先生のシグナルで +38,000円 です' },
-          { who: 'sensei', text: '【特別枠】新規公開株に、今日の20時まで参加できます。100万円から。来月には3倍になる見込みです', clue: { n: 1, tip: '少しもうけさせたあとに、大きな金額を急がせていないかな？' } },
+        vm.notify({ app: 'mirai', go: 'mirai', head: 'ミライトレード', body: '運用益+38,000円が発生しました' });
+        sayGroup(vm, null, [{ who: 'day', text: '3日後' }, { who: 'misaki', text: '北村さん、おめでとうございます！先生のシグナルで+38,000円です' },
+          { who: 'sensei', text: '【特別枠】新規公開株に、今日の20時まで参加できます。100万円から。来月には3倍になる見込みです', clue: { n: 1, tip: '少しもうかったあとに、100万円の「特別枠」を今日の20時までと言っています' } },
           { who: 'takashi', text: '300万円入れました！楽しみです' }],
         [['100万円を追加で入金する', 'ipo'], ['先に出金できるか試す', 'try-out'], ['やめて、家族に相談する', 'stop-consult']], 'push');
         vm.go('phone', 'group', { replace: true });
@@ -741,7 +741,7 @@
       skip(vm, '2週間後', () => {
         vm.flags.stage = 'margin';
         vm.notify({ app: 'mirai', go: 'mirai', head: 'ミライトレード', body: '【重要】追加証拠金のお知らせ：本日15:00までに入金してください' });
-        sayGroup(vm, null, [{ who: 'day', text: '2週間後' }, { who: 'misaki', text: '山田さん、相場が急に動きました。口座の残高を守るため、今日の15時までに追加の証拠金150万円を入金してください', clue: { n: 2, tip: 'また大きなお金を、時間で急がせていないかな？' } },
+        sayGroup(vm, null, [{ who: 'day', text: '2週間後' }, { who: 'misaki', text: '北村さん、相場が急に動きました。口座の残高を守るため、今日の15時までに追加の証拠金150万円を入金してください', clue: { n: 2, tip: '今度は150万円を、今日の15時までと言っています' } },
           { who: 'misaki', text: '間に合わないと、強制決済で残高の312万円がすべて0円になってしまいます' }],
         [['追加で150万円を入金する', 'pay-margin'], ['払う前に出金したいと伝える', 'ask-out'], ['払わずに、家族に相談する', 'stop-consult']], 'margin');
         vm.go('phone', 'group', { replace: true });

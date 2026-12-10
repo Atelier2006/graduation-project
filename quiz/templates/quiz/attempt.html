@@ -6,7 +6,7 @@
     <div class="small fw-bold mb-1">{{ a.get_phase_display }}のテスト　<span class="text-secondary fw-normal">{{ a.created_at|date:"Y年n月j日 H:i" }}</span></div>
     <h1>{{ a.total }}問中 {{ a.score }}問 正解</h1>
     {% if pre and post %}<p class="mt-2">体験の前 <b>{{ pre.score }}点</b> → 体験の後 <b>{{ post.score }}点</b>
-      {% if post.score > pre.score %}（見抜ける問題が増えました）{% elif post.score == pre.score %}（同じ点数でした。解説を読み直してみましょう）{% else %}（前より下がりました。解説をもう一度確かめましょう）{% endif %}</p>{% endif %}
+      {% if post.score > pre.score %}（見抜ける問題が増えました）{% elif post.score == pre.score %}（同じ点数でした。まちがえた問題の解説は、下にあります）{% else %}（前より下がりました。まちがえた問題の解説は、下にあります）{% endif %}</p>{% endif %}
   </section>
   <div class="btn-row">
     {% if a.phase == 'pre' %}<a class="btn btn-main btn-lg" href="{% url 'sim:mode' %}">体験を始める</a>{% else %}{% if not surveyed %}<a class="btn btn-main btn-lg" href="{% url 'quiz:survey' %}">アンケートに答える</a>{% endif %}<a class="btn btn-sub" href="{% url 'sim:stats' %}">みんなの結果を見る</a>{% endif %}

@@ -85,8 +85,8 @@
 
   /* ===== カレンダー ===== */
   const EVENTS = {
-    11: { 3: [['文化の日', '祝日']], 10: [['ポチッと通販 お届け', '午前中']], 20: [['歯医者（定期検診）', '10:30']], 22: [['家族でごはん（駅前のお店）', '18:00']], 23: [['勤労感謝の日', '祝日']], 26: [['燃えないごみ', '']], 30: [['電気料金の引き落とし', '']] },
-    12: { 2: [['燃えないごみ', '']], 10: [['歯医者', '10:30']], 18: [['職場の忘年会', '19:00']], 25: [['ゆうき 誕生日', '']], 29: [['年末年始の休み（〜1/4）', '']] },
+    11: { 3: [['文化の日', '祝日']], 10: [['ポチッと通販 お届け', '午前中']], 11: [['燃えないごみ', '']], 20: [['歯医者（定期検診）', '10:30']], 22: [['家族でごはん（駅前のお店）', '18:00']], 23: [['勤労感謝の日', '祝日']], 25: [['燃えないごみ', '']], 30: [['電気料金の引き落とし', '']] },
+    12: { 9: [['燃えないごみ', '']], 10: [['歯医者', '10:30']], 18: [['職場の忘年会', '19:00']], 23: [['燃えないごみ', '']], 25: [['ゆうき 誕生日', '']], 29: [['年末年始の休み（〜1/4）', '']] },
   };
   const calendar = (vm) => {
     const t = today(vm); const sel = +(vm.flags.calDay || t.d);
@@ -184,7 +184,7 @@
     cell: g('<path d="M5 18v-3M9.5 18v-6M14 18V9M18.5 18V6"/>', 18, 2.2),
     upd: g('<path d="M19 12a7 7 0 1 1-2-4.9"/><path d="M19 4.5v3.5h-3.5"/>', 18, 1.8),
   };
-  const PW = [['hashire-unyu.co.jp', 'k.yamada0815@kumomail.jp', true], ['pochitto.co.jp', 'k.yamada0815@kumomail.jp', true], ['kumomail.jp', 'k.yamada0815', true], ['hitsuji-bank.co.jp', 'yamada-keiko', false], ['kotokoto-kondate.com', 'k.yamada0815@kumomail.jp', false]];
+  const PW = [['hashire-unyu.co.jp', 'k.kitamura0815@kumomail.jp', true], ['pochitto.co.jp', 'k.kitamura0815@kumomail.jp', true], ['kumomail.jp', 'k.kitamura0815', true], ['hitsuji-bank.co.jp', 'kitamura-keiko', false], ['kotokoto-kondate.com', 'k.kitamura0815@kumomail.jp', false]];
   /* 設定の検索で探せる項目：[名前, どこにあるか, 開くページ] */
   const SET_INDEX = [
     ['機内モード', '', ''], ['Wi-Fi', '', 'wifi'], ['Bluetooth', '', ''], ['モバイル通信', '', ''], ['通知', '', 'notify'], ['通知のプレビューを表示', '通知', 'notify'], ['画面共有中の通知', '通知', 'notify'],
@@ -198,7 +198,7 @@
   const settings = (vm, page) => {
     const wrap = (title, body, back, right) => ({ bar: { bg: '#f2f2f7', fg: '#111' }, html: `<div class="ap ap-set">${nav(title, { backLabel: back || '', right })}<div class="ap-body">${body}</div></div>` });
     switch (page) {
-      case 'wifi': return wrap('Wi-Fi', group([sw(vm, 'wifi', 'Wi-Fi'), on(vm, 'wifi') ? row('yamada-home', { sub: 'セキュリティ保護されたネットワーク', value: I.check }) : ''])
+      case 'wifi': return wrap('Wi-Fi', group([sw(vm, 'wifi', 'Wi-Fi'), on(vm, 'wifi') ? row('kitamura-home', { sub: 'セキュリティ保護されたネットワーク', value: I.check }) : ''])
         + (on(vm, 'wifi') ? group([row('SOYOKAZE-FREE-WiFi', { sub: 'セキュリティ保護されていないネットワーク' }), row('aterm-5G-3f8a', { value: I.lock })], 'その他のネットワーク') : ''), '設定');
       case 'notify': return wrap('通知', group([row('通知のプレビューを表示', { value: '常に' }), row('画面共有中の通知', { value: 'オフ' })]) + group([['メッセージ', 'バナー、サウンド、バッジ'], ['電話', 'バナー、サウンド'], ['ヒツジ銀行', 'バナー、サウンド、バッジ'], ['ホシゾラ', 'バナー、サウンド、バッジ'], ['ハシレ運輸', 'バナー'], ['トモトモ', 'バナー、サウンド、バッジ']].map(([a, d]) => row(a, { sub: d, value: '' })), '通知のスタイル'), '設定');
       case 'general': return wrap('一般', group([row('情報', { go: 'settings/about' }), row('ソフトウェア・アップデート', { go: 'settings/update' })]) + group([row('日付と時刻', { value: '自動' }), row('言語と地域', { value: '日本語' })]) + group([row('VPNとデバイス管理', { value: 'なし' })]), '設定');
@@ -236,8 +236,8 @@
       /* いちばん上：大きな「設定」の下に検索欄。入れると、下の一覧の代わりに、合う項目（どこにあるかつき）を出す */
       default: return wrap('設定', `<label class="ap-set-search">${I.search}<input type="search" placeholder="検索" aria-label="設定を検索" autocomplete="off" enterkeyhint="search" spellcheck="false"></label>
         <div class="ap-set-res" hidden><template>${SET_INDEX.map(([t, path, go]) => `<button type="button" class="ap-row ap-set-hit" data-go="phone:app:settings/${go}" data-q="${esc(spotKey(t))}"><span class="ap-rl">${esc(t)}${path ? `<small>${esc(path)}</small>` : ''}</span><span class="ap-chev">${I.chevron}</span></button>`).join('')}</template><div class="ap-group ap-set-list" hidden></div><p class="ap-set-none" hidden>結果なし</p></div>
-        <div class="ap-set-main"><div class="ap-me"><span>山</span><b>山田 恵子<small>アカウント、バックアップ、購入の管理</small></b></div>`
-        + group([sw(vm, 'plane', '機内モード', { icon: ICON.plane, color: '#ff9500', dflt: false, fn: 'plane' }), row('Wi-Fi', { icon: ICON.wifi, color: '#007aff', go: 'settings/wifi', value: on(vm, 'wifi') ? 'yamada-home' : 'オフ' }), sw(vm, 'bt', 'Bluetooth', { icon: ICON.bt, color: '#007aff' }), row('モバイル通信', { icon: ICON.cell, color: '#34c759', value: '' })])
+        <div class="ap-set-main"><div class="ap-me"><span>北</span><b>北村 恵子<small>アカウント、バックアップ、購入の管理</small></b></div>`
+        + group([sw(vm, 'plane', '機内モード', { icon: ICON.plane, color: '#ff9500', dflt: false, fn: 'plane' }), row('Wi-Fi', { icon: ICON.wifi, color: '#007aff', go: 'settings/wifi', value: on(vm, 'wifi') ? 'kitamura-home' : 'オフ' }), sw(vm, 'bt', 'Bluetooth', { icon: ICON.bt, color: '#007aff' }), row('モバイル通信', { icon: ICON.cell, color: '#34c759', value: '' })])
         + group([row('通知', { icon: ICON.bell, color: '#ff3b30', go: 'settings/notify' }), row('一般', { icon: ICON.gear, color: '#8e8e93', go: 'settings/general' }), row('プライバシーとセキュリティ', { icon: ICON.hand, color: '#007aff', go: 'settings/privacy' }), row('パスワード', { icon: ICON.key, color: '#8e8e93', go: 'settings/passwords' })])
         + group([row('メッセージ', { icon: ICON.msg, color: '#34c759', go: 'settings/messages' }), row('電話', { icon: ICON.tel, color: '#34c759', go: 'settings/phone' }), row('ブラウザ', { icon: ICON.globe, color: '#007aff', go: 'settings/browser' })]) + '</div>', '');
     }
@@ -250,7 +250,7 @@
     if (page === 'detail') return { bar: { bg: '#fff', fg: '#111' }, html: `<div class="ap">${nav('ご利用明細', { backLabel: 'ホーム' })}<div class="ap-body">${group(CARD_TX.map(([d, n, y]) => row(esc(n), { sub: `${d}　1回払い`, value: `${y.toLocaleString()}円` })), '11月のご利用（12月27日 お支払い）', '身に覚えのないご利用があるときは、カードの裏の電話番号（ホシゾラカード 紛失・盗難デスク）にご連絡ください。')}</div></div>` };
     const total = CARD_TX.reduce((n, x) => n + x[2], 0);
     return { bar: { bg: '#1b2a5c', fg: '#fff' }, html: `<div class="ap ap-card"><div class="ap-card-top"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span>${S.logo.hoshizora(22)}ホシゾラカード</span><span></span></div><div class="ap-body">
-      <div class="ap-cc ${lock ? 'lock' : ''}"><span>HOSHIZORA CARD</span><b>**** **** **** 1932</b><small>KEIKO YAMADA　08/29</small>${lock ? '<em>利用停止中</em>' : ''}</div>
+      <div class="ap-cc ${lock ? 'lock' : ''}"><span>HOSHIZORA CARD</span><b>**** **** **** 1932</b><small>KEIKO KITAMURA　08/29</small>${lock ? '<em>利用停止中</em>' : ''}</div>
       <div class="ap-card-sum"><small>12月27日 お支払い予定額</small><b>${total.toLocaleString()}<span>円</span></b><small>ご利用可能額　${lock ? '0' : '290,000'}円</small></div>
       ${group([row('ご利用明細', { go: 'card/detail' }), sw(vm, 'cardnote', 'ご利用通知（アプリ・メール）', { sub: 'カードが使われるたびに、すぐにお知らせします' })])}
       ${group([row('カードの利用を一時停止する', { flag: 'cardLock', on: lock, sub: lock ? '新しいご利用を止めています。再開はいつでもできます' : 'カードが見当たらないときや、身に覚えのないご利用があるときに' })], 'セキュリティ')}
@@ -260,7 +260,7 @@
   /* ===== ヒツジ銀行のアプリの中のページ（ホームはシナリオの画面。ここは、そこから開く各メニュー） ===== */
   const BANK = {
     atm: () => ['スマホATM', '<p class="ap-p">提携ATMの画面で「スマホATM」を選び、表示された二次元コードをこのアプリで読み取ると、カードなしで入出金できます。</p>' + group([row('ご利用できるATM', { value: 'コンビニ・駅のATM' }), row('手数料', { value: '月3回まで無料' })])],
-    debit: (vm) => ['デビットカード', '<div class="ap-cc" style="background:linear-gradient(135deg,#1b6fa3,#5fb0e0)"><span>HITSUJI DEBIT</span><b>**** **** **** 6021</b><small>KEIKO YAMADA</small></div>' + group([row('11/14 スーパーまるやす', { value: '2,180円' }), row('11/02 書店ことのは', { value: '1,650円' })], '最近のご利用') + group([row('デビットカードの利用を止める', { flag: 'debitLock', on: !!vm.flags.debitLock })], 'セキュリティ')],
+    debit: (vm) => ['デビットカード', '<div class="ap-cc" style="background:linear-gradient(135deg,#1b6fa3,#5fb0e0)"><span>HITSUJI DEBIT</span><b>**** **** **** 6021</b><small>KEIKO KITAMURA</small></div>' + group([row('11/14 スーパーまるやす', { value: '2,180円' }), row('11/02 書店ことのは', { value: '1,650円' })], '最近のご利用') + group([row('デビットカードの利用を止める', { flag: 'debitLock', on: !!vm.flags.debitLock })], 'セキュリティ')],
     fx: () => ['外貨預金', '<p class="ap-p">外貨預金の口座はまだありません。</p>' + group([row('米ドル', { value: '1ドル＝151.20円' }), row('ユーロ', { value: '1ユーロ＝163.85円' })], '本日の為替レート（参考）', '外貨預金は預金保険の対象外です。為替が変わると、円に戻したときに元本を下回ることがあります。')],
     fund: () => ['投資信託', '<p class="ap-p">保有している投資信託はありません。</p>' + group([row('はじめての方へ', { sub: '投資信託は元本が保証されていない商品です。値下がりすることもあります' })], '', '当行の担当者が、SNSやメッセージアプリで投資のお誘いをすることはありません。')],
     loan: () => ['カードローン', '<p class="ap-p">ご利用には、お申し込みと審査が必要です。</p>' + group([row('金利', { value: '年 1.9%〜14.5%' }), row('ご利用限度額', { value: '10万円〜800万円' })], '', '「審査なしで貸せる」「先に保証料を振り込んで」という連絡は、当行をかたる詐欺です。')],
@@ -311,10 +311,10 @@
      シナリオの SMS（sc.smsThreads）も、ここの一覧に並ぶ。設定で「不明な差出人をフィルタ」をオンにすると、
      連絡先にない人からのメッセージは「不明な差出人」に分かれる（Apple の iPhone ユーザガイドと同じ動き） ===== */
   const THREADS = {
-    mom: { from: 'お母さん', when: '昨日', msgs: [['in', 'こんど送った柿、とどいた？'], ['out', 'とどいたよ！甘くておいしかった'], ['in', 'よかった。日曜日は18時に駅前ね']] },
-    card: { from: 'ホシゾラカード', when: '11/16', msgs: [['in', '【ホシゾラカード】11月分のお支払い金額が確定しました。くわしくは、ホシゾラカードの公式アプリでご確認ください。※このメッセージにURLは記載しておりません。']] },
+    mom: { from: 'お母さん', when: '昨日', msgs: [['in', 'こんど送ったみかん、とどいた？'], ['out', 'とどいたよ！甘くておいしかった'], ['in', 'よかった。日曜日は18時に駅前ね']] },
+    card: { from: 'ホシゾラカード', when: '11/16', msgs: [['in', '【ホシゾラカード】11月27日のお支払い金額が確定しました。くわしくは、ホシゾラカードの公式アプリでご確認ください。※このメッセージにURLは記載しておりません。']] },
     code: { from: '0120-36-1185', when: '11/10', unknown: true, msgs: [['in', 'ポチッと通販の確認コードは 482193 です。このコードを、ほかの人に教えないでください。']] },
-    yuki: { from: 'ゆうき', when: '11/2', msgs: [['in', '来月の誕生日、ケーキは何がいい？'], ['out', 'いちごのがいいな']] },
+    yuki: { from: 'ゆうき', when: '11/2', msgs: [['in', '来月の誕生日、ケーキはいちごのがいいな'], ['out', 'わかった。予約しておくね']] },
   };
   const BOXES = { all: 'メッセージ', unknown: '不明な差出人', spam: '迷惑メッセージ', deleted: '最近削除した項目' };
   const smsList = (vm) => {
@@ -476,7 +476,7 @@
     } else if (p === 'contacts') {
       const secs = CONTACTS.reduce((a, [k, n]) => { const s = a.find((x) => x.k === k); if (s) s.list.push(n); else a.push({ k, list: [n] }); return a; }, []);
       body = `<h2 class="ap-big">連絡先</h2><button type="button" class="ap-search" data-vm="find">${I.search}<span>検索</span>${I.mic}</button>
-        <div class="ap-me ct"><span>山</span><b>山田 恵子<small>マイカード　090-6218-4407</small></b></div>
+        <div class="ap-me ct"><span>北</span><b>北村 恵子<small>マイカード　090-6218-4407</small></b></div>
         ${secs.map((s) => `<h4 class="ap-sec" data-sec="${s.k}">${s.k}</h4>${s.list.map((n) => `<button type="button" class="ap-row ap-crow" data-go="phone:app:tel/c/${encodeURIComponent(n)}"><span>${esc(nameOf(n))}</span></button>`).join('')}`).join('')}
         <p class="ap-count">${CONTACTS.length}件の連絡先</p>`;
       over = `<div class="ap-idx" role="navigation" aria-label="索引">${INDEX.map((k) => `<button type="button" data-vm="ui" data-fn="telIdx" data-k="${k}">${k}</button>`).join('')}</div>`;

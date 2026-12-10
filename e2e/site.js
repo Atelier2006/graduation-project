@@ -158,7 +158,7 @@ async function answerAll(p, pick) {
     const reply = await t.textContent('.cl-in.talk:not(.typing)');
     check(reply.trim().length > 0, 'AI の返事が出ていない');
     await t.screenshot({ path: `${OUT}/talk.png` });
-    await act(t, 'hangup'); console.log('③ AI と話す', await finish(t, '見抜けた'), `（返事：${reply.trim()}）`);
+    await act(t, 'hangup'); console.log('③ AI と話す', await finish(t, '言いなりにならずに切った'), `（返事：${reply.trim()}）`);
     check((await t.textContent('.actlog')).includes('自由に話した（1回）'), '話した回数が記録されていない');
 
     // ⑥ SNSのメッセージで、相手（AI）と自由にやりとりする。選んだ年代も、サーバーに送られる

@@ -62,7 +62,7 @@ class Play(models.Model):
     ending = models.ForeignKey(Ending, on_delete=models.PROTECT, related_name="plays", verbose_name="結末")
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="plays", verbose_name="会員")
     session_key = models.CharField("セッション", max_length=40, blank=True, db_index=True)
-    check_count = models.PositiveSmallIntegerField("調べた回数", default=0)
+    check_count = models.PositiveSmallIntegerField("確かめた回数", default=0)
     decide_count = models.PositiveSmallIntegerField("決めた回数", default=0)
     hint_count = models.PositiveSmallIntegerField("ヒントの回数", default=0)
     talk_count = models.PositiveSmallIntegerField("AI と話した回数", default=0, help_text="電話の場面で、相手（AI）に送った回数。話した中身は保存しない")
@@ -79,10 +79,10 @@ class Play(models.Model):
 
 
 class PlayStep(models.Model):
-    """体験の中の行動（調べた・決めた・ヒント・話した）。入力した文字は送らず、シナリオに書いた決まった文だけを残す。"""
+    """体験の中の行動（確かめた・決めた・ヒント・話した）。入力した文字は送らず、シナリオに書いた決まった文だけを残す。"""
 
     CHECK, DECIDE, HINT, TALK = "check", "decide", "hint", "talk"
-    KIND_CHOICES = [(CHECK, "調べた"), (DECIDE, "決めた"), (HINT, "ヒント"), (TALK, "話した")]
+    KIND_CHOICES = [(CHECK, "確かめた"), (DECIDE, "決めた"), (HINT, "ヒント"), (TALK, "話した")]
     DEVICE_CHOICES = [("phone", "スマホ"), ("pc", "パソコン"), ("", "ー")]
 
     play = models.ForeignKey(Play, on_delete=models.CASCADE, related_name="steps", verbose_name="体験")

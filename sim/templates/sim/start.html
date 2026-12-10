@@ -12,6 +12,6 @@
       <label><input type="radio" name="sound" value="off" checked>音を出さない</label>
       <label><input type="radio" name="sound" value="on">音を出す</label></div></section>
   {% if not user.is_authenticated %}<div class="notice">ログインすると、体験の結果をマイページに残せます。</div>{% endif %}
-  <div class="btn-row"><button type="button" class="btn btn-main btn-lg" id="start" data-href="{% url 'sim:play' sc.slug %}">はじめる</button><a class="btn btn-sub" href="{% url 'sim:mode' %}">ほかの詐欺を選ぶ</a></div></div>
+  <div class="btn-row"><button type="button" class="btn btn-main btn-lg" id="start" data-href="{% url 'sim:play' sc.slug %}">はじめる</button><a class="btn btn-sub" href="{% url 'sim:mode' %}">ほかの体験を選ぶ</a></div></div>
 {% endblock %}
 {% block extra_js %}<script src="{% static 'sim/js/engine.js' %}"></script><script>SagiSim.page.start();</script>{% endblock %}

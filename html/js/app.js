@@ -112,19 +112,19 @@
     const list = scenarioList(); const played = list.filter((sc) => lastPlay(sc.id)).length;
     const ok = list.filter((sc) => { const p = lastPlay(sc.id); return p && kindOf(p) === 'ok'; }).length;
     const recent = latest(db.get('plays').filter((p) => S.scenarios[p.scenario]));
-    return { total: list.length, played, ok, pre: !!latestTest('pre'), post: !!latestTest('post'), next: nextScenario(), rate: pct(played, list.length), recent: recent && S.scenarios[recent.scenario] };
+    return { total: list.length, played, ok, pre: latestTest('pre'), post: latestTest('post'), next: nextScenario(), rate: pct(played, list.length), recent: recent && S.scenarios[recent.scenario] };
   }
   function journeyHTML(j) {
     const step = (n, done, href, title, sub, go) => `<li><a class="panel qstep${done ? ' done' : ''}" href="${href}"><span class="qnum">${n}</span><div><b>${title}</b><small>${sub}</small></div><span class="go">${go} →</span></a></li>`;
     return `<section class="journey" aria-labelledby="journey-h">
       <div class="journey-head"><h2 class="section-title" id="journey-h">${j.played ? 'あなたの進み具合' : 'はじめての方へ'}</h2>
         <p class="journey-meter"><span>体験した　<b>${j.played}</b> / ${j.total}</span><span>見抜けた　<b>${j.ok}</b></span></p></div>
-      <div class="bar thin" role="img" aria-label="${j.total}本のうち${j.played}本を体験済み"><i class="ok" style="width:${j.rate}%"></i></div>
+      <div class="bar thin" role="img" aria-label="${j.total}つのうち${j.played}つを体験済み"><i class="ok" style="width:${j.rate}%"></i></div>
       <ol class="quiz-steps journey-steps">
-        ${step(1, j.pre, '#/test/pre', '体験の前のテスト', j.pre ? '受けました' : '10問・3分ほど。今の力を確かめる', j.pre ? 'もう一度' : '受ける')}
-        ${step(2, j.played === j.total, j.next ? '#/start/' + j.next.id : '#/mode', 'シナリオを体験する', j.next ? `次は「${esc(j.next.no)} ${esc(j.next.title)}」` : 'すべて見抜けました', j.next ? 'はじめる' : '選ぶ')}
+        ${step(1, j.pre, '#/test/pre', '体験の前のテスト', j.pre ? `${j.pre.total}問中 ${j.pre.score}問 正解でした` : '10問・3分ほど。今の力を確かめる', j.pre ? 'もう一度' : '受ける')}
+        ${step(2, j.played === j.total, j.next ? '#/start/' + j.next.id : '#/mode', '体験する', j.next ? `次は「${esc(j.next.no)} ${esc(j.next.title)}」` : 'すべて見抜けました', j.next ? 'はじめる' : '選ぶ')}
         ${step(3, false, j.recent ? '#/explain/' + j.recent.id : '#/mode', '解説で振り返る', j.recent ? `「${esc(j.recent.no)} ${esc(j.recent.title)}」の解説を見る` : '体験のあと、見抜くポイントを画面で確かめる', '見る')}
-        ${step(4, j.post, '#/test/post', '体験の後のテスト', j.post ? '受けました。点数を比べてみましょう' : '同じ10問で、前と比べる', j.post ? 'もう一度' : '受ける')}
+        ${step(4, j.post, '#/test/post', '体験の後のテスト', j.post ? (j.pre ? `体験の前 ${j.pre.score}点 → 体験の後 ${j.post.score}点` : `${j.post.total}問中 ${j.post.score}問 正解でした`) : j.pre ? '同じ10問で、前と比べる' : '10問で、見抜けるようになったかを確かめる', j.post ? 'もう一度' : '受ける')}
       </ol></section>`;
   }
 
@@ -133,13 +133,13 @@
     document.title = '詐欺シミュ｜ネット犯罪体験教材';
     page.innerHTML = `<section class="mainimg">
       <div class="text"><h1>ネット詐欺を、<br>体験して学ぶ。</h1>
-      <p>宅配のSMS、ネット通販、突然の警告、SNSの投資話。<br>身近な場面を仮想のスマホとパソコンで体験し、<wbr>自分の判断を振り返ってみましょう。</p>
+      <p>宅配のSMS、ネット通販、突然の警告、SNSの投資話。<br>身近な場面を、画面の中のスマホとパソコンで体験します。<wbr>どこで気づけたかは、終わったあとに振り返れます。</p>
       <div class="btn-container"><a class="btn btn-main" href="#/mode">体験をはじめる <span aria-hidden="true">→</span></a></div></div>
       <div class="image"><img src="${S.IMG}desk.jpg" width="1200" height="800" alt="机の上でパソコンとスマートフォンを使う人"></div></section>
       <div class="wrap home-sections">
       ${journeyHTML(journey())}
       <section><h2 class="section-title">どの場面を体験しますか？</h2>${cards(false)}</section>
-      <aside class="notice"><b>体験の前に</b>検索欄には好きな言葉を入力できます。だまされた場合は、その後に何が起きるかも体験できます。最後に、自分が選んだ行動と見抜くポイントを確認しましょう。</aside>
+      <aside class="notice"><b>体験の前に</b>体験の中では、検索や電話も本物と同じように使えます。だまされる方を選ぶと、その後どうなるかまで進みます。</aside>
       <section class="home-more">
         <a class="more-card" href="#/test"><b>力だめしテスト</b><span>体験の前と後に同じ10問を解いて、正答率がどれだけ上がるか確かめます。</span></a>
         <a class="more-card" href="#/stats"><b>みんなの結果</b><span>このパソコンで体験した人が、どこで見抜き、どこでだまされたかを見られます。</span></a>
@@ -151,7 +151,7 @@
     const j = journey();
     page.innerHTML = `<div class="wrap"><h1 class="page-h">体験を選ぶ</h1><p class="page-lead">1つの体験は3〜8分ほどです（カードの右上が目安）。各場面で確かめられることを紹介します。</p>
       <p class="mode-progress">体験した <b>${j.played}</b> / ${j.total}　見抜けた <b>${j.ok}</b>${j.next ? `　<a href="#/start/${j.next.id}">次のおすすめ：${esc(j.next.no)} ${esc(j.next.title)} →</a>` : ''}</p>${cards(true)}
-      <p class="mt-4 small text-secondary">${j.pre ? '体験が終わったら、<a href="#/test/post">体験の後のテスト</a>で、前の点数と比べてみましょう。' : '体験の前に<a href="#/test/pre">体験の前のテスト</a>を受けておくと、体験のあとでどれだけ見抜けるようになったかを比べられます。'}</p></div>`;
+      <p class="mt-4 small text-secondary">${j.pre ? '体験が終わったら、<a href="#/test/post">体験の後のテスト</a>を受けると、前の点数と比べられます。' : '体験の前に<a href="#/test/pre">体験の前のテスト</a>を受けておくと、体験のあとでどれだけ見抜けるようになったかを比べられます。'}</p></div>`;
   }
 
   /* ===== 開始 ===== */
@@ -169,8 +169,8 @@
         <div class="sound" role="radiogroup" aria-label="音">
           <label><input type="radio" name="sound" value="off" ${sound !== 'on' ? 'checked' : ''}>音を出さない</label>
           <label><input type="radio" name="sound" value="on" ${sound === 'on' ? 'checked' : ''}>音を出す</label></div></section>
-      <div class="notice">体験した行動の記録（どこを調べ、何を選んだか）は、このブラウザの中に残ります。</div>
-      <div class="btn-row"><button type="button" class="btn btn-main btn-lg" id="start">はじめる</button><a class="btn btn-sub" href="#/mode">ほかの詐欺を選ぶ</a></div></div>`;
+      <div class="notice">体験した行動の記録（どこを確かめ、何を選んだか）は、このブラウザの中に残ります。</div>
+      <div class="btn-row"><button type="button" class="btn btn-main btn-lg" id="start">はじめる</button><a class="btn btn-sub" href="#/mode">ほかの体験を選ぶ</a></div></div>`;
     document.getElementById('start').addEventListener('click', () => {
       const v = (page.querySelector('input[name=sound]:checked') || {}).value || 'off';
       pref.set('sound', v);
@@ -203,7 +203,7 @@
     if (!sc) { renderMissing('この結果は見つかりませんでした。記録を消したか、別のブラウザで体験した結果です。'); return; }
     const e = sc.endings[p.ending] || sc.endings.quit;
     document.title = `結果：${e.title}｜詐欺シミュ`;
-    const tag = { check: '調べた', decide: '決めた', hint: 'ヒント' }; const dev = { phone: 'スマホ', pc: 'パソコン' };
+    const tag = { check: '確かめた', decide: '決めた', hint: 'ヒント' }; const dev = { phone: 'スマホ', pc: 'パソコン' };
     const count = (k) => p.log.filter((l) => l.kind === k).length;
     const all = db.get('plays').filter((x) => x.scenario === p.scenario); const same = all.filter((x) => x.ending === p.ending).length;
     const next = nextScenario(sc.id); const postDone = !!latestTest('post');
@@ -213,11 +213,11 @@
         <p class="mt-2">${e.short || ''}</p>${e.after ? `<p class="mt-2">${e.type === 'ng' ? '<b>その後：</b>' : ''}${e.after}</p>` : ''}
         ${all.length > 1 ? `<p class="result-same">この結末になった人：体験した${all.length}回のうち <b>${pct(same, all.length)}%</b></p>` : ''}</section>
       <h2 class="sec-h">あなたの行動</h2>
-      <div class="panel"><p class="mb-2">「調べる」操作をした回数：<b>${count('check')}回</b>　／　ヒント：${count('hint')}回</p>
+      <div class="panel"><p class="mb-2">確かめた回数：<b>${count('check')}回</b>　／　ヒント：${count('hint')}回</p>
         <ol class="actlog">${p.log.length ? p.log.map((l) => `<li><span class="tag ${l.kind}">${tag[l.kind]}</span>${l.dev ? `<span class="tag dev">${dev[l.dev]}</span>` : ''}<span>${esc(l.label)}</span></li>`).join('') : '<li>記録はありません</li>'}</ol></div>
       <div class="btn-row"><a class="btn btn-main btn-lg" href="#/explain/${sc.id}">解説を見る</a><a class="btn btn-sub" href="#/start/${sc.id}">もう一度体験する</a><a class="btn btn-sub" href="#/stats">みんなの結果を見る</a></div>
       <h2 class="sec-h">次はこれ</h2><div class="quiz-steps">
-        ${next ? step(esc(next.no), '#/start/' + next.id, `${esc(next.title)}を体験する`, esc(scene(next.id).scene_title), 'はじめる') : step('✓', '#/mode', 'ほかのシナリオは、すべて見抜けました', 'もう一度体験して、ちがう選び方も試せます', '選ぶ')}
+        ${next ? step(esc(next.no), '#/start/' + next.id, `${esc(next.title)}を体験する`, esc(scene(next.id).scene_title), 'はじめる') : step('✓', '#/mode', 'ほかの体験は、すべて見抜けました', 'もう一度体験して、ちがう選び方も試せます', '選ぶ')}
         ${step('✎', '#/test/post', '体験の後のテスト', postDone ? 'もう一度受けて、点数を比べられます' : '体験の前のテストと、同じ10問で比べる', '受ける')}
         ${step('☎', '#/help', '困ったときの相談先', '#9110・188 など、本物の窓口', '見る')}</div></div>`;
   }
@@ -232,13 +232,13 @@
         <ol>${p.items.map((t, i) => { const g = good || t.startsWith('✓'); return `<li><span class="pnum ${g ? 'good' : ''}">${i + 1}</span><span>${t.replace(/^✓/, '')}</span></li>`; }).join('')}</ol></div>`;
     };
     page.innerHTML = `<div class="wrap"><h1 class="page-h">解説：${esc(sc.no)} ${esc(sc.title)}</h1>
-      <p class="page-lead">体験した画面に、見るとよかった場所の印を付けました。<span class="mark-red">赤い番号</span>＝見抜くポイント、<span class="mark-green">緑の番号</span>＝確かめると分かること です。</p>
+      <p class="page-lead">体験した画面に、見るとよかった場所の印を付けました。<span class="mark-red">赤い番号</span>＝見抜くポイント、<span class="mark-green">緑の番号</span>＝確かめると分かることです。</p>
       <h2 class="sec-h">見抜くポイント</h2>${x.points.map((p) => point(p, false)).join('')}
       <h2 class="sec-h">${esc(x.checksTitle || 'こうすれば確かめられる')}</h2>${x.checks.map((p) => point(p, true)).join('')}
       <h2 class="sec-h">こうすれば防げる</h2><div class="panel"><ul class="list-dot">${x.prevent.map((t) => `<li>${t}</li>`).join('')}</ul></div>
       <h2 class="sec-h">だまされてしまったら</h2><div class="panel"><ul class="list-dot">${x.ifScammed.map((t) => `<li>${t}</li>`).join('')}</ul></div>
       <h3 class="h5 fw-bold mt-4 mb-3">相談先（本物の窓口）</h3>${contactsHTML()}
-      <div class="btn-row"><a class="btn btn-main btn-lg" href="#/mode">ほかの詐欺も体験する</a><a class="btn btn-sub" href="#/start/${sc.id}">もう一度体験する</a><a class="btn btn-sub" href="#/test">力だめしテスト</a></div></div>`;
+      <div class="btn-row"><a class="btn btn-main btn-lg" href="#/mode">ほかの体験を選ぶ</a><a class="btn btn-sub" href="#/start/${sc.id}">もう一度体験する</a><a class="btn btn-sub" href="#/test">力だめしテスト</a></div></div>`;
     S.fitMinis(page);
   }
 
@@ -251,7 +251,7 @@
       <p class="page-lead">同じ${D.questions.length}問を、体験の<b>前</b>と<b>後</b>に解きます。点数を比べると、体験でどれだけ見抜けるようになったかが分かります。問題と選択肢の順番は、受けるたびに入れ替わります。</p>
       <div class="quiz-steps">
         <a class="panel qstep" href="#/test/pre"><span class="qnum">1</span><div><b>体験の前のテスト</b><small>${last(pre)}</small></div><span class="go">受ける →</span></a>
-        <a class="panel qstep" href="#/mode"><span class="qnum">2</span><div><b>6つのシナリオを体験する</b><small>フィッシング・偽通販・サポート詐欺・ワンクリック詐欺など</small></div><span class="go">選ぶ →</span></a>
+        <a class="panel qstep" href="#/mode"><span class="qnum">2</span><div><b>6つの詐欺を体験する</b><small>フィッシング・偽通販・サポート詐欺・ワンクリック詐欺など</small></div><span class="go">選ぶ →</span></a>
         <a class="panel qstep" href="#/test/post"><span class="qnum">3</span><div><b>体験の後のテスト</b><small>${last(post)}</small></div><span class="go">受ける →</span></a>
         <a class="panel qstep" href="#/survey"><span class="qnum">4</span><div><b>アンケートに答える</b><small>${surveyed ? '答えてくれてありがとうございます' : '1分で終わります'}</small></div><span class="go">答える →</span></a>
       </div>${localNote}</div>`;
@@ -264,7 +264,7 @@
     const qs = shuffle(D.questions).map((q) => ({ ...q, choices: shuffle(q.choices) }));
     page.innerHTML = `<div class="wrap narrow"><nav class="trail" aria-label="現在地"><a href="#/test">力だめしテスト</a><span>${PHASE[phase]}のテスト</span></nav>
       <h1 class="page-h">${PHASE[phase]}のテスト</h1>
-      <p class="page-lead">全${qs.length}問です。いちばん正しいと思うものを1つ選んでください。${phase === 'pre' ? '分からなくても大丈夫。今の自分の考えで選びましょう。' : ''}</p>
+      <p class="page-lead">全${qs.length}問です。いちばん正しいと思うものを1つ選んでください。${phase === 'pre' ? '分からない問題も、今の考えで選んでください。点数は、体験の後と比べるために使います。' : ''}</p>
       <div class="alert alert-danger" id="quiz-error" role="alert" hidden></div>
       <form class="quiz" novalidate>${qs.map((q, i) => `<fieldset class="panel qbox" id="${q.id}"><legend><span class="qno">問${i + 1}</span>${esc(q.text)}</legend>
         ${q.choices.map((c) => `<label class="qchoice"><input type="radio" name="${q.id}" value="${c.id}"><span>${esc(c.text)}</span></label>`).join('')}</fieldset>`).join('')}
@@ -300,7 +300,7 @@
     const rate = pct(a.score, a.total);
     let compare = '';
     if (pre && post) {
-      const note = post.score > pre.score ? '（見抜ける問題が増えました）' : post.score === pre.score ? '（同じ点数でした。解説を読み直してみましょう）' : '（前より下がりました。解説をもう一度確かめましょう）';
+      const note = post.score > pre.score ? '（見抜ける問題が増えました）' : post.score === pre.score ? '（同じ点数でした。まちがえた問題の解説は、下にあります）' : '（前より下がりました。まちがえた問題の解説は、下にあります）';
       compare = `<p class="mt-2">体験の前 <b>${pre.score}点</b> → 体験の後 <b>${post.score}点</b>${note}</p>`;
     }
     const byId = Object.fromEntries(D.questions.map((q) => [q.id, q]));
@@ -370,9 +370,9 @@
       const ok = pct(n('ok'), total), ng = pct(n('ng'), total), quit = pct(n('quit'), total);
       return `<section class="panel stat"><h3 class="h5 fw-bold">${esc(sc.no)} ${esc(sc.title)}<small>${total}回</small></h3>${total ? `
         <div class="bar" role="img" aria-label="見抜けた ${ok}%、だまされた ${ng}%、途中でやめた ${quit}%">${bar('ok', ok)}${bar('ng', ng)}${bar('quit', quit)}</div>
-        <ul class="legend"><li><i class="ok"></i>見抜けた ${ok}%</li><li><i class="ng"></i>だまされた ${ng}%</li><li><i class="quit"></i>やめた ${quit}%</li></ul>
-        <h4 class="stat-h">「調べる」操作をした人・しなかった人の、見抜けた割合</h4>
-        ${pair(`調べた（${checked.length}回）`, 'ok', okOf(checked), okOf(checked) + '%')}${pair(`調べなかった（${unchecked.length}回）`, 'ok', okOf(unchecked), okOf(unchecked) + '%')}
+        <ul class="legend"><li><i class="ok"></i>見抜けた ${ok}%</li><li><i class="ng"></i>だまされた ${ng}%</li><li><i class="quit"></i>途中でやめた ${quit}%</li></ul>
+        <h4 class="stat-h">確かめた人・確かめなかった人の、見抜けた割合</h4>
+        ${pair(`確かめた（${checked.length}回）`, 'ok', okOf(checked), okOf(checked) + '%')}${pair(`確かめなかった（${unchecked.length}回）`, 'ok', okOf(unchecked), okOf(unchecked) + '%')}
         ${top.length ? `<h4 class="stat-h">だまされた人が、最後に選んだこと</h4><ol class="traps">${top.map(([l, c]) => `<li>${esc(l)}<small>${c}人</small></li>`).join('')}</ol>` : ''}`
         : '<p class="text-secondary mb-0">まだ体験した人がいません。</p>'}</section>`;
     }).join('');
@@ -382,7 +382,7 @@
     const avg = (k) => (Math.round((sv.reduce((s, r) => s + r[k], 0) / sv.length) * 10) / 10).toFixed(1);
     page.innerHTML = `<div class="wrap"><h1 class="page-h">みんなの結果</h1>
       <p class="page-lead">このブラウザで体験した人の結果です。展示会などで1台のパソコンをみんなで使うと、そのパソコンで体験したみんなの結果になります。</p>
-      <h2 class="sec-h">シナリオごとの結果</h2><div class="stat-grid">${rows}</div>
+      <h2 class="sec-h">体験ごとの結果</h2><div class="stat-grid">${rows}</div>
       <h2 class="sec-h">力だめしテスト（体験の前と後）</h2>
       <div class="panel">${pair(`体験の前（${pre.n}回）`, 'pre', pre.rate, pre.rate + '%')}${pair(`体験の後（${post.n}回）`, 'ok', post.rate, post.rate + '%')}
         <p class="small text-secondary mt-2 mb-0">平均の正答率です。同じ10問を、体験の前と後に解いてもらっています。</p></div>
@@ -400,13 +400,13 @@
     const pre = latestTest('pre'), post = latestTest('post');
     const tagCls = { ok: 'check', ng: 'ng', quit: 'dev' };
     page.innerHTML = `<div class="wrap"><h1 class="page-h">自分の記録</h1>
-      <p class="page-lead">見抜けたシナリオ：<b>${okCount}</b> / ${S.order.length}本</p>
-      <h2 class="sec-h">シナリオごとの記録</h2><div class="progress-grid">${scenarioList().map((sc) => { const p = best[sc.id];
+      <p class="page-lead">見抜けた体験：<b>${okCount}</b> / ${S.order.length}</p>
+      <h2 class="sec-h">体験ごとの記録</h2><div class="progress-grid">${scenarioList().map((sc) => { const p = best[sc.id];
         return `<a class="panel prog ${p ? kindOf(p) : ''}" href="${p ? '#/result/' + p.id : '#/start/' + sc.id}"><small>${esc(sc.no)} ${esc(sc.title)}</small><b>${p ? KIND[kindOf(p)] : 'まだ体験していません'}</b><span>${p ? date(p.at) : '体験する →'}</span></a>`; }).join('')}</div>
       <h2 class="sec-h">力だめしテスト</h2><div class="panel">${pre || post
         ? `${pair('体験の前', 'pre', pre ? pct(pre.score, pre.total) : 0, pre ? `${pre.score}/${pre.total}` : 'ー')}${pair('体験の後', 'ok', post ? pct(post.score, post.total) : 0, post ? `${post.score}/${post.total}` : 'ー')}<p class="small text-secondary mt-2 mb-0">いちばん新しい結果です。</p>`
-        : '<p class="mb-0">まだテストを受けていません。<a href="#/test/pre">体験の前のテスト</a>から始めましょう。</p>'}</div>
-      <h2 class="sec-h">体験の履歴</h2><div class="panel">${plays.length ? `<table class="table mb-0"><thead><tr><th>日時</th><th>シナリオ</th><th>結果</th><th>調べた</th><th></th></tr></thead><tbody>
+        : '<p class="mb-0">まだテストを受けていません。最初は<a href="#/test/pre">体験の前のテスト</a>（10問）です。</p>'}</div>
+      <h2 class="sec-h">体験の履歴</h2><div class="panel">${plays.length ? `<table class="table mb-0"><thead><tr><th>日時</th><th>体験</th><th>結果</th><th>確かめた</th><th></th></tr></thead><tbody>
         ${plays.slice(0, 30).map((p) => { const sc = S.scenarios[p.scenario]; if (!sc) return ''; const k = kindOf(p);
           return `<tr><td>${date(p.at)}</td><td>${esc(sc.no)} ${esc(sc.title)}</td><td><span class="tag ${tagCls[k]}">${KIND[k]}</span></td><td>${p.log.filter((l) => l.kind === 'check').length}回</td><td><a href="#/result/${p.id}">くわしく</a></td></tr>`; }).join('')}
         </tbody></table>` : '<p class="mb-0">まだ体験していません。<a href="#/mode">体験を選ぶ</a></p>'}</div>
@@ -440,8 +440,8 @@
   function renderAbout() {
     docPage('このサイトについて・使い方', '詐欺シミュは、ネット詐欺の場面を、仮想のスマホとパソコンで体験して学ぶ教材です（チームFの卒業制作）。本物のスマホやパソコンには何も起きません。', `
       <h2>だれのための教材か</h2><p>スマホやパソコンを毎日使うすべての人、とくに「自分はだまされない」と思っている人や、家族のことが心配な人のための教材です。展示会では、来場者の方や保護者の方にも体験していただけます。</p>
-      <h2>使い方（1回 15〜40分ほど）</h2><ol><li><a href="#/test/pre">体験の前のテスト</a>（10問）で、今の力を確かめます。</li><li><a href="#/mode">体験を選ぶ</a>から、シナリオを選んで体験します。1つ3〜8分ほどです。</li><li>体験が終わったら、結果と<b>解説</b>で、見るとよかった場所と自分の行動を振り返ります。</li><li><a href="#/test/post">体験の後のテスト</a>で、同じ10問を解いて点数を比べます。</li></ol>
-      <h2>シナリオ</h2><ul>${scenarioList().map((sc) => `<li><a href="#/start/${sc.id}">${esc(sc.no)} ${esc(sc.title)}</a>：${esc(scene(sc.id).scene_title)}（${esc(sc.minutes)}）</li>`).join('')}</ul>
+      <h2>使い方（1回 15〜40分ほど）</h2><ol><li><a href="#/test/pre">体験の前のテスト</a>（10問）で、今の力を確かめます。</li><li><a href="#/mode">体験を選ぶ</a>から、体験したいものを選びます。1つ3〜8分ほどです。</li><li>体験が終わったら、結果と<b>解説</b>で、見るとよかった場所と自分の行動を振り返ります。</li><li><a href="#/test/post">体験の後のテスト</a>で、同じ10問を解いて点数を比べます。</li></ol>
+      <h2>体験の一覧</h2><ul>${scenarioList().map((sc) => `<li><a href="#/start/${sc.id}">${esc(sc.no)} ${esc(sc.title)}</a>：${esc(scene(sc.id).scene_title)}（${esc(sc.minutes)}）</li>`).join('')}</ul>
       <h2>体験の画面の操作</h2><dl><dt>画面</dt><dd>パソコンやタブレットでは、仮想パソコンと仮想スマホが並んで出ます。スマホで開いたときは、下のボタンで切り替えます。</dd><dt>スマホのホーム</dt><dd>仮想スマホの下の白い線を押すと、ホーム画面に戻ります。電話・カレンダー・設定などのアプリも使えます。</dd><dt>調べる</dt><dd>検索・公式アプリ・ブックマーク・家族への電話など、本物と同じように確かめられます。確かめた行動は記録され、結果で振り返れます。</dd><dt>ヒント</dt><dd>迷ったら上の「ヒント」を押すと、見るとよい場所が光ります。</dd><dt>やめる</dt><dd>いつでも「やめる」で体験を終えられます。</dd><dt>文字サイズ</dt><dd>右上の「大」で、このサイトの文字を大きくできます。</dd></dl>
       <h2>体験に出てくる名前について</h2><p>体験に出てくる会社・お店・サイト・アドレス・電話番号・人の名前は、すべて架空です。実在の会社とは関係ありません。画面の作りは、本物らしさのために、よくあるサイトの形に似せています。<a href="#/help">相談先</a>のページの番号と、公的機関のリンクだけが本物です。</p><p>体験と同じことを、本物のサイトや本物の電話番号で試さないでください。</p>
       <h2>おすすめの環境</h2><p>パソコンの Chrome・Edge・Safari・Firefox の新しい版。スマホやタブレットでも体験できます。画面の大きなパソコンだと、スマホとパソコンを並べて見られて体験しやすくなります。</p><p>このHTML版では、電話の場面は決まったセリフで進みます（AI の相手と自由に話す機能は、Django 版で使えます）。</p>
@@ -458,7 +458,7 @@
   }
   function renderPrivacy() {
     docPage('プライバシーポリシー', 'このHTML版は、記録をどこにも送りません。体験の中で入力した文字（偽のフォームに入れたカード番号や、検索した言葉など）は、記録にも残しません。', `
-      <h2>1. 残す情報（このブラウザの中だけ）</h2><dl><dt>体験の記録</dt><dd>選んだシナリオ、結末、日時と、「確かめた」「決めた」などの行動。行動は、シナリオに決めて書いた文（例：「公式アプリで荷物を確かめた」）だけを残します。</dd><dt>テストとアンケート</dt><dd>力だめしテストの答えと点数、アンケートの答えと感想。</dd><dt>設定</dt><dd>文字サイズと音の設定。</dd></dl>
+      <h2>1. 残す情報（このブラウザの中だけ）</h2><dl><dt>体験の記録</dt><dd>選んだ体験、結末、日時と、「確かめた」「決めた」などの行動。行動は、体験ごとに決めて書いた文（例：「公式アプリで荷物を確かめた」）だけを残します。</dd><dt>テストとアンケート</dt><dd>力だめしテストの答えと点数、アンケートの答えと感想。</dd><dt>設定</dt><dd>文字サイズと音の設定。</dd></dl>
       <h2>2. 使い方</h2><ul><li>体験の結果・自分の記録・解説で、記録を見せるため</li><li>「みんなの結果」で、このブラウザで体験した人の割合や平均を出すため</li></ul>
       <h2>3. ほかの人に渡すこと</h2><p>記録は、このブラウザの保存場所（localStorage）にだけ入れます。サーバーやほかの会社に送ることはありません。</p>
       <h2>4. 記録を消したいとき</h2><p><a href="#/records">自分の記録</a>のページの「記録をすべて消す」で、いつでも消せます。展示会などで1台のパソコンを交代で使うときは、次の人に交代する前に消してください。</p>

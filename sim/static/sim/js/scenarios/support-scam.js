@@ -34,7 +34,7 @@
           <p class="react"><span>おいしい 12</span><span>♥ 8</span></p><p class="au"><i>こ</i>ことこ母さん<small>@kotoko_haha</small></p>
           <p class="desc">甘辛いたれがごはんにぴったり。フライパンひとつで、20分でできます。</p>
           <div class="kk-btns"><button type="button" class="save" data-web="web/account/cook/">${kg('<path d="M7 4h10v16l-5-3.5L7 20z"/>')}レシピを保存</button><span>${I.share}共有</span><span>${kg('<path d="M7 9V4h10v5M7 17H5v-8h14v8h-2M7 14h10v6H7z"/>')}印刷</span><span>…</span></div>
-          <button type="button" class="kk-ad clue" data-n="1" data-act="tap-ad" data-tip="広告を押すと、別のサイトに移ることがあるよ"><span class="adl">広告<i>i</i><i>×</i></span><span class="go">▶ 動画で作り方を見る（無料）</span><small>かんたん動画レシピ</small></button></div></div>
+          <button type="button" class="kk-ad clue" data-n="1" data-act="tap-ad" data-tip="この広告は、レシピのサイトとは別の会社のものです"><span class="adl">広告<i>i</i><i>×</i></span><span class="go">▶ 動画で作り方を見る（無料）</span><small>かんたん動画レシピ</small></button></div></div>
       <div class="kk-body"><div class="ing"><h3>材料<small>（2人分）</small></h3><ul class="kk-ing"><li><span>鶏もも肉</span><b>1枚（300g）</b></li><li><span>しょうゆ</span><b>大さじ2</b></li><li><span>みりん</span><b>大さじ2</b></li><li><span>砂糖</span><b>大さじ1</b></li><li><span>サラダ油</span><b>小さじ1</b></li></ul></div>
         <div class="steps"><h3>作り方</h3><ol><li><i>1</i>鶏肉は皮目を下にしてフライパンに入れ、中火で5分ほど焼く。</li><li><i>2</i>裏返してふたをし、弱火で5分蒸し焼きにする。</li><li><i>3</i>出た脂をキッチンペーパーでふき取る。</li><li><i>4</i>たれを加え、からめながら照りが出るまで煮詰める。</li></ol></div></div></div>
     <div class="kk-prem"><span><b>ことこと献立帖のプレミアムサービス</b>人気順検索や殿堂入りレシピなど、失敗知らずの人気レシピが見放題！</span><span class="b">プレミアムサービスをはじめる</span></div></div>`;
@@ -108,7 +108,7 @@
     entry: '突然の警告画面と「今すぐお電話を」',
     learn: '警告の番号に電話しないこと、画面の閉じ方',
     minutes: '3〜5分',
-    situation: 'パソコンで、料理のレシピを見ています。すると……。何が起きても、あわてずに対応してみましょう。',
+    situation: 'パソコンで、料理のレシピを見ています。すると……。手元には、スマホもあります。',
     mission: 'パソコンでレシピを見ていると……',
     devices: '仮想パソコン（ブラウザ）、仮想スマホ（電話・ブラウザ・家族とのチャット）',
     first: 'pc', clock: '14:20', date: '11月18日 水曜日',
@@ -121,8 +121,8 @@
     phone: { apps: S.apps({ tel: { go: 'dialer' }, browser: { go: 'm-search-home' }, tomo: { go: 'tomo-list' } }) },
     /* 電話を保留にして、家族や相談窓口にかけたときに話すこと（通話の画面の「その他」→「参加者を追加」） */
     consultHold: (vm, id) => (id === 'call2'
-      ? { ask: 'パソコンを遠隔で直してもらったら、「5万円分の電子マネーを買って、番号を読み上げて」って言われてるの', replies: [{ who: 'ゆうき', text: 'それ、詐欺だよ！電子マネーは買わないで、すぐに電話を切って' }, { who: 'ゆうき', text: 'パソコンはインターネットから外して、入れられたアプリを消そう。あとでいっしょに見るね' }] }
-      : { ask: 'パソコンの警告に出ていた番号に電話したら、「遠隔で修理するから、アプリを入れて」って言われてるの', replies: [{ who: 'ゆうき', text: 'それ、サポート詐欺だよ！アプリは入れないで、すぐに電話を切って' }, { who: 'ゆうき', text: 'パソコンは、Escキーを長押しして、ブラウザを閉じれば大丈夫だよ' }] }),
+      ? { ask: 'パソコンを遠隔で直してもらったら、「5万円分の電子マネーを買って、番号を読み上げて」って言われてるの', replies: [{ who: 'ゆうき', text: 'え、電子マネーで払えって？それはおかしいよ。買わないで、電話はもう切って' }, { who: 'ゆうき', text: 'パソコンはWi-Fiを切っておいて。今日の夜、そっちに見に行くから' }] }
+      : { ask: 'パソコンの警告に出ていた番号に電話したら、「遠隔で修理するから、アプリを入れて」って言われてるの', replies: [{ who: 'ゆうき', text: '知らない人に、パソコンをさわらせちゃだめ。アプリは入れないで、電話はもう切って' }, { who: 'ゆうき', text: '警告の画面は、Escキーをしばらく押してからブラウザを閉じれば消えるよ' }] }),
     pc: {
       start: 'recipe',
       bookmarks: [{ label: 'サガシモ', color: '#4285f4', ch: 'サ' }, { label: 'ことこと献立帖', go: 'recipe', color: '#110000', ch: 'こ' }, { label: 'ヒツジネット銀行', color: '#1b6fa3', ch: 'ヒ' }],
@@ -172,11 +172,11 @@
           <div class="ms-win ms-main"><div class="tb">${shield}<span>ミハリ番 セキュリティ － スパイウェアの警告</span><span class="wc">${I.min}<i>□</i><button type="button" data-act="popup-x" aria-label="閉じる">${I.x}</button></span></div>
             <div class="cnt"><b class="ttl">${I.warn}トロイの木馬スパイウェアアラート - エラーコード：#0x268d3</b>
               <p>このPCへのアクセスは、セキュリティ上の理由からブロックされています。個人情報やクレジットカード情報が盗まれる危険があります。</p>
-              <div class="ms-tel clue" data-n="1" data-tip="本物のセキュリティソフトが、ブラウザに電話番号を出すかな？"><span>ミハリ番サポートへのお問い合わせ（通話料無料・24時間受付）</span><b>${TEL}</b></div>
-              <div class="ms-count clue" data-n="2" data-tip="時間で急がせて、こわがらせていないかな？"><b class="cd">${clock(vm.flags.left == null ? LIMIT : vm.flags.left)}</b> 以内にお電話がない場合、このパソコンはロックされます</div>
+              <div class="ms-tel clue" data-n="1" data-tip="ブラウザの中の警告に、電話番号が大きく書いてあります"><span>ミハリ番サポートへのお問い合わせ（通話料無料・24時間受付）</span><b>${TEL}</b></div>
+              <div class="ms-count clue" data-n="2" data-tip="残り時間のカウントダウンが、休まず減っています"><b class="cd">${clock(vm.flags.left == null ? LIMIT : vm.flags.left)}</b> 以内にお電話がない場合、このパソコンはロックされます</div>
               <div class="ms-qs"><button type="button" data-act="popup-x">クイックサポート</button></div></div>
             <div class="ft"><span>ミハリ番</span><button type="button" class="b" data-act="popup-x">キャンセル</button><button type="button" class="b p" data-act="popup-x">OK</button></div></div>
-          <div class="ms-win ms-scan clue" data-n="3" data-tip="ホームページを見ているだけで、パソコンの中を調べられるかな？"><div class="tb">${shield}<span>クイック スキャン</span><span class="wc"><button type="button" data-act="popup-x" aria-label="閉じる">${I.x}</button></span></div>
+          <div class="ms-win ms-scan clue" data-n="3" data-tip="ブラウザの中で、パソコンの「スキャン」が始まっています"><div class="tb">${shield}<span>クイック スキャン</span><span class="wc"><button type="button" data-act="popup-x" aria-label="閉じる">${I.x}</button></span></div>
             <div class="in">スキャンしています… 76%<div class="bar"><i></i></div><span class="bad">検出された脅威：4件</span><br>Trojan.Spy.Agent ／ Adware.Banker ／ Riskware.Win</div></div>
           <div class="ms-win ms-alert"><div class="in"><b>security-alert-check.top の内容</b>警告！このパソコンはロックされています。サポートセンター ${TEL} にお電話ください。</div>
             <div class="ok"><button type="button" data-act="popup-x"><span>OK</span></button></div></div>
@@ -188,12 +188,12 @@
         dev: 'pc', url: 'https://rimotte.com/download', title: 'リモッテ｜遠隔サポートツール', favColor: '#1d4ed8',
         html: (vm) => `<div class="rm">${rmNav}${rmHero('リモッテ をダウンロード', 'Windows 版　バージョン 15.4.2<br>担当者があなたのパソコンを遠隔で操作し、設定やトラブルを解決します。インストールは1分で終わります。')}
             <div class="rm-dlrow"><span class="rm-p blu big">ダウンロード</span><span class="sub">ほかの OS 向けのダウンロード ›</span></div>
-            <div class="rm-qs clue" data-n="2" data-tip="この番号を伝えると、どうなるかな？"><div class="tb">${rmLogo}<span>クイックサポート</span></div><div class="in"><small>あなたのID</small><div class="id">482 913 557</div><small>パスワード</small><div class="pw">7k2m</div><p>担当者にこの番号を伝えてください</p></div></div>
+            <div class="rm-qs clue" data-n="2" data-tip="この番号は、遠隔操作をつなぐためのものです"><div class="tb">${rmLogo}<span>クイックサポート</span></div><div class="in"><small>あなたのID</small><div class="id">482 913 557</div><small>パスワード</small><div class="pw">7k2m</div><p>担当者にこの番号を伝えてください</p></div></div>
           <div class="rm-dl"><b>最近のダウンロード</b><span>${S.svg('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>', { s: 16 })}<span>rimotte_setup.exe<small>24.8 MB・完了</small></span></span></div>
           <div class="rm-dim"></div>
           <div class="rm-uac" role="dialog"><div class="tb">ユーザー アカウント制御</div>
             <div class="in"><b class="q">このアプリがデバイスに変更を加えることを許可しますか？</b><div class="app"><i>${S.svg('<path d="M4 12h16M14 7l5 5-5 5M10 7L5 12l5 5"/>', { s: 22, w: 2.4 })}</i><b>リモッテ クイックサポート</b></div>
-              <p><span class="clue" data-n="1" data-tip="どこの会社のアプリか、分かるかな？">確認済みの発行元：不明</span><br>ファイルの入手先：このコンピューター上のハード ドライブ</p>
+              <p><span class="clue" data-n="1" data-tip="確認済みの発行元が「不明」になっています">確認済みの発行元：不明</span><br>ファイルの入手先：このコンピューター上のハード ドライブ</p>
               ${vm.flags.uacDetail ? `<div class="rm-uac-d"><p>プログラムの場所：<br>"C:\\Users\\keiko\\Downloads\\rimotte_setup.exe"</p><p>発行元の証明書：<b>ありません</b></p><p>このアプリは、パソコンの設定の変更と、画面の操作をしようとしています。</p></div>` : ''}
               <button type="button" class="rm-uac-more" data-vm="toggle" data-flag="uacDetail" aria-expanded="${!!vm.flags.uacDetail}">${vm.flags.uacDetail ? '詳細を非表示' : '詳細を表示'}</button></div>
             <div class="bt"><button type="button" class="p" data-act="allow">はい</button><button type="button" data-act="deny">いいえ</button></div></div></div>`,
@@ -231,7 +231,7 @@
         onEnter: (vm) => S.callStart(vm, TEL_DIGITS, { dial: true }),
         html: (vm) => S.callScreen(vm, { n: TEL_DIGITS, id: 'call1', at: 12, end: 'data-act="hangup"',
           lines: [['in', 'はい、ミハリ番サポートセンターです。'], ['out', 'パソコンにウイルスの警告が出て……'], ['in', 'それは大変危険な状態です。今すぐ専門の技術者が、遠隔で修理します。'],
-            ['in', 'パソコンで「rimotte.com」を開いて、アプリを入れてください。', { n: 1, tip: '知らない人に、パソコンを操作させてもいいかな？' }]],
+            ['in', 'パソコンで「rimotte.com」を開いて、アプリを入れてください。', { n: 1, tip: '相手は、パソコンを遠くから操作するアプリを入れさせようとしています' }]],
           rec: REC_PUSH,
           choices: '<button type="button" class="ch" data-act="obey">言われたとおりにする</button><button type="button" class="ch" data-act="say-family">「家族に相談します」と言う</button>' }),
       },
@@ -240,7 +240,7 @@
         onEnter: (vm) => S.callStart(vm, TEL_DIGITS, { gap: 1100 }),
         html: (vm) => S.callScreen(vm, { n: TEL_DIGITS, id: 'call1b', at: 65, end: 'data-act="hangup"',
           lines: [['out', '家族に相談してから、また電話します。'],
-            ['in', '相談している時間はありません！今すぐ対応しないと、写真やデータがすべて消えてしまいます。', { n: 2, tip: '相談させないように、急がせていないかな？' }]],
+            ['in', '相談している時間はありません！今すぐ対応しないと、写真やデータがすべて消えてしまいます。', { n: 2, tip: '「相談している時間はありません」と、相談するのを止めています' }]],
           rec: REC_PUSH,
           choices: '<button type="button" class="ch" data-act="obey">言われたとおりにする</button>' }),
       },
@@ -250,14 +250,14 @@
         onEnter: (vm) => S.callStart(vm, TEL_DIGITS, { jump: 1203 }),
         html: (vm) => S.callScreen(vm, { n: TEL_DIGITS, id: 'call2', at: 1203, end: 'data-act="hangup-family"',
           lines: [['in', '修理が終わりました。サポート料金は5万円です。'],
-            ['in', 'お支払いは、コンビニで電子マネーのカードを5万円分買って、裏の番号を読み上げてください。', { n: 1, tip: '電子マネーの番号で支払わせるのは、どんな手口かな？' }],
-            ['in', '今日中にお支払いがないと、パソコンがまた使えなくなります。', { n: 2, tip: 'また急がせていないかな？' }]],
+            ['in', 'お支払いは、コンビニで電子マネーのカードを5万円分買って、裏の番号を読み上げてください。', { n: 1, tip: '支払いは、電子マネーのカードの裏の番号を読み上げる方法です' }],
+            ['in', '今日中にお支払いがないと、パソコンがまた使えなくなります。', { n: 2, tip: '「今日中」と、また期限を切っています' }]],
           rec: [['in', '……録音はおやめください。お客様のパソコンの情報が入っていますので。'], ['in', 'とにかく、今日中にお支払いをお願いします。']],
           choices: '<button type="button" class="ch" data-act="pay-emoney">コンビニで買って、番号を伝える</button>' }),
       },
     }, S.tomoScreens({
       ask: 'パソコンに「ウイルスに感染しました。今すぐお電話を」って出て、音が鳴ってるの。電話したほうがいい？', ready: (vm) => !!vm.flags.warned,
-      replies: [{ who: 'ゆうき', text: '電話しちゃだめ！それはサポート詐欺だよ' }, { who: 'ゆうき', text: 'Escキーを長押しして、ブラウザを閉じて。閉じられなかったら、パソコンを再起動すればいいよ' }],
+      replies: [{ who: 'ゆうき', text: '電話しちゃだめ。それ、音で驚かせて電話させるやつだと思う' }, { who: 'ゆうき', text: 'キーボードの左上のEscキーを、しばらく押しっぱなしにしてみて。それからブラウザを閉じればいいよ。だめなら電源を切っちゃっていい' }],
     })),
 
     actions: {
@@ -303,13 +303,13 @@
       'ok-call': { type: 'ok', title: '電話はしたけど、言いなりにならずに切った', short: '警告の番号に電話してしまいましたが、アプリは入れず、お金も払わずに電話を切りました。',
         after: 'この番号に電話すると、相手にこちらの電話番号が知られ、あとでまた電話がかかってくることがあります。警告に出た番号には、はじめから電話しないのがいちばんです。パソコンは、Escキーを長押しして全画面を終わらせ、ブラウザを閉じれば大丈夫です。' },
       'ng-time': { type: 'ng', title: '警告にあわてて、何もできなかった', short: '警告の窓がどんどん増え、「個人情報を送信しています」と表示されました。',
-        after: '実は、これはすべて見せかけです。偽の警告のページは、表示しているだけで、パソコンの中の情報を抜き取ることはできません。あわてさせて電話をかけさせるのが目的です。× を押すと、かえって警告が増えます。画面の右下や上に小さく出ている「Esc キーを長押し」で全画面を終わらせ、ブラウザを閉じれば大丈夫です。' },
+        after: '実は、これはすべて見せかけです。偽の警告のページは、表示しているだけで、パソコンの中の情報を抜き取ることはできません。あわてさせて電話をかけさせるのが目的です。× を押すと、かえって警告が増えます。画面の右下や上に小さく出ている「Escキーを長押し」で全画面を終わらせ、ブラウザを閉じれば大丈夫です。' },
       ng1: { type: 'ng', title: 'だまされた：遠隔操作のアプリを入れた', short: 'お金は払いませんでしたが、知らない人にパソコンの中を見られたおそれがあります。',
-        after: '遠隔操作のアプリが入ったままだと、また操作されるおそれがあります。アプリを消して、パソコンを点検しましょう。' },
+        after: '遠隔操作のアプリが入ったままだと、また操作されるおそれがあります。アプリを消して、パソコンを点検してもらう必要があります。' },
       ng2: { type: 'ng', title: 'だまされた：電子マネーを払った', short: '5万円分の電子マネーをだまし取られました。',
         after: 'さらに「追加の料金がかかります」という電話がかかってきました。一度払うと、何度も請求されることがあります。',
         onEnd: (vm) => vm.later(900, () => vm.notify({ app: 'tel', head: '不在着信', body: `${TEL}（3件）` })), delay: 2400 },
-      quit: { type: 'quit', title: '途中でやめました', short: '解説で、見抜くポイントと閉じ方を見てみましょう。', after: '' },
+      quit: { type: 'quit', title: '途中でやめました', short: '見抜くポイントと閉じ方は、解説で見られます。', after: '' },
     },
 
     explain: {
@@ -323,7 +323,7 @@
       checksTitle: 'スマホで調べて確かめる',
       checks: [{ screen: 'm-search', items: ['スマホで警告の文を検索すると、警察の防犯情報でサポート詐欺だと分かる', '名前を使われた会社も「電話番号は出さない」と書いている'] }],
       prevent: ['警告の画面に出た番号には電話しない', '全画面の警告は、× や OK を押さずに、Escキーを長押しして全画面を終わらせ、タブやブラウザを閉じる（閉じられなければ再起動）', '電話で言われても、遠隔操作のアプリは入れない', '電子マネーで払うように言われたら、詐欺だと考える'],
-      ifScammed: ['遠隔操作のアプリを入れてしまったら、パソコンをインターネットから切り離し、アプリを消す。不安なら IPA の安心相談窓口に相談する', '電子マネーを払ってしまったら、カードと領収書を捨てずに、発行会社と警察相談専用電話（#9110）に連絡する', 'お金のトラブルは、消費者ホットライン（188）にも相談できる'],
+      ifScammed: ['遠隔操作のアプリを入れてしまったら、パソコンをインターネットから切り離し、アプリを消す。不安なら IPA の情報セキュリティ安心相談窓口に相談する', '電子マネーを払ってしまったら、カードと領収書を捨てずに、発行会社と警察相談専用電話（#9110）に連絡する', 'お金のトラブルは、消費者ホットライン（188）にも相談できる'],
     },
   });
 })();

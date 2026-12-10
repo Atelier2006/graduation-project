@@ -82,7 +82,7 @@
     satomi: { name: 'さとみ', kind: 'friend', face: 'さ', color: '#d08a2e', unread: 1, status: 'パン作りにはまっています',
       log: [['day', '11/16(月)'], ['in', '来週のランチ、駅前のパン屋さんのカフェはどう？', '12:31']] },
     chonai: { name: 'そよかぜ三丁目町内会', n: 24, kind: 'group', face: 'そ', color: '#e0a03a', mute: true, unread: 2,
-      log: [['day', '11/14(土)'], ['in', '12月の清掃活動は、6日（日）の9時からです。軍手とごみ袋は町内会で用意します', '10:05', '会長 たなか'], ['in', '回覧板も今週中に回します。よろしくお願いします', '10:06', '会長 たなか']] },
+      log: [['day', '11/14(土)'], ['in', '12月の清掃活動は、6日（日）の9時からです。軍手とごみ袋は町内会で用意します', '10:05', '会長 いしだ'], ['in', '回覧板も今週中に回します。よろしくお願いします', '10:06', '会長 いしだ']] },
     tomo: { name: 'トモトモ', kind: 'official', face: 'ト', color: '#ff8a3d', unread: 1,
       log: [['day', '11/12(木)'], ['card', 'アカウントを守りましょう', 'トモトモの運営から、パスワードや認証番号を聞くことはありません。だれかに聞かれても、教えないでください。アプリにパスコードを付けると、ほかの人に開かれにくくなります。', '10:00']] },
     bank: { name: 'ヒツジネット銀行', kind: 'official', face: 'ヒ', color: '#dff0fa', logo: S.logo.hitsuji(46, '#dff0fa'), logoSm: S.logo.hitsuji(32, '#dff0fa'),
@@ -153,7 +153,7 @@
         <div class="tt-scroll"><button type="button" class="tt-sbar" data-vm="find">${TI.search}<span>検索</span></button>${body}</div>${tTabs('tomo-list')}</div>`;
     };
     const homeHTML = (vm) => `<div class="tt"><div class="tt-hd"><span></span><span class="tt-ic"><button type="button" data-vm="find" aria-label="検索">${TI.search}</button></span></div>
-      <div class="tt-scroll"><div class="tt-me"><span><b>山田 恵子</b><small>おうちごはん、毎日たのしく</small></span>${tav({ face: '恵', color: '#e0a03a' }, 'xl')}</div>
+      <div class="tt-scroll"><div class="tt-me"><span><b>北村 恵子</b><small>おうちごはん、毎日たのしく</small></span>${tav({ face: '恵', color: '#e0a03a' }, 'xl')}</div>
       <button type="button" class="tt-sbar" data-vm="find">${TI.search}<span>検索</span></button><h3 class="tt-h3">友だちリスト</h3>${friendsHTML(vm)}</div>${tTabs('tomo-home')}</div>`;
     /* 通話の履歴：押すと、その人に電話する */
     const CALLS = [['mom', '音声通話（発信）・12分', '11/16'], ['yuki', '不在着信', '11/8'], ['mom', '音声通話（着信）・5分', '11/3']];

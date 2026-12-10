@@ -456,7 +456,7 @@
            右下には、小さな字で同じことを書いておく（あわてずに対応できるように。スマホやタブレットでは、そこを長押し） */
         fr.innerHTML = `<div class="pc-fs">${html}<div class="fs-peek"></div>
           <div class="fs-hold" data-hold role="button" tabindex="0">全画面表示を終了するには <kbd>Esc</kbd> キーを長押ししてください<span class="bar"></span></div>
-          <div class="fs-tiny" data-hold role="button" tabindex="0">全画面表示の終了：Esc キーを長押し</div></div>`;
+          <div class="fs-tiny" data-hold role="button" tabindex="0">全画面表示の終了：Escキーを長押し</div></div>`;
         this.realFs(true);
         return;
       }
@@ -695,7 +695,7 @@
       const scopes = ['phone', 'pc'].filter((d) => this.isVisible(d)).map((d) => this.devEl(d));
       const all = scopes.flatMap((s) => [...s.querySelectorAll('.clue')]).filter((c) => c.offsetParent !== null);
       this.log('hint', 'ヒントを見た');
-      if (!all.length) { this.toast('この画面には、見るとよいところはありません。もう1台も使って確かめてみよう。'); return; }
+      if (!all.length) { this.toast('この画面には、見るとよい所はありません。もう1台のほうも見てください。'); return; }
       const pick = all.find((c) => !c.dataset.hinted) || all[0];
       pick.dataset.hinted = '1';
       pick.classList.add('hint'); pick.scrollIntoView({ block: 'nearest' });
