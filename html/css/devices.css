@@ -1,0 +1,580 @@
+/* 詐欺シミュ プロトタイプ：仮想スマホ・仮想パソコンと、シナリオに出てくるサイト・アプリの見た目
+ *
+ * シナリオに出てくるサイト・アプリの見た目は sites.css にまとめた（見本にした実在の画面は docs/design/06-references.md）。
+ * 会社やサイトはすべて架空。
+ */
+:root {
+  --ink: #202124; --sub: #5f6368; --line: #dadce0; --clue: #d93025;
+  --font: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "IPAPGothic", sans-serif;
+  --ios: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "IPAPGothic", sans-serif;
+  --win: "Segoe UI", "Yu Gothic UI", "Meiryo UI", "Meiryo", "Noto Sans JP", "IPAPGothic", sans-serif;
+  --web: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", "IPAPGothic", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "IPAGothic", monospace;
+}
+
+/* ---------- Bootstrap の初期値（Reboot）を、仮想デバイスの中では打ち消す ---------- */
+:where(.vm-dev, .mini) { font-family: var(--ios); line-height: normal; color: var(--ink); -webkit-font-smoothing: antialiased; }
+:where(.vm-dev, .mini) :is(h1, h2, h3, h4, p, ul, ol, dl, dd, figure) { margin: 0; }
+:where(.vm-dev, .mini) :is(h1, h2, h3, h4) { font-weight: 700; line-height: 1.3; }
+:where(.vm-dev, .mini) :is(ul, ol) { padding: 0; list-style: none; }
+:where(.vm-dev, .mini) button { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: inherit; cursor: pointer; }
+:where(.vm-dev, .mini) input { font: inherit; }
+:where(.vm-dev, .mini) img { display: block; max-width: 100%; }
+:where(.vm-dev, .mini) a { color: inherit; text-decoration: none; }
+.ic { display: inline-block; vertical-align: middle; flex: none; }
+
+/* ---------- 見抜くポイントの印（体験中は出さず、解説の画面＝.reveal の中でだけ出す） ---------- */
+.clue { position: relative; }
+.reveal .clue { outline: 2px dashed var(--clue); outline-offset: 2px; border-radius: 2px; }
+.reveal .clue::after { content: attr(data-n); position: absolute; top: -11px; right: -11px; width: 19px; height: 19px; border-radius: 50%; background: var(--clue); color: #fff; font: 700 11px/19px var(--font); text-align: center; z-index: 5; }
+.reveal .clue.good { outline-color: #1e8e3e; }
+.reveal .clue.good::after { background: #1e8e3e; }
+
+/* =====================================================================
+   仮想スマホ（ふつうのスマホの作りに合わせる。メーカーのロゴは使わない）
+   ===================================================================== */
+.phone { width: 360px; height: 740px; border: 11px solid #1c1c1e; border-radius: 48px; overflow: hidden; position: relative; background: #fff; display: flex; flex-direction: column; box-shadow: 0 0 0 1px #3a3a3c, 0 18px 40px rgba(0,0,0,.18); }
+.phone::before { content: ""; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 98px; height: 28px; border-radius: 16px; background: #000; z-index: 30; }
+.sbar { height: 46px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 6px 28px 0 32px; font: 600 15px/1 var(--ios); position: relative; z-index: 2; }
+.sbar .ind { display: flex; gap: 5px; align-items: center; }
+.sbar .g5 { font: 600 12px var(--ios); letter-spacing: -.2px; }
+/* 機内モードのときのブラウザ：ページの代わりに「ページを開けません」 */
+.phone.offline .mb-page { background: #fff; }
+.phone.offline .mb-page > * { display: none !important; }
+.phone.offline .mb-page::before { content: 'ページを開けません'; display: block; margin: 40% 24px 8px; text-align: center; font: 600 20px var(--ios); color: #1c1c1e; }
+.phone.offline .mb-page::after { content: 'インターネットに接続されていないため、ページを開けません。'; display: block; margin: 0 30px; text-align: center; font: 400 14px/1.6 var(--ios); color: #6e6e73; }
+.home-ind { height: 22px; flex: none; display: flex; justify-content: center; align-items: center; cursor: pointer; background: transparent; }
+.home-ind::after { content: ""; width: 128px; height: 5px; border-radius: 3px; background: #111; }
+.pscreen { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+
+/* 背景（ロック画面・ホーム画面は同じ壁紙） */
+.phone.bar-lock, .phone.bar-home { background-color: #1f3550; background-image: radial-gradient(120% 70% at 20% 10%, #5b7fa6 0%, rgba(91,127,166,0) 60%), radial-gradient(90% 60% at 90% 90%, #b88b6a 0%, rgba(184,139,106,0) 65%); color: #fff; }
+.phone.bar-lock .home-ind::after, .phone.bar-home .home-ind::after, .phone.bar-dark .home-ind::after { background: #fff; }
+.phone.bar-dark { background: #1c1c1e; color: #fff; }
+
+/* ロック画面 */
+.sbar .carrier { font: 500 14px/1 var(--ios); letter-spacing: .2px; }
+.lock-top { flex: none; text-align: center; margin-top: 2px; text-shadow: 0 1px 6px rgba(0,0,0,.18); }
+.lock-pad { display: block; height: 22px; margin-bottom: 2px; }
+.lock-pad svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.lock-date { font: 600 18px/1.2 var(--ios); opacity: .95; }
+.lock-time { font: 700 84px/1 var(--ios); letter-spacing: -2px; margin-top: 2px; }
+/* 通知は iOS 16 から画面の下に積む */
+.lock-notes { margin-top: auto; padding: 10px 10px 0; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
+.lock-bottom { flex: none; display: flex; justify-content: space-between; align-items: center; padding: 16px 40px 0; }
+.lk { width: 48px; height: 48px; border-radius: 50%; background: rgba(0,0,0,.28); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; color: #fff; transition: background .15s, color .15s; }
+.lk.on { background: #fff; color: #1c1c1e; }
+.lock-open { flex: none; display: block; margin: 8px auto 6px; color: #fff; font: 500 13px var(--ios); opacity: .85; }
+.phone.bar-lock .pscreen, .phone.bar-home .pscreen { touch-action: none; }
+
+/* 通知 */
+.noti { display: flex; gap: 10px; width: 100%; text-align: left; align-items: flex-start; background: rgba(245,245,247,.82); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: #111; border-radius: 22px; padding: 12px 14px; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.ni { width: 38px; height: 38px; border-radius: 9px; flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ni svg { width: 26px; height: 26px; }
+.ni .cal { transform: scale(.7); }
+.nb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nh { display: flex; gap: 8px; align-items: baseline; }
+.nh b { font: 600 15px/1.3 var(--ios); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nt { font: 400 13px var(--ios); color: #6e6e73; flex: none; }
+.nx { font: 400 15px/1.35 var(--ios); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ホーム画面 */
+.home-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 0; padding: 18px 14px 0; }
+.hicon { display: flex; flex-direction: column; align-items: center; gap: 6px; color: #fff; position: relative; }
+.hicon i { width: 62px; height: 62px; border-radius: 15px; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.hicon > span { font: 400 11.5px/1.1 var(--ios); text-shadow: 0 1px 3px rgba(0,0,0,.35); white-space: nowrap; }
+.hicon .badge-n { position: absolute; top: -6px; right: 4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #ff3b30; color: #fff; font: 600 13px/22px var(--ios); text-align: center; }
+.cal { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.cal small { color: #ff3b30; font: 600 10px var(--ios); }
+.cal b { color: #111; font: 300 30px var(--ios); margin-top: 1px; }
+/* ホーム画面の「検索」（Face ID の iPhone では、ページの点の代わりにドックの上に出る。押すと検索（Spotlight）） */
+.home-search { margin: auto auto 12px; display: flex; align-items: center; gap: 4px; padding: 5px 12px 5px 10px; border-radius: 999px; background: rgba(255,255,255,.22); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #fff; font: 600 12.5px var(--ios); }
+.home-search svg { width: 13px; height: 13px; stroke-width: 2.6; }
+
+/* 検索（Spotlight）：壁紙をぼかした上に、検索欄・Siriからの提案・結果 */
+.ap-spot { flex: 1; min-height: 0; display: flex; flex-direction: column; background: rgba(28,36,52,.38); -webkit-backdrop-filter: blur(28px) saturate(1.2); backdrop-filter: blur(28px) saturate(1.2); color: #fff; padding: 4px 12px 10px; overflow-y: auto; }
+.ap-spot [hidden] { display: none !important; }
+.ap-spot-top { display: flex; align-items: center; gap: 10px; }
+.ap-spot-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: 11px; background: rgba(255,255,255,.2); color: rgba(255,255,255,.75); }
+.ap-spot-field input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; color: #fff; font: 400 16px var(--ios); outline: none; }
+.ap-spot-field input::placeholder { color: rgba(255,255,255,.7); }
+.ap-spot-cancel { flex: none; white-space: nowrap; color: #fff; font: 400 16px var(--ios); }
+.ap-spot-field input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 17px; height: 17px; border-radius: 50%; cursor: pointer; background: rgba(255,255,255,.5) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 2.5l5 5M7.5 2.5l-5 5' stroke='%23334' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/9px no-repeat; }
+.ap-spot-sug h4 { font: 600 13px var(--ios); margin: 18px 4px 8px; opacity: .85; }
+.ap-spot-apps { display: grid; grid-template-columns: repeat(4, 1fr); padding: 12px 4px 10px; border-radius: 18px; background: rgba(255,255,255,.14); }
+.ap-spot-apps .hicon i { width: 54px; height: 54px; border-radius: 13px; }
+.ap-spot-list { margin-top: 14px; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; }
+.ap-spot-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(255,255,255,.14); color: #fff; text-align: left; font: 400 15.5px var(--ios); }
+.ap-spot-row + .ap-spot-row { border-top: .5px solid rgba(255,255,255,.18); }
+.ap-spot-row > i { width: 30px; height: 30px; border-radius: 7px; flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ap-spot-row > i svg { width: 20px; height: 20px; }
+.ap-spot-row > .sm { width: 30px; height: 30px; border-radius: 50%; flex: none; font-size: 14px; line-height: 30px; display: flex; align-items: center; justify-content: center; }
+.ap-spot-row > span:not(.sm) { flex: 1; min-width: 0; }
+.ap-spot-row small { color: rgba(255,255,255,.62); font-size: 12.5px; }
+.ap-spot-none { text-align: center; margin-top: 30px; font: 600 17px var(--ios); opacity: .8; }
+.home-dock { margin: 0 10px 6px; padding: 14px 8px; border-radius: 32px; background: rgba(255,255,255,.22); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); display: grid; grid-template-columns: repeat(4, 1fr); }
+.home-dock .hicon > span { display: none; }
+
+/* アプリの上の部分（戻る・題名） */
+.ios-nav { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 6px 10px 10px; border-bottom: .5px solid #c6c6c8; background: rgba(249,249,249,.94); font-family: var(--ios); }
+.ios-nav .back { display: flex; align-items: center; color: #007aff; font-size: 17px; }
+.ios-nav b { font: 600 17px var(--ios); text-align: center; }
+.ios-nav > span:last-child { justify-self: end; color: #007aff; }
+.placeholder { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; color: #8e8e93; font: 400 15px/1.6 var(--ios); padding: 30px; background: #f2f2f7; }
+
+/* メッセージ（SMS） */
+.msg-head { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 12px 8px; border-bottom: .5px solid #c6c6c8; background: rgba(249,249,249,.94); position: relative; font-family: var(--ios); }
+.msg-head .back { position: absolute; left: 8px; top: 10px; color: #007aff; display: flex; align-items: center; font-size: 17px; }
+.msg-av { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(180deg,#a5aab3,#868b94); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.msg-av::before { content: ""; width: 26px; height: 26px; border-radius: 50% 50% 0 0; background: #e6e8eb; margin-bottom: -6px; box-shadow: 0 -16px 0 -6px #e6e8eb; }
+.msg-head .num { font: 400 12px var(--ios); color: #111; display: flex; align-items: center; gap: 2px; }
+.msg-body { flex: 1; overflow: hidden; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-family: var(--ios); }
+.msg-when { text-align: center; font: 400 11px/1.4 var(--ios); color: #8e8e93; margin: 2px 0 8px; }
+.msg-when b { font-weight: 600; }
+.bub-in { align-self: flex-start; max-width: 78%; background: #e9e9eb; color: #000; border-radius: 18px; padding: 8px 12px; font: 400 16px/1.38 var(--ios); word-break: break-all; position: relative; }
+.bub-in::before { content: ""; position: absolute; left: -5px; bottom: 0; width: 14px; height: 16px; background: #e9e9eb; border-bottom-right-radius: 14px; }
+.bub-in::after { content: ""; position: absolute; left: -10px; bottom: 0; width: 10px; height: 16px; background: #fff; border-bottom-right-radius: 10px; }
+.bub-in .lnk { color: #007aff; text-decoration: underline; text-align: left; word-break: break-all; }
+.msg-unknown { margin-top: 14px; text-align: center; font: 400 12.5px/1.5 var(--ios); color: #8e8e93; padding: 0 16px; }
+.msg-unknown .acts { display: flex; justify-content: center; gap: 22px; margin-top: 6px; }
+.msg-unknown .acts button { color: #007aff; font-size: 14px; }
+.msg-unknown .acts button.del { color: #ff3b30; }
+.msg-input { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 10px 4px; font-family: var(--ios); }
+.msg-input .plus { width: 32px; height: 32px; border-radius: 50%; background: #e9e9eb; display: flex; align-items: center; justify-content: center; color: #8e8e93; }
+.msg-input .field { flex: 1; border: 1px solid #c6c6c8; border-radius: 18px; padding: 7px 12px; font-size: 15px; color: #a1a1a6; display: flex; justify-content: space-between; align-items: center; }
+
+/* スマホのブラウザ（アドレスバーが下にある形） */
+.mb-page { flex: 1; overflow: auto; position: relative; background: #fff; }
+.mb-bar { flex: none; display: flex; gap: 8px; align-items: center; padding: 8px 12px 6px; background: rgba(249,249,249,.96); border-top: .5px solid #c6c6c8; }
+.mb-url { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; background: #e9e9eb; border-radius: 13px; padding: 9px 12px; font: 400 15px var(--ios); color: #111; }
+.mb-url .aa { font-size: 13px; color: #111; flex: none; }
+.mb-url .host { flex: 1; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mb-url .re { color: #111; flex: none; }
+.mb-x { color: #8e8e93; flex: none; }
+.mb-tool { flex: none; display: flex; justify-content: space-between; padding: 4px 22px 2px; background: rgba(249,249,249,.96); color: #007aff; }
+.mb-tool .dim { color: #c7c7cc; }
+
+/* 通話（iPhone の通話の画面：名前と通話時間、話した内容を字幕のように文字で出し、下に6つの丸いボタン） */
+.call { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: linear-gradient(180deg, #4a4f58 0%, #2a2c31 45%, #141416 100%); color: #fff; font-family: var(--ios); }
+.call-head { text-align: center; padding: 8px 16px 10px; }
+.call-head .num { font: 400 30px/1.2 var(--ios); letter-spacing: .3px; overflow-wrap: anywhere; }
+.call-head .st { font: 400 16px var(--ios); color: rgba(255,255,255,.68); margin-top: 4px; min-height: 20px; font-variant-numeric: tabular-nums; }
+.call-head .dtmf { display: none; font: 400 30px/1.2 var(--ios); letter-spacing: 2px; }
+.call.has-dtmf[data-pane="kp"] .call-head .num { display: none; }
+.call.has-dtmf[data-pane="kp"] .call-head .dtmf { display: block; }
+/* 保留にしている電話（参加者を追加でかけているあいだ）・録音中の帯 */
+.call-held { margin: 4px 14px 0; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.12); display: flex; justify-content: space-between; gap: 8px; font: 400 13px var(--ios); }
+.call-held span { color: rgba(255,255,255,.65); flex: none; }
+.call-recbar { display: none; align-self: center; align-items: center; gap: 8px; margin-top: 4px; padding: 3px 4px 3px 12px; border-radius: 16px; background: rgba(255,255,255,.14); font: 500 13px var(--ios); font-variant-numeric: tabular-nums; }
+.call.rec .call-recbar { display: inline-flex; }
+.call-recbar i { width: 8px; height: 8px; border-radius: 50%; background: #ff3b30; animation: rec-blink 1.4s infinite; }
+.call-recbar button { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; }
+.call-recbar button b { width: 9px; height: 9px; border-radius: 2px; background: #ff3b30; }
+@keyframes rec-blink { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .call-recbar i { animation: none; } }
+.call-log { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding: 0 14px 4px; display: flex; flex-direction: column; gap: 8px; }
+.call-log::-webkit-scrollbar { display: none; }
+.cl-in, .cl-out { max-width: 86%; padding: 9px 12px; border-radius: 16px; font: 400 15px/1.45 var(--ios); overflow-wrap: anywhere; }
+.cl-in { align-self: flex-start; background: rgba(255,255,255,.14); }
+.cl-out { align-self: flex-end; background: rgba(52,199,89,.85); }
+.cl-sys { align-self: center; padding: 2px 10px; font: 400 12.5px var(--ios); color: rgba(255,255,255,.62); }
+.call-choices { flex: none; padding: 8px 14px 2px; display: grid; gap: 8px; }
+.call-choices:empty { display: none; }
+/* 相手と自由に話す欄（Django 版で AI が使えるときだけ出る）：メッセージアプリの入力欄の形 */
+.call-talk { flex: none; padding: 10px 14px 0; border-top: 1px solid rgba(255,255,255,.1); margin-top: 6px; }
+.ct-row { display: flex; gap: 8px; align-items: center; }
+.ct-row input { flex: 1; min-width: 0; height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.08); color: #fff; padding: 0 14px; font: 400 16px var(--ios); }
+.ct-row input::placeholder { color: rgba(255,255,255,.45); }
+.ct-row input:focus-visible { outline: 2px solid #34c759; outline-offset: 1px; border-color: transparent; }
+.ct-row button { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #34c759; color: #fff; display: flex; align-items: center; justify-content: center; transition: opacity .15s, transform .1s ease-out; }
+.ct-row button:active:not(:disabled) { transform: scale(.96); }
+.ct-row button:hover { background: #2db14f; }
+.ct-row button:disabled, .ct-row input:placeholder-shown + button { opacity: .35; }
+.ct-row button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ct-note { margin: 4px 2px 0; min-height: 15px; font: 400 11.5px var(--ios); color: rgba(255,255,255,.6); }
+.ct-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cl-in.typing { display: flex; gap: 5px; padding: 13px 14px; }
+.cl-in.typing i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.75); animation: talk-dot 1.2s infinite ease-in-out; }
+.cl-in.typing i:nth-child(2) { animation-delay: .15s; }
+.cl-in.typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes talk-dot { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .cl-in.typing i { animation: none; opacity: .7; } }
+.call-choices .ch { display: block; width: 100%; text-align: center; background: rgba(255,255,255,.16); color: #fff; border-radius: 14px; padding: 12px 10px; font: 600 15px var(--ios); }
+/* 6つの丸いボタン（上：スピーカー・FaceTime・消音、下：その他・終了・キーパッド）。オンのときは白くなる */
+.call-ctl { flex: none; display: grid; grid-template-columns: repeat(3, 72px); justify-content: center; column-gap: 26px; row-gap: 10px; padding: 12px 0 16px; }
+.ck { display: flex; flex-direction: column; align-items: center; gap: 5px; color: #fff; }
+.ck i { width: 68px; height: 68px; border-radius: 50%; background: rgba(255,255,255,.17); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.28); display: flex; align-items: center; justify-content: center; transition: background .15s, color .15s; }
+.ck span { font: 500 12px var(--ios); white-space: nowrap; }
+.ck.on i { background: #fff; color: #1c1c1e; }
+.ck:disabled { opacity: .38; cursor: default; }
+.ck.end i { background: #ff3b30; box-shadow: none; }
+.ck.end i svg { transform: rotate(135deg); }
+.ck:active:not(:disabled) i { filter: brightness(1.3); }
+.ck:focus-visible { outline: none; } .ck:focus-visible i { outline: 2px solid #fff; outline-offset: 3px; }
+/* 通話中のキーパッド（押した数字は、名前の代わりに出る） */
+.call-kp { display: none; flex: 1; flex-direction: column; justify-content: flex-end; padding-bottom: 16px; }
+.call[data-pane="kp"] .call-kp { display: flex; }
+.call[data-pane="kp"] .call-log, .call[data-pane="kp"] .call-choices, .call[data-pane="kp"] .call-ctl, .call[data-pane="kp"] .call-talk { display: none; }
+.call-pad { display: grid; grid-template-columns: repeat(3, 72px); justify-content: center; column-gap: 26px; row-gap: 14px; }
+.call-pad button { width: 72px; height: 72px; border-radius: 50%; background: rgba(255,255,255,.17); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.call-pad b { font: 400 30px/1 var(--ios); }
+.call-pad small { font: 600 9px var(--ios); letter-spacing: 1.5px; margin-top: 1px; color: rgba(255,255,255,.8); min-height: 11px; }
+.call-pad button:active { background: rgba(255,255,255,.4); }
+.call-kp-row { display: grid; grid-template-columns: repeat(3, 72px); justify-content: center; column-gap: 26px; margin-top: 14px; align-items: start; }
+.call-kp-row .hide { color: #fff; font: 400 16px var(--ios); height: 68px; }
+/* 「その他」のメニュー（左下のボタンの上に出る） */
+.call-scrim { display: none; position: absolute; inset: 0; z-index: 4; background: rgba(0,0,0,.28); }
+.call[data-pane="more"] .call-scrim, .call[data-pane="card"] .call-scrim, .call[data-pane="add"] .call-scrim { display: block; }
+.call-more { display: none; position: absolute; left: 14px; bottom: 112px; z-index: 5; width: 252px; padding: 6px; border-radius: 22px; background: rgba(52,52,56,.94); box-shadow: 0 12px 32px rgba(0,0,0,.45); }
+.call[data-pane="more"] .call-more { display: block; }
+.call-more button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border-radius: 15px; color: #fff; text-align: left; font: 500 15px var(--ios); }
+.call-more button:active { background: rgba(255,255,255,.1); }
+.call-more i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; }
+.call-more i.a { background: #30b0c7; } .call-more i.c { background: #0a84ff; } .call-more i.r { background: #f2f2f7; color: #8e8e93; }
+.call-more span { display: flex; flex-direction: column; }
+.call-more small { font: 400 12px var(--ios); color: rgba(255,255,255,.6); margin-top: 1px; }
+/* 連絡先カード・参加者を追加（下から出るシート） */
+.call-sheet { display: none; position: absolute; left: 0; right: 0; top: 64px; bottom: 0; z-index: 6; padding: 8px 16px 20px; border-radius: 22px 22px 0 0; background: #1c1c1e; overflow: auto; }
+.call[data-pane="card"] .call-sheet.card, .call[data-pane="add"] .call-sheet.add { display: block; }
+.cs-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 40px; margin-bottom: 6px; }
+.cs-top b { font: 600 16px var(--ios); }
+.cs-top button { justify-self: start; color: #0a84ff; font: 400 16px var(--ios); padding: 6px 0; }
+.cs-top button:last-child { justify-self: end; }
+.cs-id { text-align: center; padding: 6px 0 16px; }
+.cs-id .tm-face, .cs-id .call-av { width: 84px; height: 84px; margin: 0 auto 10px; border-radius: 50%; font-size: 36px; display: flex; align-items: center; justify-content: center; }
+.call-av { background: linear-gradient(#a7abb4, #858991); color: #fff; }
+.cs-id h3 { font: 600 24px var(--ios); color: #fff; overflow-wrap: anywhere; }
+.call-more b { font-weight: 500; }
+.cs-group { border-radius: 12px; overflow: hidden; background: #2c2c2e; }
+.cs-row { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 10px 14px; border-bottom: .5px solid rgba(255,255,255,.12); color: #fff; text-align: left; font: 400 16px var(--ios); }
+.cs-row:last-child { border-bottom: 0; }
+.cs-row small { font: 400 13px var(--ios); color: rgba(255,255,255,.6); }
+.card .cs-row:first-child span { color: #0a84ff; }
+button.cs-row:active { background: rgba(255,255,255,.08); }
+
+/* 電話のキーパッド */
+.dial { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px 0 0; background: #fff; font-family: var(--ios); }
+.dial-num { height: 46px; font: 400 32px var(--ios); letter-spacing: 1px; color: #000; }
+.dial-help { min-height: 24px; margin-bottom: 8px; }
+.dial-help span { color: #007aff; font: 400 15px var(--ios); }
+.dial-pad { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px 24px; }
+.dial-pad button { width: 76px; height: 76px; border-radius: 50%; background: #e5e5ea; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #000; }
+.dial-pad button b { font: 400 32px/1 var(--ios); }
+.dial-pad button small { font: 600 9px var(--ios); letter-spacing: 1.5px; margin-top: 1px; }
+.dial-pad button:active { background: #c7c7cc; }
+.dial-num { max-width: 100%; overflow: hidden; white-space: nowrap; }
+.dial-row { display: grid; grid-template-columns: repeat(3, 76px); gap: 24px; margin-top: 14px; align-items: center; justify-items: center; }
+.dial-call { width: 76px; height: 76px; border-radius: 50%; background: #34c759; display: flex; align-items: center; justify-content: center; color: #fff; }
+.dial-call:active { background: #2aa94a; }
+.dial-del { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; color: #8e8e93; }
+.dial-tabs { margin-top: auto; width: 100%; display: flex; justify-content: space-around; padding: 8px 0 0; border-top: .5px solid #c6c6c8; font: 400 10px var(--ios); color: #8e8e93; }
+.dial-tabs .on { color: #007aff; }
+
+/* =====================================================================
+   仮想パソコン（ブラウザ）
+   ===================================================================== */
+.pc-frame { width: 1000px; height: 684px; border: 1px solid #a9adb3; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.16); position: relative; font-family: var(--win); }
+.b-tabs { height: 40px; background: #dee3ea; display: flex; align-items: flex-end; padding: 0 0 0 8px; gap: 4px; }
+.b-tab { height: 34px; flex: 0 1 240px; min-width: 64px; position: relative; background: #fff; border-radius: 9px 9px 0 0; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; font: 400 12px var(--win); color: #1f1f1f; }
+.b-tab:not(.on) { background: transparent; }
+.b-tab:not(.on):hover { background: rgba(255,255,255,.45); }
+.b-tab:not(.on) + .b-tab:not(.on)::before { content: ""; position: absolute; left: -3px; top: 9px; bottom: 9px; width: 1px; background: #9aa0a6; }
+.b-tsel { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 8px; text-align: left; font: inherit; color: inherit; }
+.b-tab .tt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-tab .x { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #474747; }
+.b-tab .x:hover { background: #e8eaed; }
+.newtab { width: 28px; height: 28px; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; color: #474747; border-radius: 50%; }
+.win { margin-left: auto; align-self: flex-start; display: flex; height: 32px; }
+.win > * { width: 46px; display: flex; align-items: center; justify-content: center; color: #1f1f1f; }
+.win > button:hover { background: rgba(0,0,0,.06); }
+.win > .cl:is(button):hover { background: #c42b1c; color: #fff; }
+.b-bar { height: 44px; display: flex; gap: 6px; align-items: center; padding: 0 10px; background: #fff; border-bottom: 1px solid #e3e3e3; }
+.b-bar .nav { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #474747; }
+.b-bar .nav.dim { color: #c4c7c5; }
+.b-bar .prof { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #474747; }
+.b-omni { flex: 1; min-width: 0; height: 34px; background: #eef1f5; border-radius: 17px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; font: 400 14px var(--win); text-align: left; cursor: pointer; }
+.b-omni:hover { background: #e3e7ed; }
+.b-omni .tune { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #474747; }
+.b-omni .host { color: #1f1f1f; white-space: nowrap; flex: none; }
+.b-omni .path { color: #5e5e5e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+.b-omni .star { color: #474747; flex: none; margin-left: auto; }
+.bm { height: 28px; display: flex; gap: 4px; align-items: center; padding: 0 10px; font: 400 12px var(--win); color: #1f1f1f; border-bottom: 1px solid #e3e3e3; }
+.bmi { display: flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 12px; }
+button.bmi:hover { background: #eef1f5; }
+.fav { width: 16px; height: 16px; border-radius: 4px; flex: none; color: #fff; font: 700 9px/16px var(--font); text-align: center; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; }
+.fav svg { width: 16px; height: 16px; }
+.pc-frame .b-body { height: 571px; overflow: auto; position: relative; }
+
+/* ===== パソコンのデスクトップとタスクバー（engine.js の taskbarHTML・desktopHTML） =====
+   見本：Microsoft のサポート「Windows でタスク バーをカスタマイズする」（2026年12月6日に見た）。
+   ブラウザは最大化した窓（高さ684）。その下に高さ48のタスクバー。壁紙は架空のもの（青い空と、やわらかい光） */
+.vm-pc .pc-frame { height: 732px; border-color: #8f959c; background:
+  radial-gradient(70% 55% at 82% 108%, rgba(24,92,170,.9), transparent 72%),
+  radial-gradient(55% 50% at 8% 102%, rgba(20,128,150,.75), transparent 70%),
+  radial-gradient(60% 45% at 62% 18%, rgba(255,255,255,.5), transparent 70%),
+  linear-gradient(180deg, #6fa6dc 0%, #4f8ccf 52%, #326fb6 100%); }
+.pc-win { position: absolute; left: 0; top: 0; right: 0; height: 684px; overflow: hidden; background: #fff; }
+.pc-task { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; height: 48px; display: flex; align-items: center; padding-left: 12px; background: rgba(238,242,248,.9); backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5); border-top: 1px solid rgba(0,0,0,.1); font: 400 12px var(--win); color: #1b1b1b; }
+.pc-task svg { display: block; flex: none; }
+.tb-wid { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 8px 0 4px; border-radius: 4px; line-height: 1.25; }
+.tb-wid b { display: block; font-weight: 600; } .tb-wid small { display: block; font-size: 11.5px; color: #404040; }
+.tb-mid { position: absolute; left: 50%; top: 0; bottom: 0; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; }
+.tb-i { position: relative; width: 40px; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+.tb-app:hover { background: rgba(255,255,255,.7); }
+.tb-app.on { background: rgba(255,255,255,.8); box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
+.tb-app.run::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 6px; height: 3px; border-radius: 2px; background: #8a8a8a; transform: translateX(-50%); transition: width .15s; }
+.tb-app.on::after { width: 16px; background: #0067c0; }
+.tb-search { height: 32px; width: 190px; margin: 0 2px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 16px; background: #fff; border: 1px solid rgba(0,0,0,.08); color: #5d5d5d; font-size: 13px; }
+.tb-tray { margin-left: auto; display: flex; align-items: center; gap: 2px; padding-right: 4px; }
+.tb-t { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 6px; border-radius: 4px; }
+.tb-clock { flex-direction: column; align-items: flex-end; justify-content: center; gap: 0; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.tb-desk { align-self: stretch; width: 12px; border-left: 1px solid rgba(0,0,0,.14); }
+button.tb-desk:hover { background: rgba(255,255,255,.6); }
+.pc-desk-icons { position: absolute; left: 6px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.dk-i { width: 80px; padding: 6px 2px 5px; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 1px solid transparent; border-radius: 3px; color: #fff; font: 400 12px var(--win); text-shadow: 0 1px 2px rgba(0,0,0,.7), 0 0 6px rgba(0,0,0,.35); }
+.dk-i:hover { background: rgba(255,255,255,.16); }
+.dk-i.sel { background: rgba(255,255,255,.3); border-color: rgba(255,255,255,.6); }
+
+/* シナリオに出てくるサイト・アプリの見た目は sites.css（実在のサイトの見本に合わせたもの） */
+
+/* ===== ホーム画面の共通アプリ（js/scenarios/apps.js）：設定・カレンダー・時計・天気・カメラ・カード・メッセージ・電話 ===== */
+.ap { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #f2f2f7; font-family: var(--ios); color: #000; }
+.ap-body { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding: 0 0 14px; }
+.ap-body::-webkit-scrollbar { display: none; }
+.ap-big { font: 700 30px/1.2 var(--ios); margin: 6px 16px 10px; letter-spacing: .2px; }
+.ap-none { color: #8e8e93; font-size: 14px; margin: 6px 16px; }
+.ap-gh { margin: 18px 32px 6px; font: 400 12.5px var(--ios); color: #6d6d72; }
+.ap-group { margin: 12px 16px 0; background: #fff; border-radius: 11px; overflow: hidden; }
+.ap-gh + .ap-group { margin-top: 0; }
+.ap-gf { margin: 6px 32px 0; font: 400 12.5px/1.45 var(--ios); color: #6d6d72; }
+.ap-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 7px 14px; text-align: left; font: 400 16px var(--ios); color: #000; background: #fff; position: relative; }
+.ap-row + .ap-row::before { content: ""; position: absolute; top: 0; left: 14px; right: 0; border-top: .5px solid #c6c6c8; }
+button.ap-row:active { background: #e5e5ea; }
+.ap-ri { flex: none; width: 29px; height: 29px; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: #fff; }
+.ap-rl { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ap-rl small { font-size: 12.5px; color: #8e8e93; margin-top: 1px; line-height: 1.35; }
+.ap-rv { flex: none; color: #8e8e93; font-size: 15px; display: flex; align-items: center; }
+.ap-rv .ic { color: #007aff; }
+.ap-chev { flex: none; color: #c4c4c7; display: flex; }
+.ap-sw { flex: none; width: 51px; height: 31px; border-radius: 16px; background: #e9e9eb; position: relative; transition: background .2s; }
+.ap-sw i { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: transform .2s; }
+.ap-sw.on { background: #34c759; }
+.ap-sw.on i { transform: translateX(20px); }
+.ap-tag { font-style: normal; font-size: 11.5px; color: #c93400; border: 1px solid #f0b49a; background: #fff4ee; border-radius: 4px; padding: 0 5px; }
+.ap-me { margin: 12px 16px 0; background: #fff; border-radius: 11px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.ap-me > span { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(180deg,#a6abb5,#868b94); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.ap-me b { font: 500 19px var(--ios); display: flex; flex-direction: column; }
+.ap-me small { font: 400 12.5px var(--ios); color: #8e8e93; margin-top: 2px; }
+.ap-me.sm { margin: 0; } .ap-me.sm > span { width: 40px; height: 40px; font-size: 17px; } .ap-me.sm b { font-size: 16px; }
+.ap-alert { margin: 12px 16px 0; background: #fff; border-radius: 11px; display: flex; gap: 10px; padding: 12px 14px; font: 400 13.5px/1.5 var(--ios); color: #333; }
+.ap-alert .ic { flex: none; color: #ff9500; width: 22px; height: 22px; }
+.ap-alert b { display: block; color: #000; font-size: 15px; margin-bottom: 2px; }
+.ap-upd { margin: 18px 16px 0; text-align: center; background: #fff; border-radius: 11px; padding: 22px 16px; }
+.ap-upd .ic { width: 44px; height: 44px; color: #8e8e93; }
+.ap-upd b { display: block; font: 600 18px var(--ios); margin-top: 6px; }
+.ap-upd p { margin: 4px 0; font-size: 15px; } .ap-upd small { color: #8e8e93; font-size: 12.5px; }
+.ap-set .ios-nav { background: #f2f2f7; }
+/* 設定のいちばん上の検索欄（入れると、一覧の代わりに合う項目を出す） */
+.ap-set [hidden] { display: none !important; }
+.ap-set-search { display: flex; align-items: center; gap: 6px; height: 36px; margin: 2px 16px 4px; padding: 0 10px; border-radius: 10px; background: #e3e3e8; color: #8e8e93; }
+.ap-set-search input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; color: #111; font: 400 16px var(--ios); outline: none; }
+.ap-set-search input::placeholder { color: #8e8e93; }
+.ap-set-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 17px; height: 17px; border-radius: 50%; cursor: pointer; background: #8e8e93 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 2.5l5 5M7.5 2.5l-5 5' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/9px no-repeat; }
+.ap-set-res { margin-top: 10px; }
+.ap-set-none { text-align: center; margin-top: 40px; color: #8e8e93; font: 600 17px var(--ios); }
+/* タブ（時計・電話） */
+.ap-tabs { flex: none; display: flex; justify-content: space-around; border-top: .5px solid #c6c6c8; background: rgba(249,249,249,.96); padding: 4px 0 0; }
+.ap-tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; font: 400 10px var(--ios); color: #8e8e93; padding: 2px 0; }
+.ap-tabs button.on { color: #007aff; }
+/* 電話：履歴・連絡先・よく使う項目は白い地の一覧。番号の画面は灰色の地に白いまとまり。着信拒否の確認は下から出るシート */
+.ap-tel { background: #fff; position: relative; }
+.ap-tel .ap-body { position: relative; }
+.ap-tel .ap-empty { margin: 80px 16px; }
+.ap-rec { padding: 0 6px 0 0; gap: 0; }
+.ap-rec + .ap-rec::before { left: 34px; }
+.ap-rec-main { flex: 1; min-width: 0; min-height: 52px; display: flex; align-items: center; padding: 6px 4px 6px 0; text-align: left; color: inherit; font: inherit; }
+.ap-out { flex: none; width: 34px; display: flex; justify-content: center; color: #8e8e93; }
+.ap-rec .ap-rl b { font: 600 16px var(--ios); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-rec .ap-rl small { font-size: 13px; }
+.ap-rec.miss .ap-rl b { color: #ff3b30; }
+.ap-rec .ap-rv { font-size: 14.5px; margin-right: 4px; }
+.ap-info { flex: none; color: #007aff; display: flex; padding: 6px 4px; }
+button.ap-rec { min-height: 52px; padding: 6px 10px 6px 0; }
+.ap-sel { flex: none; width: 22px; height: 22px; margin: 0 6px; border-radius: 50%; border: 1.5px solid #c7c7cc; display: flex; align-items: center; justify-content: center; }
+.ap-sel.on { background: #007aff; border-color: #007aff; color: #fff; }
+.ap-tel-edit { flex: none; display: flex; justify-content: flex-end; padding: 9px 18px; border-top: .5px solid #c6c6c8; background: rgba(249,249,249,.96); }
+.ap-tel-edit button { font: 400 17px var(--ios); color: #ff3b30; }
+.ap-tel-edit button:disabled { color: #c7c7cc; }
+.ap-search { display: flex; align-items: center; gap: 6px; width: calc(100% - 32px); margin: 0 16px 4px; height: 36px; padding: 0 10px; border-radius: 10px; background: #eeeef0; color: #8e8e93; font: 400 16px var(--ios); text-align: left; }
+.ap-search span { flex: 1; } .ap-search svg { width: 17px; height: 17px; }
+.ap-me.ct { margin: 0 16px; padding: 10px 0; border-radius: 0; border-bottom: .5px solid #c6c6c8; }
+.ap-me.ct > span { width: 58px; height: 58px; font-size: 24px; }
+.ap-sec { margin: 0; padding: 14px 16px 3px; font: 600 13px var(--ios); color: #8e8e93; }
+.ap-crow { font-weight: 600; min-height: 42px; padding-right: 30px; }
+.ap-count { margin: 18px 0 10px; text-align: center; font: 400 13px var(--ios); color: #8e8e93; }
+.ap-idx { position: absolute; right: 1px; top: 50%; transform: translateY(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; }
+.ap-idx button { font: 600 9.5px/1.17 var(--ios); color: #007aff; padding: 0 4px; }
+.ap-av { flex: none; width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(180deg,#a6abb5,#868b94); color: #fff; display: flex; align-items: center; justify-content: center; font: 500 17px var(--ios); overflow: hidden; }
+.ap-av svg { width: 76%; height: 76%; margin-top: 22%; }
+.ap-fav .ap-rec-main { gap: 12px; padding-left: 14px; }
+.ap-fav + .ap-fav::before { left: 66px; }
+.ap-fav .tm-face { width: 40px; height: 40px; font-size: 17px; line-height: 40px; }
+.ap-fav .ap-rl small { display: flex; align-items: center; gap: 4px; }
+.ap-minus { flex: none; width: 22px; height: 22px; margin-left: 12px; border-radius: 50%; background: #ff3b30; position: relative; }
+.ap-minus::before { content: ""; position: absolute; left: 6px; right: 6px; top: 10px; height: 2px; border-radius: 1px; background: #fff; }
+.ap-fav .ap-minus + .ap-rec-main { padding-left: 12px; }
+.ap-tel-ct, .ap-tel-ct .ap-body { background: #f2f2f7; }
+.ap-tel-ct .ios-nav { background: #f2f2f7; border-bottom: 0; padding-bottom: 4px; }
+.ap-ct { text-align: center; }
+.ap-ct .big { width: 86px; height: 86px; margin: 0 auto; font-size: 34px; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.ap-ct h2 { font: 500 26px var(--ios); margin: 8px 16px 12px; word-break: break-all; }
+.ap-ct-note { margin: -8px 0 12px; font: 400 14px var(--ios); color: #8e8e93; }
+.ap-ct-acts { display: flex; justify-content: center; gap: 8px; margin: 0 16px 4px; }
+.ap-ct-acts button { flex: 1; max-width: 86px; background: #fff; border-radius: 10px; padding: 8px 0 7px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #007aff; font-size: 11.5px; }
+.ap-ct-acts button:disabled { color: #c7c7cc; }
+.ap-ct .ap-group { text-align: left; }
+.ap-ct-day { padding: 10px 14px; font: 400 14px var(--ios); }
+.ap-ct-day + .ap-ct-day { border-top: .5px solid #c6c6c8; }
+.ap-ct-day b { display: block; font: 600 14px var(--ios); margin-bottom: 4px; }
+.ap-ct-day p { margin: 2px 0; display: grid; grid-template-columns: 52px 1fr auto; color: #3c3c43; }
+.ap-ct-num .ap-rl small { color: #000; font-size: 13px; }
+.ap-ct-num .ap-rl span { color: #007aff; font-size: 16px; }
+.ap-blue { color: #007aff; } .ap-red { color: #ff3b30; }
+.ap-sheet-bg { position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,.3); display: flex; align-items: flex-end; animation: ap-fade .2s; }
+.ap-sheet { width: 100%; padding: 0 8px 30px; display: flex; flex-direction: column; gap: 8px; animation: ap-up .25s ease-out; }
+.ap-sheet-box { background: rgba(246,246,248,.98); border-radius: 14px; overflow: hidden; text-align: center; }
+.ap-sheet-box p { margin: 0; padding: 14px 18px; font: 400 13px/1.45 var(--ios); color: #8e8e93; border-bottom: .5px solid #d1d1d6; }
+.ap-sheet button { display: block; width: 100%; height: 56px; font: 400 19px var(--ios); color: #007aff; background: rgba(246,246,248,.98); text-align: center; }
+.ap-sheet .red { color: #ff3b30; }
+.ap-sheet .cancel { border-radius: 14px; font-weight: 600; background: #fff; }
+@keyframes ap-up { from { transform: translateY(40px); opacity: 0; } }
+@keyframes ap-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ap-sheet-bg, .ap-sheet { animation: none; } }
+.ap-blk { min-height: 50px; }
+.ap-blk .ap-rl { white-space: nowrap; overflow: hidden; }
+.ap-blk .ap-minus { margin: 0 2px 0 0; }
+.ap-unblk { flex: none; align-self: stretch; margin: -7px -14px -7px 0; padding: 0 14px; background: #ff3b30; color: #fff; font: 400 15px var(--ios); }
+.ios-nav > span:last-child button { color: #007aff; font: 400 17px var(--ios); }
+/* 時計 */
+.ap-dark { background: #000; color: #fff; }
+.ap-dnav { background: #000; border-bottom: 0; }
+.ap-dark .ap-row { background: #000; color: #fff; }
+.ap-dark .ap-row + .ap-row::before { border-color: #38383a; }
+.ap-dark .ap-tabs { background: #111; border-color: #38383a; }
+.ap-dark .ap-tabs button.on { color: #ff9f0a; }
+.ap-wc b { font: 200 44px var(--ios); }
+.ap-alarm { font: 200 46px/1.1 var(--ios); }
+.ap-sw-t { text-align: center; font: 200 64px var(--ios); margin: 50px 0 10px; font-variant-numeric: tabular-nums; }
+.ap-sw-b { display: flex; justify-content: space-between; padding: 0 22px; margin-top: 30px; }
+.ap-sw-b button { width: 78px; height: 78px; border-radius: 50%; background: #333; color: #fff; font-size: 15px; box-shadow: 0 0 0 3px #000, 0 0 0 5px #333; }
+.ap-sw-b .go { background: #0a3a14; color: #32d74b; box-shadow: 0 0 0 3px #000, 0 0 0 5px #0a3a14; }
+.ap-sw-b .stop { background: #3f0d0a; color: #ff453a; box-shadow: 0 0 0 3px #000, 0 0 0 5px #3f0d0a; }
+.ap-dark .ap-none { color: #8e8e93; text-align: center; }
+/* カレンダー */
+.ap-cal { background: #fff; }
+.ap-cal .ios-nav { background: #fff; border-bottom: 0; }
+.ap-cal-m { font: 700 28px var(--ios); color: #ff3b30; margin: 0 16px 8px; }
+.ap-cal-w, .ap-cal-g { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; padding: 0 8px; }
+.ap-cal-w span { font-size: 11px; color: #8e8e93; padding-bottom: 6px; }
+.ap-cal-g button { height: 40px; font: 400 18px var(--ios); position: relative; border-radius: 50%; width: 38px; margin: 2px auto; color: #000; }
+.ap-cal-g .sun, .ap-cal-g .sat { color: #8e8e93; }
+.ap-cal-g .today { color: #ff3b30; font-weight: 600; }
+.ap-cal-g .sel { background: #000; color: #fff; }
+.ap-cal-g .today.sel { background: #ff3b30; color: #fff; }
+.ap-cal-g button i { position: absolute; left: 50%; bottom: 2px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #c7c7cc; }
+.ap-cal-day { border-top: .5px solid #c6c6c8; margin-top: 8px; padding: 10px 16px; }
+.ap-cal-day > b { display: block; font: 600 15px var(--ios); margin-bottom: 8px; }
+.ap-ev { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: .5px solid #e5e5ea; font-size: 15px; }
+.ap-ev i { width: 4px; align-self: stretch; border-radius: 2px; background: #ff9500; }
+.ap-ev span { flex: 1; } .ap-ev small { color: #8e8e93; font-size: 13px; }
+.ap-cal-day .ap-none { margin: 6px 0; }
+/* 天気 */
+.ap-wx { background: linear-gradient(180deg, #3b7dd8 0%, #6aa6ec 100%); color: #fff; }
+.ap-wx.dec { background: linear-gradient(180deg, #5b6b82 0%, #8494aa 100%); }
+.ap-wx.night { background: linear-gradient(180deg, #0b1a3a 0%, #2a3f6e 100%); }
+.ap-wx.night.dec { background: linear-gradient(180deg, #1f2633 0%, #424c5e 100%); }
+.ap-wx .ap-dnav { background: transparent; } .ap-wx .ap-dnav .back { color: #fff; }
+.ap-wx-now { text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.ap-wx-now small { font-size: 12px; letter-spacing: 1px; }
+.ap-wx-now h2 { font: 400 30px var(--ios); margin: 0; }
+.ap-wx-now b { display: block; font: 200 84px/1 var(--ios); margin-left: 18px; }
+.ap-wx-now span { display: block; font-size: 17px; }
+.ap-wx-card { margin: 12px 14px 0; background: rgba(255,255,255,.16); border-radius: 14px; padding: 10px 12px; font-size: 13px; }
+.ap-wx-card p { margin: 0 0 8px; padding-bottom: 8px; border-bottom: .5px solid rgba(255,255,255,.3); }
+.ap-wx-card h4 { margin: 0 0 6px; font: 500 11.5px var(--ios); opacity: .75; }
+.ap-wx-h { display: flex; justify-content: space-between; text-align: center; }
+.ap-wx-h span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; }
+.ap-wx-d { display: grid; grid-template-columns: 44px 26px 30px 1fr 30px; align-items: center; gap: 6px; padding: 5px 0; border-top: .5px solid rgba(255,255,255,.25); font-size: 15px; }
+.ap-wx-d small { font-size: 15px; opacity: .7; text-align: right; } .ap-wx-d small:last-child { opacity: 1; text-align: left; }
+.ap-wx-d i { height: 4px; border-radius: 2px; background: rgba(0,0,0,.18); position: relative; }
+.ap-wx-d em { position: absolute; top: 0; bottom: 0; border-radius: 2px; background: linear-gradient(90deg, #8fd3f4, #ffd54a); }
+.ap-wx-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ap-wx-two b { font: 300 28px var(--ios); } .ap-wx-two b.sm { font-size: 20px; }
+/* カメラと写真 */
+.ap-cam { background: #000; color: #fff; }
+.ap-cam-top { display: flex; justify-content: space-between; padding: 4px 16px; } .ap-cam-top button { color: #fff; }
+.ap-cam-view { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.ap-cam-view img { width: 100%; height: 100%; object-fit: cover; }
+.ap-cam-view .grid { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 33%, rgba(255,255,255,.3) 33% calc(33% + 1px), transparent calc(33% + 1px) 66%, rgba(255,255,255,.3) 66% calc(66% + 1px), transparent calc(66% + 1px)), linear-gradient(180deg, transparent 33%, rgba(255,255,255,.3) 33% calc(33% + 1px), transparent calc(33% + 1px) 66%, rgba(255,255,255,.3) 66% calc(66% + 1px), transparent calc(66% + 1px)); }
+.ap-cam-view.flash::after { content: ""; position: absolute; inset: 0; background: #fff; animation: ap-flash .35s ease-out forwards; }
+@keyframes ap-flash { from { opacity: .9; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ap-cam-view.flash::after { animation: none; opacity: 0; } }
+.ap-cam-modes { display: flex; justify-content: center; gap: 18px; padding: 10px 0; font-size: 13px; } .ap-cam-modes b { color: #ffd60a; font-weight: 500; }
+.ap-cam-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 6px 24px 10px; }
+.ap-cam-bar .roll { width: 46px; height: 46px; border-radius: 8px; overflow: hidden; border: 2px solid #fff; } .ap-cam-bar .roll img { width: 100%; height: 100%; object-fit: cover; }
+.ap-cam-bar .shutter { width: 70px; height: 70px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #000, 0 0 0 6px #fff; }
+.ap-cam-bar .shutter:active { transform: scale(.94); }
+.ap-cam-bar .flip { justify-self: end; width: 44px; height: 44px; border-radius: 50%; background: #333; display: flex; align-items: center; justify-content: center; }
+.ap-roll { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.ap-roll button { aspect-ratio: 1; overflow: hidden; } .ap-roll img { width: 100%; height: 100%; object-fit: cover; }
+.ap-photo { display: flex; align-items: center; background: #000; } .ap-photo img { width: 100%; }
+/* カード */
+.ap-card { background: #f2f2f7; }
+.ap-card-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: #1b2a5c; color: #fff; padding: 6px 12px 10px; }
+.ap-card-top .back { color: #fff; display: flex; } .ap-card-top > span { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.ap-cc { margin: 14px 16px 0; height: 150px; border-radius: 14px; background: linear-gradient(135deg, #1b2a5c, #3a4f9a); color: #fff; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; position: relative; box-shadow: 0 6px 18px rgba(27,42,92,.3); }
+.ap-cc span { font: 600 12px var(--ios); letter-spacing: 2px; color: #f4d35e; } .ap-cc b { font: 500 19px var(--mono); letter-spacing: 1px; } .ap-cc small { font-size: 12px; opacity: .85; }
+.ap-cc.lock { filter: grayscale(.8); } .ap-cc em { position: absolute; right: 12px; top: 12px; font-style: normal; background: #ff3b30; color: #fff; font-size: 11.5px; padding: 2px 8px; border-radius: 10px; }
+.ap-card-sum { margin: 12px 16px 0; background: #fff; border-radius: 11px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.ap-card-sum small { color: #6d6d72; font-size: 12.5px; } .ap-card-sum b { font: 600 28px var(--ios); } .ap-card-sum b span { font-size: 15px; margin-left: 2px; }
+/* メッセージ */
+/* メッセージの一覧（iOS 26：白い背景、左上「編集」と右上のフィルタの丸いボタン、大きな見出し、下に検索欄と新規作成） */
+.ap-msgs { background: #fff; position: relative; }
+.ap-msgs .ap-body { background: #fff; }
+.ap-msgs-top { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px 0; position: relative; z-index: 3; }
+.ap-msgs-top > button { height: 34px; min-width: 34px; padding: 0 13px; border-radius: 17px; background: #f2f2f7; font: 400 15.5px var(--ios); color: #000; display: inline-flex; align-items: center; justify-content: center; }
+.ap-msgs-top > button.flt { padding: 0; width: 34px; }
+.ap-msgs-top > button[aria-expanded="true"] { background: #007aff; color: #fff; }
+.ap-menu { position: absolute; right: 12px; top: 44px; width: 228px; background: rgba(250,250,252,.97); border-radius: 14px; box-shadow: 0 10px 34px rgba(0,0,0,.22); overflow: hidden; backdrop-filter: blur(18px); }
+.ap-menu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 14px; text-align: left; font: 400 15px var(--ios); color: #000; border-bottom: .5px solid #e5e5ea; }
+.ap-menu button > span { flex: 1; display: flex; justify-content: space-between; } .ap-menu button small { color: #8e8e93; font-size: 14px; }
+.ap-menu button[aria-checked="false"]::before { content: ''; width: 9px; }
+.ap-check { color: #007aff; font-weight: 600; }
+.ap-menu button.sep { border-top: 6px solid #ececf0; border-bottom: 0; padding-left: 31px; }
+.ap-filter-note { display: flex; align-items: center; gap: 10px; width: calc(100% - 32px); margin: 0 16px 6px; padding: 10px 12px; border-radius: 12px; background: #f2f2f7; text-align: left; color: #007aff; }
+.ap-filter-note span { flex: 1; font: 600 14.5px var(--ios); color: #000; display: flex; flex-direction: column; } .ap-filter-note small { font: 400 12.5px var(--ios); color: #8e8e93; }
+.ap-filter-note svg:last-child { color: #c4c4c7; width: 14px; height: 14px; }
+.ap-msgs .ap-gf { margin: -4px 16px 8px; }
+.ap-empty { margin: 60px 16px; text-align: center; color: #8e8e93; font: 400 15px var(--ios); }
+.ap-thread-w { display: flex; align-items: center; }
+.ap-del { flex: none; color: #ff3b30; padding: 0 0 0 14px; display: flex; }
+.ap-msgs-bot { display: flex; gap: 10px; align-items: center; padding: 8px 14px 14px; background: linear-gradient(rgba(255,255,255,0), #fff 30%); }
+.ap-msgs-bot .srch { flex: 1; height: 40px; border-radius: 20px; background: #f2f2f7; display: flex; align-items: center; gap: 6px; padding: 0 12px; color: #8e8e93; font: 400 16px var(--ios); text-align: left; }
+.ap-msgs-bot .srch span { flex: 1; } .ap-msgs-bot .srch svg { width: 18px; height: 18px; }
+.ap-msgs-bot .new { width: 40px; height: 40px; border-radius: 50%; background: #f2f2f7; color: #007aff; display: flex; align-items: center; justify-content: center; }
+.ap-to { padding: 10px 16px; border-bottom: .5px solid #e5e5ea; background: #fff; font: 400 15px var(--ios); color: #8e8e93; } .ap-to span { color: #c4c4c7; margin-left: 4px; }
+.ap-thread { flex: 1; min-width: 0; display: flex; gap: 11px; width: 100%; padding: 10px 14px 10px 16px; text-align: left; background: #fff; font-size: 14.5px; color: #8e8e93; position: relative; }
+.ap-thread::after { content: ''; position: absolute; left: 69px; right: 0; bottom: 0; border-bottom: .5px solid #e5e5ea; }
+.ap-thread i { flex: none; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(180deg,#a6abb5,#868b94); color: #fff; font-style: normal; display: flex; align-items: center; justify-content: center; font-size: 18px; overflow: hidden; }
+.ap-thread i.num svg { width: 34px; height: 34px; margin-top: 10px; fill: #fff; stroke: none; }
+.ap-thread span { min-width: 0; flex: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }
+.ap-thread b { display: flex; justify-content: space-between; align-items: center; color: #000; font: 600 16px var(--ios); margin-bottom: 1px; } .ap-thread b small { font-weight: 400; color: #8e8e93; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; } .ap-thread b small svg { width: 12px; height: 12px; color: #c4c4c7; }
+.ap-sms { background: #fff; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.ap-bub { max-width: 78%; padding: 8px 12px; border-radius: 18px; font-size: 15px; line-height: 1.4; margin: 0; }
+.ap-bub.in { align-self: flex-start; background: #e9e9eb; } .ap-bub.out { align-self: flex-end; background: #34c759; color: #fff; }
+.tm-ic button { color: inherit; display: flex; }
+.ap-p { margin: 12px 18px 0; font-size: 14px; line-height: 1.55; color: #333; }
+.ap-code { margin: 20px 16px; background: #fff; border-radius: 12px; padding: 18px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ap-code span { font-size: 13px; color: #555; }
+.ap-code i { width: 180px; height: 180px; background: repeating-linear-gradient(90deg, #111 0 4px, #fff 4px 7px, #111 7px 9px, #fff 9px 14px), #fff; -webkit-mask: repeating-linear-gradient(0deg, #000 0 6px, transparent 6px 9px); mask: repeating-linear-gradient(0deg, #000 0 6px, transparent 6px 9px); }
+.ap-code b { color: #1b6fa3; }

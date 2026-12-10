@@ -1,0 +1,85 @@
+{
+  // 「ターミナル → タスクの実行」から選ぶ。F5 で起動するときは「準備」が自動で動くので、ふだんは選ばなくてよい
+  // 「準備：.venv」「準備：ライブラリ」の中は PowerShell の文（Windows PowerShell 5.1 で動く。" は使わない：引数で渡すときに消えるため）
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "準備：.venv",
+      "detail": "このフォルダに .venv（Python の入れ物）を作る。もうあれば何もしない",
+      "type": "shell",
+      "command": "if (Test-Path .venv\\Scripts\\python.exe) { exit 0 }; $py = 'py'; if (-not (Get-Command py -ErrorAction SilentlyContinue)) { $py = 'python' }; Write-Host '.venv を作ります（最初の1回だけ）'; & $py -m venv .venv; if (($LASTEXITCODE -ne 0) -or -not (Test-Path .venv\\Scripts\\python.exe)) { Write-Host '.venv を作れませんでした。python.org から Python 3.13 を入れて（「Add python.exe to PATH」にも印を付ける）、VS Code を開き直してから、もう一度 F5 を押してください。' -ForegroundColor Red; exit 1 }; .\\.venv\\Scripts\\python.exe -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)'; if ($LASTEXITCODE -ne 0) { Remove-Item -Recurse -Force .venv; Write-Host 'Python が古すぎます（3.10 以上が必要）。python.org から Python 3.13 を入れてから、もう一度 F5 を押してください。' -ForegroundColor Red; exit 1 }; .\\.venv\\Scripts\\python.exe --version",
+      "options": {
+        "shell": {
+          "executable": "powershell.exe",
+          "args": [
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command"
+          ]
+        }
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always"
+      }
+    },
+    {
+      "label": "準備：ライブラリ",
+      "detail": "Django などを .venv に入れ、.env を作る。もうあれば何もしない",
+      "dependsOn": "準備：.venv",
+      "type": "shell",
+      "command": ".\\.venv\\Scripts\\python.exe -c 'import django, pymysql' *> $null; if ($LASTEXITCODE -ne 0) { Write-Host 'ライブラリを入れます（最初の1回だけ。1～2分かかります）'; .\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt; if ($LASTEXITCODE -ne 0) { Write-Host 'ライブラリを入れられませんでした。インターネットにつながっているか確かめて、もう一度 F5 を押してください。' -ForegroundColor Red; exit 1 } }; if (-not (Test-Path .env)) { Copy-Item .env.example .env; Write-Host '.env を作りました（中身はそのままで動きます）' }",
+      "options": {
+        "shell": {
+          "executable": "powershell.exe",
+          "args": [
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command"
+          ]
+        }
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always"
+      }
+    },
+    {
+      "label": "準備",
+      "detail": "起動の前に自動で動く。.venv・ライブラリ・.env・データベースを用意する（できていれば飛ばす）",
+      "dependsOn": "準備：ライブラリ",
+      "type": "process",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": [
+        "manage.py",
+        "migrate",
+        "--noinput"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "管理者を作る（createsuperuser）",
+      "dependsOn": "準備",
+      "type": "process",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": [
+        "manage.py",
+        "createsuperuser"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Ollama：gemma4:12b を入れる",
+      "detail": "ネットにつながる場所で1回だけ（約8GB）",
+      "type": "process",
+      "command": "ollama",
+      "args": [
+        "pull",
+        "gemma4:12b"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

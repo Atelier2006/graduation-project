@@ -1,0 +1,16 @@
+{# はじめての方への手順と、進み具合。journey は views.journey が作る #}
+<section class="journey" aria-labelledby="journey-h">
+  <div class="journey-head"><h2 class="section-title" id="journey-h">{% if journey.played %}あなたの進み具合{% else %}はじめての方へ{% endif %}</h2>
+    <p class="journey-meter"><span>体験した　<b>{{ journey.played }}</b> / {{ journey.total }}</span><span>見抜けた　<b>{{ journey.ok }}</b></span></p></div>
+  <div class="bar thin" role="img" aria-label="{{ journey.total }}つのうち{{ journey.played }}つを体験済み"><i class="ok" style="width:{{ journey.rate }}%"></i></div>
+  <ol class="quiz-steps journey-steps">
+    <li>{% if journey.pre %}<a class="panel qstep done" href="{% url 'quiz:attempt' journey.pre.id %}"><span class="qnum">1</span><div><b>体験の前のテスト</b><small>{{ journey.pre.total }}問中 {{ journey.pre.score }}問 正解でした</small></div><span class="go">結果 →</span></a>
+      {% else %}<a class="panel qstep" href="{% url 'quiz:take' 'pre' %}"><span class="qnum">1</span><div><b>体験の前のテスト</b><small>10問・3分ほど。今の力を確かめる</small></div><span class="go">受ける →</span></a>{% endif %}</li>
+    <li><a class="panel qstep{% if journey.played == journey.total %} done{% endif %}" href="{% if journey.next %}{% url 'sim:start' journey.next.slug %}{% else %}{% url 'sim:mode' %}{% endif %}"><span class="qnum">2</span><div><b>体験する</b><small>{% if journey.next %}次は「{{ journey.next.number }} {{ journey.next.title }}」{% else %}すべて見抜けました{% endif %}</small></div><span class="go">{% if journey.next %}はじめる{% else %}選ぶ{% endif %} →</span></a></li>
+    <li><a class="panel qstep" href="{% if journey.recent %}{% url 'sim:explain' journey.recent.slug %}{% else %}{% url 'sim:mode' %}{% endif %}"><span class="qnum">3</span><div><b>解説で振り返る</b><small>{% if journey.recent %}「{{ journey.recent.number }} {{ journey.recent.title }}」の解説を見る{% else %}体験のあと、見抜くポイントを画面で確かめる{% endif %}</small></div><span class="go">見る →</span></a></li>
+    <li>{% if journey.post %}<a class="panel qstep done" href="{% url 'quiz:attempt' journey.post.id %}"><span class="qnum">4</span><div><b>体験の後のテスト</b><small>{% if journey.pre %}体験の前 {{ journey.pre.score }}点 → 体験の後 {{ journey.post.score }}点{% else %}{{ journey.post.total }}問中 {{ journey.post.score }}問 正解でした{% endif %}</small></div><span class="go">結果 →</span></a>
+      {% else %}<a class="panel qstep" href="{% url 'quiz:take' 'post' %}"><span class="qnum">4</span><div><b>体験の後のテスト</b><small>{% if journey.pre %}同じ10問で、前と比べる{% else %}10問で、見抜けるようになったかを確かめる{% endif %}</small></div><span class="go">受ける →</span></a>{% endif %}</li>
+  </ol>
+  {% if journey.pre or journey.post %}<p class="journey-foot"><a href="{% url 'quiz:index' %}">テストをもう一度受ける</a>{% if not user.is_authenticated %}<span aria-hidden="true">　｜　</span><a href="{% url 'sim:handoff' %}">次の人に交代する</a>{% endif %}</p>
+  {% elif journey.played and not user.is_authenticated %}<p class="journey-foot"><a href="{% url 'sim:handoff' %}">次の人に交代する</a></p>{% endif %}
+</section>

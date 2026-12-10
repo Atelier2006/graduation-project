@@ -1,0 +1,7 @@
+{
+  // このフォルダの .venv の Python を使う。.venv は、はじめて F5 を押したときに「準備」のタスクが作る
+  // .venv ができる前は、右下や「出力」に「could not be resolved」「Unable to handle …python.exe」と出ることがあるが、準備が終われば消える
+  "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+  "python.terminal.activateEnvironment": true,
+  "files.exclude": { "**/__pycache__": true }
+}
