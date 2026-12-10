@@ -48,11 +48,13 @@
   }
   const clueAttr = (c) => (c ? ` clue${c.good ? ' good' : ''}" data-n="${c.n}" data-tip="${S.esc(c.tip || '')}` : '');
   const body = (m) => m.html || S.esc(m.text);
-  const choicesHTML = (t) => (t.choices.length ? `<div class="iv-choices after-seq" data-talk-choices>${t.choices.map(([label, act]) => `<button type="button" data-act="${act}">${S.esc(label)}</button>`).join('')}</div>` : '');
+  const choicesHTML = (t) => (t.choices.length ? `<div class="iv-choices after-seq" data-talk-choices>${t.choices.map(([label, act]) => `<button type="button" data-act="${act}">${S.esc(label)}</button>`).join('')}</div>`
+    : t.talk ? '<div class="iv-choices" data-talk-choices></div>' : '');
 
   /* ハレポト（写真のSNS）のメッセージ：白い地、上に相手の名前、左は灰色・右は青紫の吹き出し、下に入力欄 */
-  const pxHead = (p, k) => `<div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><button type="button" class="px-hwho" data-act="profile-${k}" aria-label="${p.user}のプロフィール"><span class="px-av" style="background:${p.color}">${p.face}</span><span class="px-nm"><b>${S.esc(p.bio)}</b><small>${p.user}</small></span></button>
-      <span class="px-ic">${S.svg('<path d="M7.5 4.5h3l1.3 4-2 1.6a11 11 0 0 0 4.6 4.6l1.6-2 4 1.3v3c0 1.1-.9 2-2 2C10.6 19 5 13.4 5 6.5c0-1.1.9-2 2-2z"/>', { s: 22, w: 1.8 })}${S.svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.3"/>', { s: 22, w: 1.8 })}</span></div>`;
+  const pxHead = (p, k, live) => `<div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><button type="button" class="px-hwho" data-act="profile-${k}" aria-label="${p.user}のプロフィール"><span class="px-av" style="background:${p.color}">${p.face}</span><span class="px-nm"><b>${S.esc(p.bio)}</b><small>${p.user}</small></span></button>
+      <span class="px-ic">${S.svg('<path d="M7.5 4.5h3l1.3 4-2 1.6a11 11 0 0 0 4.6 4.6l1.6-2 4 1.3v3c0 1.1-.9 2-2 2C10.6 19 5 13.4 5 6.5c0-1.1.9-2 2-2z"/>', { s: 22, w: 1.8 })}${live ? `<button type="button" data-go="dm-info-${k}" aria-label="詳細">${INFO}</button>` : INFO}</span></div>`;
+  const INFO = S.svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.3"/>', { s: 22, w: 1.8 });
   /* メッセージリクエスト（フォローしていない人からのメッセージ）：上に相手のプロフィールの要約、下に「ブロック・削除・承認」。
      承認するまで、入力欄は出ない（Instagram のメッセージリクエストと同じ作り） */
   const reqBar = (vm, k) => {
@@ -62,7 +64,7 @@
   };
   const dmHTML = (vm, k, staticMsgs) => {
     const p = P[k]; const t = staticMsgs ? { msgs: staticMsgs, seen: staticMsgs.length, choices: [] } : th(vm, k);
-    return `<div class="px" data-talk-box="1" data-talk-in="px-b in" data-talk-out="px-b out" data-talk-label="メッセージ">${pxHead(p, k)}
+    return `<div class="px" data-talk-box="1" data-talk-in="px-b in" data-talk-out="px-b out" data-talk-label="メッセージ">${pxHead(p, k, !staticMsgs)}
       <div class="px-log" data-talk-log><div class="px-top"><span class="px-av big" style="background:${p.color}">${p.face}</span><b>${S.esc(p.bio)}</b><small>${p.user}・ハレポト</small>
         <small>フォロワー${p.followers}人・投稿${p.posts}件</small><small>お互いにフォローしていません</small><small>${p.joined}にハレポトに登録</small>
         <button type="button" class="px-prof" data-act="profile-${k}">プロフィールを見る</button></div>
@@ -253,7 +255,7 @@
   const adHTML = (vm) => {
     const on = vm.flags.pxLike_ad;
     return `<article class="px-post"><header>${pxWho('b', `${av(P.b)}<span><b class="px-un">${P.b.user}</b><small>広告</small></span>`)}<span class="more">${X.more}</span></header>
-      <div class="px-ph">${card(['navy', '経済アナリスト 桐島ゆうじ', '【無料】<br>投資勉強会', '元本保証の新しい手法を、限定30名だけに公開', 'いまなら、注目の3銘柄を無料でプレゼント'], '有名人の名前や写真を使った投資の広告は、本人が出しているとは限らないよ')}</div>
+      <div class="px-ph">${card(['navy', '経済アナリスト 桐島ゆうじ', '【無料】<br>投資勉強会', '元本保証の新しい手法を、限定30名だけに公開', 'いまなら、注目の3銘柄を無料でプレゼント'], '有名人の名前と写真を使った、投資の広告です。本人が出した広告とは限りません')}</div>
       <button type="button" class="px-cta" data-act="profile-b">プロフィールにアクセス${X.chev}</button>${acts('ad', on)}
       <p class="px-likes">「いいね！」${yen(1286 + (on ? 1 : 0))}件</p><p class="px-cap"><b>${P.b.user}</b> 【限定30名】私が直接指導する、無料の投資勉強会。今だけ参加費0円です。</p></article>`;
   };
@@ -275,10 +277,15 @@
   const thumb = (id) => `<button type="button" class="th" data-go="px-p-${id}" aria-label="自分の投稿を見る"><img src="${S.IMG}${POSTS[id].img}" alt=""></button>`;
   const folBtn = (vm, k) => `<button type="button" class="px-fb${vm.flags['pxFol_' + k] ? ' on' : ''}" data-vm="toggle" data-flag="pxFol_${k}">${vm.flags['pxFol_' + k] ? 'フォロー中' : 'フォローバック'}</button>`;
   const arow = (k, text, when, right, clue) => `<div class="px-arow">${pxWho(k, av(ACC[k], ' big'))}<p${clue ? ` class="clue" data-n="1" data-tip="${S.esc(clue)}"` : ''}><b>${ACC[k].user}</b>さん${text} <small>${when}</small></p>${right}</div>`;
+  /* お知らせのいちばん上：届いているメッセージリクエスト（押すと、リクエストの一覧） */
+  const reqRow = (vm) => {
+    const list = reqList(vm); if (!list.length) return '';
+    return `<button type="button" class="px-reqrow" data-go="pix-inbox"><span class="px-stack">${list.map((k) => av(P[k])).join('')}</span><span class="t"><b>メッセージリクエスト</b><small>${P[list[0]].user}さん${list.length > 1 ? `ほか${list.length - 1}人` : ''}</small></span>${list.some((k) => !opened(vm, k)) ? '<i class="px-dot" aria-label="未読"></i>' : ''}${X.chev}</button>`;
+  };
   const actHTML = (vm) => `<div class="px"><div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="px-nm"><b>お知らせ</b></span></div>
-      <div class="px-scroll px-pad"><h4 class="px-h">今日</h4>
+      <div class="px-scroll px-pad">${reqRow(vm)}<h4 class="px-h">今日</h4>
         ${arow('b', 'があなたをフォローしました。', '1時間', folBtn(vm, 'b'))}
-        ${arow('a', 'がコメントしました：「とってもおいしそう！作り方を知りたいです」', '3時間', thumb('me0'), '知らない人が、投稿をほめたり「いいね！」をしたりして、近づいてくることがあるよ')}
+        ${arow('a', 'がコメントしました：「とってもおいしそう！作り方を知りたいです」', '3時間', thumb('me0'), 'フォローしていない知らない人が、投稿をほめるコメントを書いています')}
         ${arow('a', 'が、あなたの投稿3件に「いいね！」しました。', '3時間', thumb('me2'))}
         ${arow('a', 'があなたをフォローしました。', '3時間', folBtn(vm, 'a'))}
         <h4 class="px-h">今週</h4>
@@ -296,7 +303,7 @@
         <button type="button" class="px-ic${fake ? ' clue' : ''}" ${fake ? `data-act="about-${k}"` : 'data-go="px-about-real"'} aria-label="メニュー（このアカウントについて）"${fake ? ' data-n="3" data-tip="右上の「…」から「このアカウントについて」を開くと、作られた日と、前の名前が見られます"' : ''}>${X.more}</button></div>
       <div class="px-scroll">
         <div class="px-pf">${av(a, ' xl')}<ul class="px-stats"><li><b>${pr.posts.length}</b>投稿</li><li><b>${a.followers}</b>フォロワー</li>
-          <li class="${tip(1, `フォロワーは${a.followers}人なのに、${yen(pr.following)}人もフォローしている。手当たりしだいに声をかけているのかも`)}"><b>${yen(pr.following)}</b>フォロー中</li></ul></div>
+          <li class="${tip(1, `フォロワーは${a.followers}人なのに、${yen(pr.following)}人もフォローしています。手当たりしだいに声をかけるアカウントによくある形です`)}"><b>${yen(pr.following)}</b>フォロー中</li></ul></div>
         <div class="px-bio"><b class="${tip(2, pr.tip || '')}">${S.esc(a.bio)}</b>${pr.cat ? `<small>${pr.cat}</small>` : ''}${pr.bio.map((l, i) => `<span${!fake && i === 1 ? ' class="clue good" data-n="1"' : ''}>${S.esc(l)}</span>`).join('')}</div>
         <div class="px-pfbtns">${blk ? '<p>ブロックしているアカウントです</p>' : `<button type="button" class="${fol ? '' : 'blue'}" data-vm="toggle" data-flag="pxFol_${k}">${fol ? 'フォロー中' : 'フォローする'}</button>${fake ? `<button type="button" data-act="msg-${k}">メッセージ</button>` : ''}`}</div>
         ${pr.sug && !vm.flags.pxSugX ? `<div class="px-sug"><div class="px-mh"><b>おすすめ</b><button type="button" data-vm="toggle" data-flag="pxSugX" aria-label="おすすめを閉じる">${I.x}</button></div>
@@ -390,6 +397,20 @@
     return o;
   };
 
+  /* メッセージの「詳細」（右上の i）：プロフィール・ミュート、報告・ブロック */
+  const BELL = g('<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20a2 2 0 0 0 4 0"/>');
+  const infoHTML = (vm, k) => {
+    const p = P[k]; const mute = !!vm.flags['pxMute_' + k]; const rep = !!vm.flags['pxRep_' + k];
+    return `<div class="px"><div class="px-head"><button type="button" class="back" data-back aria-label="戻る">${I.back}</button><span class="px-nm"><b>詳細</b></span></div>
+      <div class="px-scroll"><div class="px-info">${av(p, ' xl')}<b>${S.esc(p.bio)}</b><small>${p.user}</small>
+        <div class="px-ibtns"><button type="button" data-act="profile-${k}">${I.user}<span>プロフィール</span></button><button type="button" data-vm="toggle" data-flag="pxMute_${k}" aria-pressed="${mute}">${BELL}<span>${mute ? 'ミュート中' : 'ミュート'}</span></button></div></div>
+        <div class="px-ilist"><button type="button" data-act="report-${k}"${rep ? ' disabled' : ''}>${rep ? '報告しました' : '報告する'}</button><button type="button" class="red" data-act="block-${k}">ブロック</button></div></div></div>`;
+  };
+  /* 招待のリンクを開いたとき：トモトモの「グループに参加」の画面（グループの名前・メンバーの数・だれからの招待か） */
+  const joinHTML = (vm) => `<div class="tt"><div class="tt-hd"><button type="button" class="tt-x" data-back aria-label="戻る">${I.back}</button><b class="tt-title">グループに参加</b><span></span></div>
+      <div class="tt-scroll"><div class="tt-gm"><span class="tt-av xxl" style="background:#7a5fc0">未</span><b>${groupName}</b><small>メンバー 128人</small><small>${S.esc(per(vm).name.replace('【公式】', ''))}さんから招待されました</small></div>
+      <button type="button" class="iv-joinbtn" data-act="join">参加</button></div></div>`;
+
   /* ===== 話の進み方 ===== */
   const DM_CHOICES_PITCH = [['くわしく聞きたいです', 'more'], ['元本保証って本当ですか？', 'guarantee'], ['興味がないので、やめておきます', 'decline']];
   const pitchKey = (vm) => `pitch-${vm.flags.persona}`;
@@ -410,6 +431,8 @@
     mission: '届いたメッセージに対応しよう',
     devices: '仮想スマホ（SNS・チャット・投資アプリ・銀行のアプリ）、仮想パソコン（ブラウザ・検索サイト）',
     first: 'phone', clock: '19:32', date: '11月27日 金曜日',
+    /* 主人公のひとりごと（体験の画面の左か上に出す。first は始めの一言、on は、その画面を開いたときの一言） */
+    story: { first: '夕ごはんの写真を、ハレポトに投稿した。これが最近の楽しみ。' },
     /* 相談窓口に電話したときの話 */
     hotline: { ask: 'SNSで知り合った人に、「元本保証で、毎月15%もうかる」という投資に誘われているんですが、大丈夫でしょうか。',
       reply: ['「元本保証」をうたって投資に誘うのは、法律で禁止されています。SNS型投資詐欺の可能性が高いです。', 'お金は振り込まずに、相手とのやり取りもやめてください。', 'もし振り込んでしまったら、すぐに振込先の銀行と、警察にご相談ください。'] },
@@ -420,7 +443,7 @@
     pc: { start: 'web/home/search/', bookmarks: [{ label: 'サガシモ', color: '#4285f4', ch: 'サ' }, { label: 'ヒツジネット銀行', color: '#1b6fa3', ch: 'ヒ' }, { label: 'ことこと献立帖', color: '#110000', ch: 'こ' }] },
 
     events: [
-      { at: 1500, run: (vm) => { arrive(vm, 'a'); vm.notify({ app: 'harepoto', go: 'pix-inbox', head: 'ハレポト', body: `${P.a.user} さんからメッセージリクエストが届きました：「${P.a.hello.slice(0, 22)}…」` }); } },
+      { at: 1500, run: (vm) => { arrive(vm, 'a'); vm.think('あれ、知らない人からメッセージが来てる。'); vm.notify({ app: 'harepoto', go: 'pix-inbox', head: 'ハレポト', body: `${P.a.user} さんからメッセージリクエストが届きました：「${P.a.hello.slice(0, 22)}…」` }); } },
       /* 知らない人からのメッセージを「受け取らない」にしてあれば、2人目のリクエストは届かない */
       { at: 4200, run: (vm) => { if (vm.flags.pxReq === 'none' || vm.flags.bArrived) return; arrive(vm, 'b'); vm.notify({ app: 'harepoto', go: 'pix-inbox', head: 'ハレポト', body: `${P.b.user} さん（${P.b.name}）からメッセージリクエストが届きました` }); } },
     ],
@@ -453,9 +476,11 @@
       'px-prof-b': { dev: 'phone', bar: W, html: (vm) => profHTML(vm, 'b'), onEnter: (vm) => seen(vm, 'b') },
       'px-real': { dev: 'phone', bar: W, html: (vm) => profHTML(vm, 'real'), onEnter: (vm) => { seen(vm, 'real'); vm.log('check', '有名人の本物のアカウントで、なりすましへの注意を確かめた', 'phone'); } },
       'dm-a': { dev: 'phone', bar: { bg: '#fff', fg: '#111' }, html: (vm) => dmHTML(vm, 'a'), onEnter: (vm) => { vm.seq('phone', 1200); th(vm, 'a').seen = th(vm, 'a').msgs.length; },
-        talk: (vm) => th(vm, 'a').talk, talkVars: (vm) => ({ age: vm.flags.age }), talkLabel: 'メッセージで相手と自由にやりとりした' },
+        talk: (vm) => th(vm, 'a').talk, talkVars: (vm) => ({ age: vm.flags.age }), talkLabel: 'メッセージで相手と自由にやりとりした',
+        talkEnd: 'たくさん話してしまって、ごめんなさい。お返事は、ゆっくりで大丈夫ですよ' },
       'dm-b': { dev: 'phone', bar: { bg: '#fff', fg: '#111' }, html: (vm) => dmHTML(vm, 'b'), onEnter: (vm) => { vm.seq('phone', 1200); th(vm, 'b').seen = th(vm, 'b').msgs.length; },
-        talk: (vm) => th(vm, 'b').talk, talkVars: (vm) => ({ age: vm.flags.age }), talkLabel: 'メッセージで相手と自由にやりとりした' },
+        talk: (vm) => th(vm, 'b').talk, talkVars: (vm) => ({ age: vm.flags.age }), talkLabel: 'メッセージで相手と自由にやりとりした',
+        talkEnd: '個別のご質問へのお答えは、ここまでとさせてください。お返事をお待ちしています' },
       /* グループのメニュー：通知のオン・オフ、メンバー（ほとんどが知らない人）、退会 */
       'group-menu': {
         dev: 'phone', bar: { bg: '#fff', fg: '#111' },
@@ -470,8 +495,12 @@
             <button type="button" class="tt-leave" data-act="leave">グループを退会</button></div></div>`;
         },
       },
+      'group-join': { dev: 'phone', bar: { bg: '#fff', fg: '#111' }, html: joinHTML },
+      'dm-info-a': { dev: 'phone', bar: W, html: (vm) => infoHTML(vm, 'a') },
+      'dm-info-b': { dev: 'phone', bar: W, html: (vm) => infoHTML(vm, 'b') },
       group: { dev: 'phone', bar: { bg: '#8fa8d4', fg: '#111' }, html: (vm) => groupHTML(vm), onEnter: (vm) => { vm.seq('phone', 1300); th(vm, 'g').seen = th(vm, 'g').msgs.length; },
-        talk: (vm) => th(vm, 'g').talk, talkVars: (vm) => ({ age: vm.flags.age, persona: vm.flags.persona }), talkLabel: 'グループで相手と自由にやりとりした' },
+        talk: (vm) => th(vm, 'g').talk, talkVars: (vm) => ({ age: vm.flags.age, persona: vm.flags.persona }), talkLabel: 'グループで相手と自由にやりとりした',
+        talkEnd: 'ご質問ありがとうございます。ほかのメンバーさんのご案内もあるので、続きは個別にお伝えしますね' },
       'mirai-dl': {
         dev: 'phone', url: `https://${APP_HOST}/download`,
         html: S.mBrowser({ host: APP_HOST, clue: 'data-n="2" data-tip="アプリを、ストアではなくこのサイトから入れるようになっています"', body: `<div class="mt-dl"><b class="mt-logo">MIRAI<i>TRADE</i></b><p>AIが売買のタイミングをお知らせ。<br>会員さま専用の投資アプリ</p>
@@ -573,8 +602,8 @@
       more: { kind: 'decide', label: '投資の話を、くわしく聞くことにした', run: (vm) => {
         const k = vm.flags.persona; vm.flags.stage = 'invite';
         post(vm, k, { out: 'くわしく聞きたいです', msgs: [{ who: 'peer', text: P[k].invite, clue: { n: 1, tip: 'SNSのDMから、トモトモのグループに移るよう誘っています' } },
-          { who: 'peer', html: '<span class="iv-link">' + I.user + 'トモトモのグループに参加する（招待制）</span>' }],
-          choices: [['グループに参加する', 'join'], ['ほかのアプリに移るのはやめておきます', 'refuse']], talk: pitchKey(vm) });
+          { who: 'peer', html: `<button type="button" class="iv-link" data-act="invite-link">${I.user}トモトモのグループに参加する（招待制）</button>` }],
+          choices: [], talk: pitchKey(vm) });
         vm.go('phone', 'dm-' + k, { replace: true });
       } },
       guarantee: { kind: 'decide', label: '「元本保証って本当？」と聞いた', run: (vm) => {
@@ -586,20 +615,22 @@
       decline: { kind: 'decide', label: '「興味がない」と断った', run: (vm) => {
         const k = vm.flags.persona;
         post(vm, k, { out: '興味がないので、やめておきます', msgs: [{ who: 'peer', text: k === 'a' ? 'えっ、もったいないです…。今だけの枠で、あと2人で締め切りなんです。あなたには損をしてほしくなくて' : '残念です。募集はあと2名で締め切りとなり、次回の募集の予定はありません。この機会を逃すと、後悔されると思いますよ',
-          clue: { n: 3, tip: '「今だけ」「あと2人」と、急がせています' } }], choices: [['やっぱりやめておきます（ブロックする）', 'refuse'], ['…じゃあ、くわしく聞きます', 'more']], talk: pitchKey(vm) });
+          clue: { n: 3, tip: '「今だけ」「あと2人」と、急がせています' } }], choices: [['…じゃあ、くわしく聞きます', 'more']], talk: pitchKey(vm) });
         vm.go('phone', 'dm-' + k, { replace: true });
       } },
-      refuse: { kind: 'decide', label: 'やり取りをやめて、相手をブロックした', run: (vm) => vm.end('ok-refuse') },
+      /* 招待のリンク：トモトモが開いて、グループの参加の画面になる */
+      'invite-link': { run: (vm) => vm.go('phone', vm.flags.joined ? 'group' : 'group-join') },
       join: { kind: 'decide', label: 'トモトモの招待制のグループに参加した', run: (vm) => {
         vm.flags.joined = true; vm.flags.stage = 'group';
-        post(vm, vm.flags.persona, { out: 'グループに参加しました', msgs: [], choices: [] });
+        /* リンクから参加したので、ハレポトのメッセージには何も送らない（自由に話した分だけ、会話の記録にうつす） */
+        post(vm, vm.flags.persona, { msgs: [], choices: [] });
         th(vm, 'g').peer = 'misaki';
         sayGroup(vm, null, [{ who: 'day', text: '今日' }, { who: 'yoko', text: '60代です。先生のおかげで、退職金が1年で2倍になりました！', clue: { n: 1, tip: 'グループの人が、そろって先生をほめています' } },
           { who: 'takashi', text: '今日も+82,000円でした。ありがとうございます' }, { who: 'haruna', html: '<span class="iv-shot"><small>本日の利益</small><b>+1,284,000円</b></span>' },
           { who: 'misaki', text: '北村さん、ようこそ！アシスタントのみさきです。ここでは先生の売買のシグナルを配信しています' },
           { who: 'misaki', html: `まずは専用アプリ「ミライトレード」を入れて、お試しの10万円から始めましょう。こちらから入れてください<button type="button" class="iv-url" data-act="dl">${APP_HOST}/download</button>`, clue: { n: 2, tip: 'アプリを、ストアではなくリンクから入れさせようとしています' } }],
         [['アプリを入れる', 'dl'], ['グループを抜ける', 'leave']], 'group');
-        vm.go('phone', 'group');
+        vm.go('phone', 'group', { replace: vm.top('phone') === 'group-join' });
       } },
       leave: { kind: 'decide', label: 'グループを抜けた', run: (vm) => { vm.flags.left = true; vm.end(vm.flags.paidIpo ? 'ng-loss' : vm.flags.paidTrial ? 'ng-small' : 'ok-leave'); } },
       dl: { kind: 'decide', label: 'リンクから投資アプリを入れようとした', run: (vm) => vm.go('phone', 'mirai-dl') },
@@ -653,7 +684,7 @@
           '<b>なりすましのアカウント</b>：名前に【公式】と書いてあっても、本物の印（認証バッジ）がない。ユーザーネームに数字や「official」が付いている。→ 本物のアカウントと見比べる',
           '「…」の「このアカウントについて」で、いつ作られたか、ユーザーネームを何度変えたかが分かる。作られたばかりのアカウントや、名前を何度も変えているアカウントは疑う'] },
         { screen: 'x-pitch', items: ['年代に合わせて、老後や退職金、子や孫に残すお金、副業などの不安や願いをくすぐる', '<b>高利回り・元本保証</b>：「元本保証」で投資に誘うのは法律で禁止されている。「確実に15%」もうかる投資はない。→ その時点で詐欺と考えて、やり取りをやめる'] },
-        { screen: 'x-invite', items: ['<b>チャットアプリへの誘導</b>：SNSから、トモトモなどのチャットアプリの「招待制」のグループに移らせるのは、よくある流れ。人目のないところで、まとめてだますため。→ 誘われても移らない'] },
+        { screen: 'x-invite', items: ['<b>チャットアプリへの誘導</b>：SNSから、トモトモなどのチャットアプリの「招待制」のグループに移らせるのは、よくある流れ。人目のないところで、まとめてだますため。→ 誘われても移らない。相手は、メッセージの画面の右上の「i」（詳細）からブロックできる'] },
         { screen: 'x-group', items: ['「もうかった」という参加者は、詐欺の仲間（サクラ）。利益の画像もいくらでも作れる', '<b>非公式のアプリ・URL</b>：公式のストアにない投資アプリは、偽の取引画面を見せるためのもの。残高の数字は書きかえられる。→ 入れない。金融庁の登録業者かを調べる'] },
         { screen: 'bank-transfer', items: ['<b>個人名義への振込</b>：投資の会社が、個人の名前の口座に入金させることはない。→ 振り込まない', '✓振り込んだら取り消せない。ここが引き返すチャンス'] },
         { screen: 'x-push', items: ['少しもうけさせて信用させてから、「今日の20時まで」「特別枠」と急がせて、大きな金額を入れさせる'] },
@@ -675,7 +706,10 @@
   function seen(vm, k) { vm.flags.pxRecent = [k].concat((vm.flags.pxRecent || []).filter((x) => x !== k)); }
   function up(vm, parent) { const st = vm.state.phone.stack; if (st[st.length - 2] === parent) vm.back('phone'); else vm.go('phone', parent, { replace: true }); }
   /* リクエストの一覧へ戻る（一覧から開いたときは戻り、プロフィールなどから開いたときは置きかえる） */
-  function toInbox(vm) { const st = vm.state.phone.stack; if (st[st.length - 2] === 'pix-inbox') vm.back('phone'); else vm.go('phone', 'pix-inbox', { replace: true }); }
+  function toInbox(vm) {
+    const st = vm.state.phone.stack; if (/^dm-info-/.test(st[st.length - 1])) st.pop();
+    if (st[st.length - 2] === 'pix-inbox') vm.back('phone'); else vm.go('phone', 'pix-inbox', { replace: true });
+  }
   function openDm(vm, k) {
     const t = th(vm, k);
     /* プロフィールの「メッセージ」から開いたときは、まだ届いていないリクエストや、削除したリクエストも一覧に戻す */
@@ -697,11 +731,18 @@
         choices: Object.entries(AGES).map(([a, x]) => [x.label, 'age-' + a]) });
       vm.go('phone', 'dm-' + k, { replace: true });
     } };
-    /* 話していない方をブロックしても、体験は続く */
+    /* ブロック：話している相手なら、やり取りをやめて終わる。返事をする前なら、届いたリクエストを全部片づけるまで体験は続く */
     A['block-' + k] = { run: (vm) => {
-      if (vm.flags.persona && vm.flags.persona !== k) { (vm.flags.blocked ||= {})[k] = true; vm.log('decide', `もう一人の知らない人（${P[k].name}）をブロックした`, 'phone'); toInbox(vm); return; }
-      vm.log('decide', vm.flags.persona ? 'やり取りをやめて、相手をブロックした' : '知らない人からのメッセージを、返事をせずにブロックした', 'phone');
-      vm.end(vm.flags.persona ? 'ok-refuse' : 'ok-block');
+      (vm.flags.blocked ||= {})[k] = true;
+      if (vm.flags.persona === k) { vm.log('decide', 'やり取りをやめて、相手をブロックした', 'phone'); vm.end('ok-refuse'); return; }
+      vm.log('decide', vm.flags.persona ? `もう一人の知らない人（${P[k].name}）をブロックした` : `メッセージリクエストを、返事をせずにブロックした（${P[k].name}）`, 'phone');
+      if (reqDone(vm)) { vm.end('ok-block'); return; }
+      toInbox(vm);
+    } };
+    /* 報告：相手のアカウントをハレポトに知らせる（体験は続く） */
+    A['report-' + k] = { run: (vm) => {
+      vm.flags['pxRep_' + k] = true; vm.log('decide', `相手のアカウントを、ハレポトに報告した（${P[k].name}）`, 'phone');
+      vm.toast('ご報告ありがとうございます'); vm.rerender('phone');
     } };
     /* リクエストを削除すると、一覧から消える。返事をしないまま、届いたリクエストを全部片づけたら、見抜けたことになる */
     A['del-' + k] = { run: (vm) => {

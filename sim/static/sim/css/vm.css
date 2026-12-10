@@ -120,3 +120,52 @@ body.playing { overflow: hidden; }
 .vm-dock { border-top: 1px solid #aabbb1; }
 .vm-dock button.on { background: #e1ebe6; color: #154b47; box-shadow: inset 0 3px #215149; }
 .vm-sheet-card { border-radius: 10px; border-top-width: 4px; }
+
+/* 主人公のひとりごと（端末の外に置く。横に余りがあれば左の枠、なければ端末の上の帯）
+   名前・いつ・何をしたいかと、そのときの気持ちを、本人の言葉で出す。どちらに置くかは engine.js の fit() が決める */
+.vm-story { flex: none; position: relative; z-index: 6; background: #fff; border: 1px solid #d0dad5; border-radius: 6px; color: #1b2c29; font-size: 14px; line-height: 1.7; }
+.st-head { display: flex; align-items: center; gap: 10px; }
+.st-av { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 15px; line-height: 1; }
+.st-who { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.st-who b { font-size: 14px; }
+.st-who small { font-size: 12px; color: #4e615e; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.st-now { margin: 0; }
+.st-now span, .st-lines li { word-break: auto-phrase; text-wrap: pretty; } /* 「見ようか／な。」のように、1文字だけ次の行に送らない */
+.st-more { flex: none; border: 1px solid #7c9086; background: #fff; color: #244a3e; border-radius: 5px; padding: 2px 10px; min-height: 30px; font-size: 13px; font-weight: 700; }
+.st-more:hover { background: #edf4f0; }
+.st-lines { list-style: none; margin: 0; padding: 0; }
+.st-lines li { color: #4e615e; padding: 1px 0 1px 11px; border-left: 3px solid transparent; }
+.st-lines li + li { margin-top: 10px; }
+.st-lines li.now { color: #1b2c29; border-left-color: #c27626; }
+.st-lines li.new, .st-now.new span { animation: st-in .4s ease-out; }
+@keyframes st-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+/* 左の枠：これまでの一言を、上から順に出す */
+.vm.story-side .vm-stage { justify-content: center; }
+.vm.story-side .vm-holder { margin: 0; }
+.vm.story-side .vm-story { width: 240px; margin-right: 16px; max-height: 100%; display: flex; flex-direction: column; }
+.vm.story-side .st-head { padding: 12px 14px; border-bottom: 1px solid #e3e9e6; }
+.vm.story-side .st-lines { overflow-y: auto; padding: 12px 14px 14px; }
+.vm.story-side .st-more { display: none; }
+.vm.story-side .st-now { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 上の帯：いちばん新しい一言だけ。「これまで」で、前の一言を帯の下に重ねて出す */
+.vm.story-top .vm-stage { flex-direction: column; align-items: center; }
+.vm.story-top .vm-story { margin-bottom: 8px; padding: 6px 8px 6px 10px; max-width: 100%; }
+.vm.story-top .st-who { flex: none; }
+.vm.story-top .st-now { flex: 1; min-width: 0; display: flex; align-items: center; padding-left: 11px; border-left: 3px solid #c27626; }
+.vm.story-top .st-now span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vm.story-top .st-lines { display: none; }
+.vm.story-top .vm-story.open .st-lines { display: block; position: absolute; left: -1px; right: -1px; top: calc(100% + 4px); max-height: min(50vh, 300px); overflow-y: auto; padding: 12px 14px; background: #fff; border: 1px solid #d0dad5; border-radius: 6px; box-shadow: 0 10px 28px rgba(16, 55, 51, .18); }
+@media (max-width: 899px) {
+  .vm.story-top .vm-story { font-size: 13px; line-height: 1.5; padding: 5px 6px 5px 8px; }
+  .vm.story-top .st-who { display: none; }
+  .vm.story-top .st-av { width: 28px; height: 28px; font-size: 13px; }
+  .vm.story-top .st-head { gap: 8px; }
+  .vm.story-top .st-now { height: 3em; padding-left: 9px; }
+  .vm.story-top .st-now span { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  .vm.story-top .st-more { padding: 2px 8px; font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-lines li.new, .st-now.new span { animation: none; }
+}

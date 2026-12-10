@@ -62,7 +62,8 @@ async function answerAll(p, pick) {
   check((await p.locator('.vm-pc .b-tab').count()) === 2, '⑤ 詐欺のタブが開いていない');
   await p.click('.vm-pc .b-tab >> nth=0 >> [data-vm="close-tab"]'); console.log('⑤', await finish(p, 'もとのタブ'));
   await start(p, 'invest'); await wait(p, 2000); await p.click('.vm-phone [data-vm="note"] >> nth=0');
-  await act(p, 'open-a'); await wait(p, 1500); await act(p, 'block-a'); console.log('⑥', await finish(p, '知らない人の誘い'));
+  await act(p, 'open-a'); await wait(p, 1500); await act(p, 'block-a'); await act(p, 'open-b'); await wait(p, 800); await act(p, 'block-b');
+  console.log('⑥', await finish(p, '知らない人の誘い'));
 
   await go(p, '#/mode'); check((await p.textContent('.list1')).includes('前回の結果'), '一覧に前回の結果が出ていない');
 

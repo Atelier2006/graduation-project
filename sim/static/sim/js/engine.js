@@ -31,6 +31,9 @@
   S.esc = esc;
   /* 電話の相手と自由に話すときの上限（サーバーの sim/ai.py と同じ値） */
   S.TALK_MAX_TURNS = 8; S.TALK_MAX_INPUT = 60;
+  /* 体験する人（6本とも同じ人。スマホやアプリの持ち主の名前） */
+  S.OWNER = { name: '北村 恵子', face: '恵', color: '#e0a03a' };
+  const STORY_W = 240; /* ひとりごとの枠を左に置くときの幅 */
 
   /* URLの「登録ドメイン」（持ち主を表す部分）。ふつうは最後の2つ（rimotte.com）。
      .co.jp や .lg.jp のように2つで1つの終わり方のときは、最後の3つ（hashire-unyu.co.jp） */
@@ -241,6 +244,7 @@
       };
       this.timers = []; this.dead = false;
       this.build();
+      if (sc.story) this.think(sc.story.first, true);
       this.renderPhone(); this.renderPC(); this.updateDock();
       this.fit();
       this.enter('pc');
@@ -274,6 +278,10 @@
           <button type="button" class="vm-btn quit" data-vm="quit">やめる</button>
         </div>
         <div class="vm-stage">
+          ${sc.story ? `<aside class="vm-story" aria-label="${esc(S.OWNER.name)}のひとりごと"><div class="st-head"><span class="st-av" style="background:${S.OWNER.color}" aria-hidden="true">${esc(S.OWNER.face)}</span>
+            <span class="st-who"><b>${esc(S.OWNER.name)}</b><small>${esc(sc.date || '')}　${esc(sc.clock || '')}</small></span>
+            <p class="st-now" aria-live="polite"></p>
+            <button type="button" class="st-more" data-vm="story" aria-expanded="false" hidden>これまで</button></div><ol class="st-lines"></ol></aside>` : ''}
           <div class="vm-holder"><div class="vm-fit">
             <div class="vm-dev vm-pc" data-dev="pc"><div class="pc-frame"></div><div class="vm-label">パソコン</div></div>
             <div class="vm-dev vm-phone" data-dev="phone"><div class="phone"></div><div class="vm-label">スマホ</div></div>
@@ -362,11 +370,41 @@
       p.textContent = text; log.appendChild(p); log.scrollTop = log.scrollHeight;
       return p;
     }
+    /* ===== 主人公のひとりごと（体験の画面の左。横に余りがないときは上の帯）=====
+       シナリオの story.first（始めの一言）と story.on（その画面を開いたときの一言）、シナリオから呼ぶ vm.think(文)。
+       いつ・どこで・何をしたいかと、そのときの気持ちだけを書く。仮想の端末の画面の中には出さない（R6）。 */
+    think(text, quiet) {
+      if (!text || this.state.ended) return;
+      const lines = (this.state.thoughts ||= []); if (lines.includes(text)) return;
+      lines.push(text);
+      const box = this.el && this.el.querySelector('.vm-story'); if (!box) return;
+      const ol = box.querySelector('.st-lines');
+      ol.querySelectorAll('.now').forEach((li) => li.classList.remove('now', 'new'));
+      const li = document.createElement('li'); li.className = quiet ? 'now' : 'now new'; li.textContent = text; ol.appendChild(li);
+      ol.scrollTop = ol.scrollHeight;
+      /* 上の帯のときは、いちばん新しい一言だけを出す（読み上げもここから） */
+      const now = box.querySelector('.st-now'); now.replaceChildren(Object.assign(document.createElement('span'), { textContent: text }));
+      now.classList.remove('new'); if (!quiet) { void now.offsetWidth; now.classList.add('new'); }
+      this.storyMore();
+    }
+    /* 「これまで」は、一言が2つ以上あるときか、帯に入りきらず切れているときに出す */
+    storyMore() {
+      const box = this.el.querySelector('.vm-story'); if (!box) return;
+      const span = box.querySelector('.st-now span');
+      const cut = !!span && this.el.classList.contains('story-top') && (span.scrollHeight > span.clientHeight + 1 || span.scrollWidth > span.clientWidth + 1);
+      box.querySelector('.st-more').hidden = (this.state.thoughts || []).length < 2 && !cut;
+    }
+    storyToggle(open) {
+      const box = this.el.querySelector('.vm-story'); if (!box) return;
+      if (open === undefined) open = !box.classList.contains('open');
+      box.classList.toggle('open', open);
+      const btn = box.querySelector('.st-more'); btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? '閉じる' : 'これまで';
+      const ol = box.querySelector('.st-lines'); ol.scrollTop = ol.scrollHeight;
+    }
+    /* 話せる回数（S.TALK_MAX_TURNS）は画面に出さない。使い切ったら入力欄を片づけ、あとはボタンで進める */
     talkLeft(form, hist) {
-      const left = S.TALK_MAX_TURNS - hist.filter((m) => m.role === 'user').length;
-      const note = form.querySelector('.ct-note');
-      if (left > 0) { note.textContent = left <= 3 ? `あと${left}回話せます` : ''; return true; }
-      form.querySelector('.ct-row').remove(); note.textContent = 'これ以上は話せません。下のボタンから選んでください。';
+      if (hist.filter((m) => m.role === 'user').length < S.TALK_MAX_TURNS) return true;
+      form.remove();
       return false;
     }
     async talkSend(form) {
@@ -395,7 +433,10 @@
       const reply = res.reply;
       this.talkRecord(id, scr && scr.talkLabel);
       hist.push({ role: 'assistant', text: reply }); this.talkBubble(log, 'assistant', reply);
-      if (this.talkLeft(form, hist) && document.activeElement === document.body) input.focus({ preventScroll: true });
+      if (this.talkLeft(form, hist)) { if (document.activeElement === document.body) input.focus({ preventScroll: true }); return; }
+      /* 使い切ったときは、相手の決まった一言で会話を区切る（画面の talkEnd） */
+      const end = scr && (typeof scr.talkEnd === 'function' ? scr.talkEnd(this) : scr.talkEnd);
+      if (end) { hist.push({ role: 'assistant', text: end }); this.talkBubble(log, 'assistant', end); }
     }
     /* 記録には中身を入れず、場面ごとの回数だけを残す */
     talkRecord(id, label = '電話の相手と自由に話した') {
@@ -493,6 +534,7 @@
     enter(dev) {
       const id = this.top(dev); const scr = this.sc.screens[id];
       if (scr && scr.onEnter) scr.onEnter(this);
+      const on = this.sc.story && this.sc.story.on; if (on && on[id]) this.think(on[id]);
       if (id.startsWith('web/') && this.sc.onWeb) this.sc.onWeb(this, id, dev);  /* 仮想Webのページを開いたとき（シナリオが「調べた」を数える） */
       /* アプリの中のページで、確かめたことになるもの（シナリオの appChecks に書いたものだけ） */
       if (!id.startsWith('app:')) return;
@@ -518,8 +560,10 @@
       this.redraw(dev);
     }
     redraw(dev) {
-      if (dev === 'pc') { this.state.pc.fullscreen = false; this.renderPC(); }
-      else this.renderPhone();
+      if (dev === 'pc') { this.state.pc.fullscreen = false; this.renderPC(); return; }
+      this.renderPhone();
+      /* 戻ってきたトーク・メッセージ・通話は、本物のアプリと同じく、いちばん新しい文が見える位置で開く */
+      this.devEl('phone').querySelectorAll('.chat, [data-talk-log], .call-log').forEach((c) => { c.scrollTop = c.scrollHeight; });
     }
     /* 下の線（ホームインジケータ）：ロック画面なら開く。ロック画面から開いたカメラなら、ロック画面に戻る */
     home() {
@@ -613,6 +657,7 @@
         return;
       }
       if (e.key === 'Escape' && e.type === 'keydown' && this.el.querySelector('.vm-sheet .ask')) { this.closeAsk(); return; }
+      if (e.key === 'Escape' && e.type === 'keydown' && this.el.querySelector('.vm-story.open')) { this.storyToggle(false); this.el.querySelector('.st-more').focus(); return; }
       if (e.key !== 'Escape' || !this.state.pc.fullscreen) return;
       if (e.type === 'keydown' && !e.repeat) this.startHold();
       if (e.type === 'keyup') this.cancelHold();
@@ -765,6 +810,7 @@
 
     /* ----- 押されたもの ----- */
     click(e) {
+      const open = this.el.querySelector('.vm-story.open'); if (open && !open.contains(e.target)) this.storyToggle(false);
       const t = e.target.closest('[data-vm],[data-act],[data-go],[data-back],[data-shoe],[data-web],[data-doc],[data-web-action]');
       if (!t || !this.el.contains(t)) return;
       const devBox = t.closest('[data-dev]'); const dev = devBox ? devBox.dataset.dev : this.state.active;
@@ -791,6 +837,7 @@
       }
       const v = t.dataset.vm;
       if (v === 'hint') this.hint();
+      else if (v === 'story') this.storyToggle();
       else if (v === 'quit') this.askQuit();
       else if (v === 'quit-yes') this.end('quit');
       else if (v === 'quit-no') this.closeAsk();
@@ -862,21 +909,30 @@
       const wide = window.innerWidth >= 900;
       this.el.classList.toggle('narrow', !wide);
       this.updateDock();
-      const W = stage.clientWidth - 24, H = stage.clientHeight - 22;
+      let W = stage.clientWidth - 24, H = stage.clientHeight - 22;
       let w, h;
       if (wide) { w = PC.w + GAP + PHONE.w; h = Math.max(PC.h, PHONE.h) + LABEL; }
       else if (this.state.active === 'phone') { w = PHONE.w; h = PHONE.h + LABEL; }
       else { w = PC.w; h = PC.h + LABEL; }
+      /* ひとりごとの枠：端末を縮めずに左に置ける余りがあれば左に、なければ端末の上の帯にする */
+      const story = this.el.querySelector('.vm-story');
+      if (story) {
+        const side = wide && W - w * Math.min(1, W / w, H / h) >= STORY_W + 16;
+        this.el.classList.toggle('story-side', side); this.el.classList.toggle('story-top', !side);
+        if (side) W -= STORY_W + 16; else H -= story.offsetHeight + 8;
+      }
       let s = Math.min(1, W / w, H / h);
       const zoomBtn = this.el.querySelector('.vm-zoom');
       const pcNarrow = !wide && this.state.active === 'pc';
       zoomBtn.hidden = !pcNarrow;
+      zoomBtn.style.top = story && !this.el.classList.contains('story-side') ? (story.offsetTop + story.offsetHeight + 4) + 'px' : '';
       if (pcNarrow && this.state.pcZoom) s = Math.min(1, Math.max(s, H / h));
       zoomBtn.textContent = this.state.pcZoom ? '画面に合わせる' : '拡大する';
       const fit = this.el.querySelector('.vm-fit'); const holder = this.el.querySelector('.vm-holder');
       fit.style.width = w + 'px';
       fit.style.transform = `scale(${s})`;
       holder.style.width = Math.ceil(w * s) + 'px'; holder.style.height = Math.ceil(h * s) + 'px';
+      if (story) { story.style.width = this.el.classList.contains('story-top') ? (wide ? Math.min(W, Math.ceil(w * s)) : W) + 'px' : ''; this.storyMore(); }
     }
   }
   S.VM = VM;

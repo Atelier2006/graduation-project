@@ -71,7 +71,8 @@ async function answerAll(p, pick) {
   check((await p.locator('.vm-pc .b-tab').count()) === 2, '⑤ 詐欺のタブが開いていない');
   await p.click('.vm-pc .b-tab >> nth=0 >> [data-vm="close-tab"]'); console.log('⑤', await finish(p, 'もとのタブ'));
   await start(p, 'invest'); await wait(p, 2000); await p.click('.vm-phone [data-vm="note"] >> nth=0');
-  await act(p, 'open-a'); await wait(p, 1500); await act(p, 'block-a'); console.log('⑥', await finish(p, '知らない人の誘い'));
+  await act(p, 'open-a'); await wait(p, 1500); await act(p, 'block-a'); await act(p, 'open-b'); await wait(p, 800); await act(p, 'block-b');
+  console.log('⑥', await finish(p, '知らない人の誘い'));
 
   // 一覧に前回の結果が出る
   await p.goto(BASE + '/scenarios/');
@@ -176,7 +177,7 @@ async function answerAll(p, pick) {
     await t.locator('.vm-phone .phone').screenshot({ path: `${OUT}/talk-invest.png` });
     await act(t, 'decline'); await wait(t, 3000);
     check((await t.textContent('.vm-phone [data-talk-log]')).includes(chat.trim()), '選んだあと、自由にやりとりした内容が消えた');
-    await act(t, 'refuse'); console.log('⑥ AI とチャットする', await finish(t, '投資の話を断った'), `（返事：${chat.trim()}）`);
+    await t.click('.vm-phone [data-go="dm-info-a"]'); await act(t, 'block-a'); console.log('⑥ AI とチャットする', await finish(t, '投資の話を断った'), `（返事：${chat.trim()}）`);
     check((await t.textContent('.actlog')).includes('自由にやりとりした（1回）'), 'チャットした回数が記録されていない');
   } else {
     console.log('③⑥ AI と話す：AI が使えないので飛ばした（python tools/mock_ollama.py を動かすと確かめられる）');

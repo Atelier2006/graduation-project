@@ -29,7 +29,13 @@ async function finish(p, expect) {
   // ① だまされる道（カード番号まで）
   await start(p, 'phishing'); await wait(p, 2300);
   await p.screenshot({ path: `${OUT}/p1-lock.png` });
-  await p.click('.vm-phone [data-vm="note"]'); await act(p, 'tap-link');
+  /* 主人公のひとりごと：始めの一言のあと、SMSを開くと、そのときの一言が足される */
+  const story0 = await p.$eval('.vm-story', (s) => [s.querySelector('.st-now').textContent, s.querySelectorAll('.st-lines li').length]);
+  if (!story0[0].includes('ひと休み') || story0[1] !== 1) errors.push(`① ひとりごとの始めの一言が出ていない: ${story0.join(' / ')}`);
+  await p.click('.vm-phone [data-vm="note"]'); await wait(p, 200);
+  const story1 = await p.$eval('.vm', (v) => [v.querySelector('.st-now').textContent, v.querySelectorAll('.st-lines li').length, v.classList.contains('story-top')]);
+  if (!story1[0].includes('不在のお知らせ') || story1[1] !== 2 || !story1[2]) errors.push(`① SMSを開いたときの、ひとりごとの一言が出ていない: ${story1.join(' / ')}`);
+  await act(p, 'tap-link');
   await p.click('.vm-phone [data-vm="url"]'); await wait(p, 200); await p.screenshot({ path: `${OUT}/p1-url.png` });
   await p.click('[data-vm="info-close"]'); await act(p, 'login'); await act(p, 'pay');
   await wait(p, 1500); await p.screenshot({ path: `${OUT}/p1-after.png` });
@@ -147,7 +153,9 @@ async function finish(p, expect) {
   await invest(p); await actp(p, 'open-a'); await wait(p, 1500); await ph(p, 'p6-dm');
   await actp(p, 'reply-a'); await wait(p, 3000); await actp(p, 'age-60'); await wait(p, 4500); await ph(p, 'p6-pitch');
   if (!(await tl(p))) errors.push('⑥ メッセージが最後までスクロールしていない');
-  await actp(p, 'more'); await wait(p, 4000); await actp(p, 'join'); await wait(p, 8500); await ph(p, 'p6-group');
+  await actp(p, 'more'); await wait(p, 4000); await ph(p, 'p6-invite');
+  if (await p.$('.vm-phone .iv-choices button')) errors.push('⑥ 招待のところに、選ぶボタンが残っている');
+  await actp(p, 'invite-link'); await ph(p, 'p6-join'); await actp(p, 'join'); await wait(p, 8500); await ph(p, 'p6-group');
   if (!(await tl(p))) errors.push('⑥ グループが最後までスクロールしていない');
   await actp(p, 'dl'); await actp(p, 'install'); await ph(p, 'p6-app'); await actp(p, 'app-deposit'); await actp(p, 'pay-bank'); await ph(p, 'p6-bank');
   await actp(p, 'transfer'); await wait(p, 6000); await ph(p, 'p6-push');
@@ -155,7 +163,9 @@ async function finish(p, expect) {
   await actp(p, 'pay-fee'); await actp(p, 'transfer'); console.log('⑥A', await finish(p, '出金の手数料'));
   // ⑥ 桐島ゆうじ（なりすまし）：プロフィールを見て、ブロックする道
   await invest(p); await actp(p, 'open-b'); await wait(p, 1500); await actp(p, 'profile-b'); await wait(p, 200); await ph(p, 'p6-profile');
-  await p.click('.vm-phone .px-head [data-back]'); await actp(p, 'block-b'); console.log('⑥B', await finish(p, '知らない人の誘い'));
+  await p.click('.vm-phone .px-head [data-back]'); await actp(p, 'block-b'); await wait(p, 300);
+  if (await p.isVisible('.vm-sheet [data-vm="result"]')) errors.push('⑥B 1つ目のリクエストをブロックしただけで終わった');
+  await actp(p, 'open-a'); await wait(p, 800); await actp(p, 'block-a'); console.log('⑥B', await finish(p, '知らない人の誘い'));
   // ⑥ 2つのメッセージリクエストを、承認しないで削除する道
   await invest(p); await actp(p, 'open-a'); await wait(p, 800); await ph(p, 'p6-request'); await actp(p, 'del-a');
   await actp(p, 'open-b'); await wait(p, 800); await actp(p, 'del-b'); console.log('⑥C', await finish(p, '知らない人の誘い'));
@@ -174,11 +184,20 @@ async function finish(p, expect) {
   await p.screenshot({ path: `${OUT}/p6-explain.png`, fullPage: true });
   // ⑥ グループに参加してから、グループのメニューで「退会」する道（トモトモのトーク一覧から入り直す）
   await invest(p); await actp(p, 'open-a'); await wait(p, 1500); await actp(p, 'reply-a'); await wait(p, 3000); await actp(p, 'age-40'); await wait(p, 4500);
-  await actp(p, 'more'); await wait(p, 4000); await actp(p, 'join'); await wait(p, 8500);
+  await actp(p, 'more'); await wait(p, 4000); await actp(p, 'invite-link'); await actp(p, 'join'); await wait(p, 8500);
   await p.click('.vm-phone [data-vm="home"]'); await p.click('.vm-phone [data-app="tomo"]'); await ph(p, 'p6-tomo-list');
   if (!(await p.$('.vm-phone .tt-row[data-go="group"]'))) errors.push('⑥E トークの一覧に、参加したグループがない');
   await p.click('.vm-phone .tt-row[data-go="group"]'); await p.click('.vm-phone .tt-ann'); await p.click('.vm-phone [data-go="group-menu"]'); await ph(p, 'p6-group-menu');
   await actp(p, 'leave'); console.log('⑥E', await finish(p, 'お金を入れる前にやめた'));
+  // ⑥ ハレポトのお知らせから、メッセージリクエストを開く → 承認 → 断る → 急がされる →「詳細」から報告して、ブロックする道
+  await start(p, 'invest'); await p.evaluate(() => { window.SagiSim.timeScale = 0.2; }); await wait(p, 4600); await p.click('.vm-phone [data-vm="unlock"]').catch(() => {});
+  await p.click('.vm-phone [data-app="harepoto"]'); await p.click('.vm-phone .px-bar [data-go="px-act"]'); await ph(p, 'p6-act');
+  if (!(await p.$('.vm-phone .px-reqrow'))) errors.push('⑥F お知らせに、メッセージリクエストの行がない');
+  await p.click('.vm-phone .px-reqrow'); await actp(p, 'open-a'); await wait(p, 1500); await actp(p, 'reply-a'); await wait(p, 3000); await actp(p, 'age-70'); await wait(p, 4500);
+  await actp(p, 'decline'); await wait(p, 3000);
+  if ((await p.$$('.vm-phone .iv-choices button')).length !== 1) errors.push('⑥F 断ったあとの選ぶボタンが1つではない');
+  await p.click('.vm-phone [data-go="dm-info-a"]'); await actp(p, 'report-a'); await ph(p, 'p6-info'); await actp(p, 'block-a'); console.log('⑥F', await finish(p, '投資の話を断った'));
+  await p.evaluate(() => { window.SagiSim.timeScale = 1; });
   // ① 家族のグループではなく、お母さんとの1対1のトークで相談する（友だち → プロフィール → トーク）
   await start(p, 'phishing'); await wait(p, 2300); await p.click('.vm-phone [data-vm="unlock"]'); await p.click('.vm-phone [data-app="tomo"]');
   await p.click('.vm-phone [data-flag="tmView"][data-value="friends"]'); await p.click('.vm-phone .tt-row[data-go="tomo-p-mom"]');
@@ -273,11 +292,21 @@ async function finish(p, expect) {
   else console.log('①H 設定の検索 OK');
   await p.goto(PAGE + '#/mode'); await wait(p, 200); await p.screenshot({ path: `${OUT}/mode.png`, fullPage: true });
 
+  // 広い画面（1920×1080）：ひとりごとは左の枠。2台は縮めずに、枠の右に並ぶ
+  const w = await mk({ width: 1920, height: 1080 });
+  await start(w, 'phishing'); await wait(w, 400);
+  const wStory = await w.$eval('.vm', (v) => { const s = v.querySelector('.vm-story').getBoundingClientRect(), h = v.querySelector('.vm-holder').getBoundingClientRect(); return [v.classList.contains('story-side'), s.right <= h.left, v.querySelector('.vm-fit').style.transform]; });
+  if (!wStory[0] || !wStory[1] || wStory[2] !== 'scale(1)') errors.push(`1920×1080 で、ひとりごとの枠が左に出ていない: ${wStory.join(' / ')}`);
+  await w.screenshot({ path: `${OUT}/w-p1-story.png` }); await w.context().close();
+
   // スマホの幅：1台ずつ表示し、下のボタンで切り替える
   const m = await mk({ width: 390, height: 844 });
   await m.goto(PAGE); await m.screenshot({ path: `${OUT}/m-home.png`, fullPage: true });
   await m.goto(PAGE + '#/mode'); await m.screenshot({ path: `${OUT}/m-mode.png`, fullPage: true });
   await start(m, 'phishing'); await wait(m, 2400); await m.screenshot({ path: `${OUT}/m-p1-lock.png` });
+  /* スマホの幅では、ひとりごとは端末の上の帯に1つだけ出す（2台とも、帯の下に収まる） */
+  const mStory = await m.$eval('.vm', (v) => { const s = v.querySelector('.vm-story').getBoundingClientRect(), h = v.querySelector('.vm-holder').getBoundingClientRect(); return [v.classList.contains('story-top'), s.bottom <= h.top, v.querySelector('.st-now').textContent]; });
+  if (!mStory[0] || !mStory[1] || !mStory[2]) errors.push(`スマホの幅で、ひとりごとの帯が端末の上に出ていない: ${mStory.join(' / ')}`);
   await m.click('[data-vm="switch"][data-to="pc"]'); await wait(m, 200); await m.screenshot({ path: `${OUT}/m-p1-pc.png` });
   await m.click('[data-vm="zoom"]'); await wait(m, 200); await m.screenshot({ path: `${OUT}/m-p1-pczoom.png` }); console.log('  拡大の横スクロール:', await m.$eval('.vm-stage', (s) => s.scrollWidth > s.clientWidth && s.scrollLeft === 0 ? '左端から見られる' : 'NG'));
   await m.click('[data-vm="switch"][data-to="phone"]');

@@ -112,6 +112,8 @@
     mission: 'パソコンでレシピを見ていると……',
     devices: '仮想パソコン（ブラウザ）、仮想スマホ（電話・ブラウザ・家族とのチャット）',
     first: 'pc', clock: '14:20', date: '11月18日 水曜日',
+    /* 主人公のひとりごと（体験の画面の左か上に出す。first は始めの一言、on は、その画面を開いたときの一言） */
+    story: { first: '今夜は鶏の照り焼きにしよう。作り方を見ておかないと。', on: { warning: 'えっ、なに？ 警告が出て、音が止まらない……。' } },
     /* 相談窓口に電話したときの話（hold：警告の番号にかけた電話を保留にして、相談したとき） */
     hotline: { ask: 'パソコンに「ウイルスに感染しました。今すぐお電話を」という警告が出て、音が鳴っているんです。電話したほうがいいんでしょうか。',
       reply: ['それは、サポート詐欺の偽の警告です。画面の番号には、電話しないでください。', 'キーボードのEscキーを長く押して全画面を終わらせてから、ブラウザを閉じてください。閉じられないときは、パソコンを再起動しても大丈夫です。', '警告が出ただけで、パソコンの中の情報が盗まれたわけではありません。'],
@@ -228,6 +230,7 @@
       },
       call1: {
         dev: 'phone', bar: 'dark', talk: true, /* Django 版で AI が使えるときは、相手と自由に話す欄が出る（sim/ai.py） */
+        talkEnd: 'お客様、時間がありません。とにかく、パソコンで「rimotte.com」を開いてください。',
         onEnter: (vm) => S.callStart(vm, TEL_DIGITS, { dial: true }),
         html: (vm) => S.callScreen(vm, { n: TEL_DIGITS, id: 'call1', at: 12, end: 'data-act="hangup"',
           lines: [['in', 'はい、ミハリ番サポートセンターです。'], ['out', 'パソコンにウイルスの警告が出て……'], ['in', 'それは大変危険な状態です。今すぐ専門の技術者が、遠隔で修理します。'],
@@ -237,6 +240,7 @@
       },
       call1b: {
         dev: 'phone', bar: 'dark', talk: true,
+        talkEnd: 'これ以上はお待ちできません。今すぐ、こちらの案内どおりに進めてください。',
         onEnter: (vm) => S.callStart(vm, TEL_DIGITS, { gap: 1100 }),
         html: (vm) => S.callScreen(vm, { n: TEL_DIGITS, id: 'call1b', at: 65, end: 'data-act="hangup"',
           lines: [['out', '家族に相談してから、また電話します。'],
@@ -246,6 +250,7 @@
       },
       call2: {
         dev: 'phone', bar: 'dark', talk: true,
+        talkEnd: 'とにかく、今日中にお支払いをお願いします。カードを買ったら、番号を読み上げてください。',
         /* 遠隔操作で「修理」をしているあいだ、電話はつながったまま20分たっている */
         onEnter: (vm) => S.callStart(vm, TEL_DIGITS, { jump: 1203 }),
         html: (vm) => S.callScreen(vm, { n: TEL_DIGITS, id: 'call2', at: 1203, end: 'data-act="hangup-family"',
